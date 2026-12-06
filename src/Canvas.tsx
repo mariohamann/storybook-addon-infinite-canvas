@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { BookmarkHollowIcon, ExpandAltIcon, ShareAltIcon } from '@storybook/icons';
+import { BookmarkHollowIcon, ExpandIcon, ShareAltIcon } from '@storybook/icons';
 import { CanvasComments, commentTools, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import {
@@ -265,7 +265,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
                 onExpandShape(shape.id);
               }}
             >
-              <ExpandAltIcon size={12} />
+              <ExpandIcon size={12} />
             </button>
           </div>
         </div>

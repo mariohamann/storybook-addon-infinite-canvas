@@ -4,6 +4,8 @@ import {
   CANVAS_ACTIVE_EVENT,
   createCanvasLayoutCustomisations,
   FULLSCREEN_EVENT,
+  FULLSCREEN_REQUEST_EVENT,
+  FULLSCREEN_STATE_EVENT,
   type LayoutCustomisationFns,
   type ManagerStoryState,
 } from './manager-layout.ts';
@@ -60,16 +62,23 @@ addons.register(ADDON_ID, (api) => {
     const withParam = api as unknown as { getCurrentParameter?: <T>(key: string) => T | undefined };
     api.emit(VIEWPORTS_EVENT, withParam.getCurrentParameter?.('viewport'));
   };
+  const broadcastFullscreen = () => {
+    const withFs = api as unknown as { getIsFullscreen?: () => boolean };
+    api.emit(FULLSCREEN_STATE_EVENT, Boolean(withFs.getIsFullscreen?.()));
+  };
   api.on(STORY_RENDERED, () => {
     broadcastTheme();
     broadcastViewports();
+    broadcastFullscreen();
   });
   api.on(SET_GLOBALS, () => {
     broadcastTheme();
     broadcastViewports();
+    broadcastFullscreen();
   });
   api.on(THEME_REQUEST_EVENT, broadcastTheme);
   api.on(VIEWPORTS_REQUEST_EVENT, broadcastViewports);
+  api.on(FULLSCREEN_REQUEST_EVENT, broadcastFullscreen);
   api.on(CANVAS_ACTIVE_EVENT, (payload?: { storyId?: string }) => {
     if (payload?.storyId && !discoveredCanvasIds.has(payload.storyId)) {
       discoveredCanvasIds.add(payload.storyId);
@@ -83,5 +92,6 @@ addons.register(ADDON_ID, (api) => {
   api.on(FULLSCREEN_EVENT, () => {
     const withFullscreen = api as unknown as { toggleFullscreen?: (toggled?: boolean) => void };
     withFullscreen.toggleFullscreen?.();
+    broadcastFullscreen();
   });
 });

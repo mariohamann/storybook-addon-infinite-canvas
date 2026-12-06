@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { DocumentIcon, ExpandAltIcon } from '@storybook/icons';
+import { DocumentIcon, ExpandIcon } from '@storybook/icons';
 import { BaseBoxShapeUtil, HTMLContainer, useEditor, useValue } from 'tldraw';
 import { markdownToHtml } from '../markdown.ts';
 import { specShapeMigrations, specShapeProps, type TLSpecShape } from '../spec-shape.ts';
@@ -102,7 +102,7 @@ export function SpecCardView({
                 : undefined
             }
           >
-            <ExpandAltIcon size={12} />
+            <ExpandIcon size={12} />
           </button>
         </div>
       </div>

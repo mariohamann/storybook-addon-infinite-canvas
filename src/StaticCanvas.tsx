@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookmarkHollowIcon, DocumentIcon, ExpandAltIcon, ShareAltIcon } from '@storybook/icons';
+import { BookmarkHollowIcon, DocumentIcon, ExpandIcon, ShareAltIcon } from '@storybook/icons';
 import rawBoardData from 'virtual:stories-canvas-static-data';
 import './ui/canvas-shell.css';
 import type { ViewportInsets } from './editor/camera-insets.ts';
@@ -516,7 +516,7 @@ export function CanvasRoute() {
                           setExpandedItemId(frame.id);
                         }}
                       >
-                        <ExpandAltIcon size={12} />
+                        <ExpandIcon size={12} />
                       </button>
                     </div>
                   </div>
@@ -589,7 +589,7 @@ export function CanvasRoute() {
                         setExpandedItemId(spec.id);
                       }}
                     >
-                      <ExpandAltIcon size={12} />
+                      <ExpandIcon size={12} />
                     </button>
                   </div>
                 </div>

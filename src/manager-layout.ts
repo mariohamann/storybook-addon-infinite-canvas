@@ -1,5 +1,7 @@
 export const CANVAS_ACTIVE_EVENT = 'stories-canvas/active';
 export const FULLSCREEN_EVENT = 'stories-canvas/toggle-fullscreen';
+export const FULLSCREEN_STATE_EVENT = 'stories-canvas/fullscreen-state';
+export const FULLSCREEN_REQUEST_EVENT = 'stories-canvas/fullscreen-request';
 
 export const BUILT_IN_CANVAS_IDS = new Set(['workspace-canvas--board', 'stories-canvas--board']);
 

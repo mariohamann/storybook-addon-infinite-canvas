@@ -511,12 +511,23 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       'stories-canvas-shell-v1',
       JSON.stringify({ leftOpen: true, rightOpen: true }),
     );
+    let fsListener: ((payload: unknown) => void) | undefined;
     const emit = vi.fn();
     (
       window as unknown as {
-        __STORYBOOK_ADDONS_CHANNEL__?: { emit: (event: string, payload?: unknown) => void };
+        __STORYBOOK_ADDONS_CHANNEL__?: {
+          on?: (event: string, fn: (payload: unknown) => void) => void;
+          off?: (event: string, fn: (payload: unknown) => void) => void;
+          emit: (event: string, payload?: unknown) => void;
+        };
       }
-    ).__STORYBOOK_ADDONS_CHANNEL__ = { emit };
+    ).__STORYBOOK_ADDONS_CHANNEL__ = {
+      on: (event, fn) => {
+        if (event === 'stories-canvas/fullscreen-state') fsListener = fn;
+      },
+      off: vi.fn(),
+      emit,
+    };
 
     const model = createMockModel({
       selectedStory: null,
@@ -530,9 +541,13 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByLabelText('Canvas navigation')).toBeTruthy();
     expect(screen.getByLabelText('Comments')).toBeTruthy();
 
-    // Fullscreen emits to Storybook channel
+    // Fullscreen emits to Storybook channel and switches to Exit full screen when active
     fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
     expect(emit).toHaveBeenCalledWith('stories-canvas/toggle-fullscreen');
+    act(() => {
+      fsListener?.(true);
+    });
+    expect(screen.getByLabelText('Exit full screen')).toBeTruthy();
 
     // Empty comments states with and without Show resolved comments
     expect(screen.getByText('No open comment threads on this page.')).toBeTruthy();

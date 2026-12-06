@@ -4,7 +4,7 @@ import {
   BrowserIcon,
   ChevronDownIcon,
   CopyIcon,
-  ExpandAltIcon,
+  ExpandIcon,
   FolderIcon,
   GrowIcon,
   LockIcon,
@@ -393,7 +393,7 @@ export function SelectionToolbar({
           tooltip="Expand story full-screen"
           onClick={() => onExpandShape(onlyShape.id)}
         >
-          <ExpandAltIcon size={13} />
+          <ExpandIcon size={13} />
         </ScButton>
 
         <div className="sc-sep-v" />
@@ -447,7 +447,7 @@ export function SelectionToolbar({
           aria-label="Expand & edit spec"
           onClick={() => onExpandShape(onlyShape.id)}
         >
-          <ExpandAltIcon size={13} />
+          <ExpandIcon size={13} />
         </ScButton>
         {specProps.file && (
           <span className="sc-badge" title={`Saved in repo as ${specProps.file}`}>

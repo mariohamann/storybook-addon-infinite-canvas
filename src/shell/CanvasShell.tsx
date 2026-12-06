@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ChevronDownIcon,
+  CloseIcon,
   CommentIcon,
   ExpandIcon,
   PlusIcon,
@@ -9,7 +10,12 @@ import {
   StorybookIcon,
 } from '@storybook/icons';
 import type { ViewportInsets } from '../editor/camera-insets.ts';
-import { CANVAS_ACTIVE_EVENT, FULLSCREEN_EVENT } from '../manager-layout.ts';
+import {
+  CANVAS_ACTIVE_EVENT,
+  FULLSCREEN_EVENT,
+  FULLSCREEN_REQUEST_EVENT,
+  FULLSCREEN_STATE_EVENT,
+} from '../manager-layout.ts';
 import {
   ScButton,
   ScDropdownMenu,
@@ -32,9 +38,26 @@ const SHELL_STORAGE_KEY = 'stories-canvas-shell-v1';
 function getStorybookChannel() {
   return (
     window as unknown as {
-      __STORYBOOK_ADDONS_CHANNEL__?: { emit: (event: string, payload?: unknown) => void };
+      __STORYBOOK_ADDONS_CHANNEL__?: {
+        on?: (event: string, listener: (payload: unknown) => void) => void;
+        off?: (event: string, listener: (payload: unknown) => void) => void;
+        emit: (event: string, payload?: unknown) => void;
+      };
     }
   ).__STORYBOOK_ADDONS_CHANNEL__;
+}
+
+function readInitialFullscreen(): boolean {
+  if (typeof document !== 'undefined' && document.fullscreenElement) return true;
+  try {
+    const parentSearch = window.parent?.location?.search;
+    if (parentSearch) {
+      return new URLSearchParams(parentSearch).get('full') === '1';
+    }
+  } catch {
+    // Cross-origin parent; ignore.
+  }
+  return false;
 }
 
 function triggerFullscreen() {
@@ -102,6 +125,7 @@ export function CanvasShell({
 }) {
   const [persisted, setPersisted] = useState<PersistedShellState>(() => loadShellState());
   const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(() => readInitialFullscreen());
 
   const { leftOpen } = persisted;
   const rightOpen =
@@ -116,10 +140,25 @@ export function CanvasShell({
   };
 
   useEffect(() => {
+    const channel = getStorybookChannel();
     const storyId = new URLSearchParams(window.location.search).get('id');
     if (storyId) {
-      getStorybookChannel()?.emit(CANVAS_ACTIVE_EVENT, { storyId });
+      channel?.emit(CANVAS_ACTIVE_EVENT, { storyId });
     }
+    const handleFsState = (payload: unknown) => {
+      setIsFullscreen(Boolean(payload));
+    };
+    channel?.on?.(FULLSCREEN_STATE_EVENT, handleFsState);
+    channel?.emit(FULLSCREEN_REQUEST_EVENT);
+
+    const handleNativeFs = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleNativeFs);
+    return () => {
+      channel?.off?.(FULLSCREEN_STATE_EVENT, handleFsState);
+      document.removeEventListener('fullscreenchange', handleNativeFs);
+    };
   }, []);
 
   useEffect(() => {
@@ -375,12 +414,12 @@ export function CanvasShell({
 
             <ScButton
               iconOnly
-              aria-label="Toggle fullscreen"
-              tooltip="Toggle fullscreen"
+              aria-label={isFullscreen ? 'Exit full screen' : 'Toggle fullscreen'}
+              tooltip={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
               shortcut="F"
               onClick={triggerFullscreen}
             >
-              <ExpandIcon size={14} />
+              {isFullscreen ? <CloseIcon size={14} /> : <ExpandIcon size={14} />}
             </ScButton>
           </div>
 

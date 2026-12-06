@@ -110,7 +110,7 @@ export function SelectionToolbar({
     const displayName = getStoryDisplayName(url);
 
     return (
-      <div className="sc-pill" role="toolbar" aria-label="Story frame actions">
+      <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Story frame actions">
         <ScButton
           variant="subtle"
           tooltip="Change story"
@@ -218,7 +218,7 @@ export function SelectionToolbar({
   if (onlyShape && (onlyShape.type as string) === 'spec') {
     const specProps = onlyShape.props as { title?: string; file?: string };
     return (
-      <div className="sc-pill" role="toolbar" aria-label="Spec document actions">
+      <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Spec document actions">
         <ScButton variant="subtle" onClick={() => onExpandShape(onlyShape.id)}>
           <ExpandIcon size={13} />
           <span>Edit & Expand</span>
@@ -277,7 +277,7 @@ export function SelectionToolbar({
     sharedOpacity?.type === 'shared' ? Math.round(sharedOpacity.value * 100) : 100;
 
   return (
-    <div className="sc-pill" role="toolbar" aria-label="Selection actions">
+    <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Selection actions">
       {/* Multi-selection Tidy Up & Wrap in Section */}
       {selectedShapes.length >= 2 && (
         <>

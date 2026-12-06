@@ -1,11 +1,16 @@
 import { useState } from 'react';
 import { ChevronDownIcon, StorybookIcon } from '@storybook/icons';
-import { TldrawUiIcon, useActions, useEditor, useTools, useValue, type TLUiIconType } from 'tldraw';
+import {
+  DefaultColorStyle,
+  DefaultSizeStyle,
+  TldrawUiIcon,
+  useActions,
+  useEditor,
+  useTools,
+  useValue,
+  type TLUiIconType,
+} from 'tldraw';
 import { SpecDocIcon } from '../ui/icons.tsx';
-
-function TlIcon({ icon }: { icon: TLUiIconType }) {
-  return <TldrawUiIcon icon={icon} label="" />;
-}
 import {
   ScButton,
   ScDropdownMenu,
@@ -14,6 +19,29 @@ import {
   ScDropdownMenuItem,
   ScDropdownMenuTrigger,
 } from '../ui/primitives.tsx';
+
+function TlIcon({ icon }: { icon: TLUiIconType }) {
+  return <TldrawUiIcon icon={icon} label="" />;
+}
+
+const DRAW_COLORS = [
+  { id: 'black', hex: '#1d1d1d', label: 'Black' },
+  { id: 'grey', hex: '#9fa8b2', label: 'Grey' },
+  { id: 'blue', hex: '#4465e9', label: 'Blue' },
+  { id: 'light-blue', hex: '#4ba1f1', label: 'Light Blue' },
+  { id: 'green', hex: '#099268', label: 'Green' },
+  { id: 'yellow', hex: '#f1ac4b', label: 'Yellow' },
+  { id: 'orange', hex: '#e16919', label: 'Orange' },
+  { id: 'red', hex: '#e03131', label: 'Red' },
+  { id: 'violet', hex: '#ae3ec9', label: 'Violet' },
+] as const;
+
+const DRAW_SIZES = [
+  { id: 's', label: 'Thin', short: 'S' },
+  { id: 'm', label: 'Medium', short: 'M' },
+  { id: 'l', label: 'Thick', short: 'L' },
+  { id: 'xl', label: 'Extra thick', short: 'XL' },
+] as const;
 
 const GEO_SHAPES: readonly {
   id: string;
@@ -52,12 +80,21 @@ export function EditorToolbar({
   const actions = useActions();
   const [lastShapeTool, setLastShapeTool] = useState<string>('rectangle');
   const [lastDrawTool, setLastDrawTool] = useState<'draw' | 'highlight' | 'eraser'>('draw');
-  const [lastNavTool, setLastNavTool] = useState<'select' | 'hand' | 'laser'>('select');
   const [lastConnectorTool, setLastConnectorTool] = useState<'arrow' | 'line'>('arrow');
 
   const currentToolId = useValue('current tool', () => editor.getCurrentToolId(), [editor]);
   const canUndo = useValue('can undo', () => editor.getCanUndo(), [editor]);
   const canRedo = useValue('can redo', () => editor.getCanRedo(), [editor]);
+  const currentColor = useValue(
+    'next draw color',
+    () => editor.getStyleForNextShape(DefaultColorStyle),
+    [editor],
+  );
+  const currentSize = useValue(
+    'next draw size',
+    () => editor.getStyleForNextShape(DefaultSizeStyle),
+    [editor],
+  );
 
   const selectTool = (toolId: string) => {
     const tool = tools[toolId];
@@ -67,10 +104,6 @@ export function EditorToolbar({
       editor.setCurrentTool(toolId);
     }
   };
-
-  const isNavActive =
-    currentToolId === 'select' || currentToolId === 'hand' || currentToolId === 'laser';
-  const activeNavTool = isNavActive ? (currentToolId as 'select' | 'hand' | 'laser') : lastNavTool;
 
   const isConnectorActive = currentToolId === 'arrow' || currentToolId === 'line';
   const activeConnectorTool = isConnectorActive
@@ -87,245 +120,133 @@ export function EditorToolbar({
     : lastDrawTool;
 
   return (
-    <div className="sc-pill" role="toolbar" aria-label="Board tools">
-      {/* Move / Hand / Laser */}
-      <div className="sc-tool-group">
-        <ScButton
-          iconOnly
-          active={isNavActive}
-          aria-label={
-            activeNavTool === 'hand'
-              ? 'Hand tool'
-              : activeNavTool === 'laser'
-                ? 'Laser pointer'
-                : 'Select tool'
-          }
-          tooltip={
-            activeNavTool === 'hand'
-              ? 'Hand'
-              : activeNavTool === 'laser'
-                ? 'Laser pointer'
-                : 'Select'
-          }
-          shortcut={activeNavTool === 'hand' ? 'H' : activeNavTool === 'laser' ? 'K' : 'V'}
-          onClick={() => selectTool(activeNavTool)}
-        >
-          <TlIcon
-            icon={
-              activeNavTool === 'hand'
-                ? 'tool-hand'
-                : activeNavTool === 'laser'
-                  ? 'tool-laser'
-                  : 'tool-pointer'
-            }
-          />
-        </ScButton>
-        <ScDropdownMenu>
-          <ScDropdownMenuTrigger asChild>
-            <ScButton className="sc-tool-chevron" aria-label="More pointer tools">
-              <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent side="top" align="start">
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'select'}
-              shortcut="V"
-              onSelect={() => {
-                setLastNavTool('select');
-                selectTool('select');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-pointer" /> Select
-              </span>
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'hand'}
-              shortcut="H"
-              onSelect={() => {
-                setLastNavTool('hand');
-                selectTool('hand');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-hand" /> Hand (pan)
-              </span>
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'laser'}
-              shortcut="K"
-              onSelect={() => {
-                setLastNavTool('laser');
-                selectTool('laser');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-laser" /> Laser pointer
-              </span>
-            </ScDropdownMenuCheckboxItem>
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
-      </div>
+    <div className="sc-toolbar-stack">
+      {/* Stacked FigJam-style contextual drawing sub-bar */}
+      {isDrawActive && (
+        <div className="sc-pill sc-subtoolbar" role="toolbar" aria-label="Drawing options">
+          <ScButton
+            iconOnly
+            softActive
+            active={currentToolId === 'draw'}
+            aria-label="Marker"
+            tooltip="Marker"
+            shortcut="M"
+            onClick={() => {
+              setLastDrawTool('draw');
+              selectTool('draw');
+            }}
+          >
+            <TlIcon icon="tool-pencil" />
+          </ScButton>
+          <ScButton
+            iconOnly
+            softActive
+            active={currentToolId === 'highlight'}
+            aria-label="Highlighter"
+            tooltip="Highlighter"
+            shortcut="⇧M"
+            onClick={() => {
+              setLastDrawTool('highlight');
+              selectTool('highlight');
+            }}
+          >
+            <TlIcon icon="tool-highlight" />
+          </ScButton>
+          <ScButton
+            iconOnly
+            softActive
+            active={currentToolId === 'eraser'}
+            aria-label="Eraser"
+            tooltip="Eraser"
+            shortcut="E"
+            onClick={() => {
+              setLastDrawTool('eraser');
+              selectTool('eraser');
+            }}
+          >
+            <TlIcon icon="tool-eraser" />
+          </ScButton>
 
-      <div className="sc-sep-v" />
-
-      {/* First-class Storybook Embed, Spec Doc & Section */}
-      <ScButton
-        variant="subtle"
-        aria-label="Add story"
-        tooltip="Add Storybook story"
-        onClick={onAddStory}
-      >
-        <span style={{ color: 'var(--sc-accent)', display: 'inline-flex' }}>
-          <StorybookIcon size={14} />
-        </span>
-        <span>Story</span>
-      </ScButton>
-
-      <ScButton
-        variant="subtle"
-        aria-label="Add spec document"
-        tooltip="Add collaborative Markdown spec"
-        onClick={onAddSpec}
-      >
-        <SpecDocIcon size={15} />
-        <span>Spec</span>
-      </ScButton>
-
-      <ScButton
-        iconOnly
-        active={currentToolId === 'frame'}
-        aria-label="Section"
-        tooltip="Section (group stories & notes)"
-        shortcut="F"
-        onClick={() => selectTool('frame')}
-      >
-        <TlIcon icon="tool-frame" />
-      </ScButton>
-
-      <div className="sc-sep-v" />
-
-      {/* Sticky Note */}
-      <ScButton
-        iconOnly
-        active={currentToolId === 'note'}
-        aria-label="Sticky note"
-        tooltip="Sticky note"
-        shortcut="N"
-        onClick={() => selectTool('note')}
-      >
-        <TlIcon icon="tool-note" />
-      </ScButton>
-
-      {/* Connector / Line */}
-      <div className="sc-tool-group">
-        <ScButton
-          iconOnly
-          active={isConnectorActive}
-          aria-label={activeConnectorTool === 'line' ? 'Line' : 'Connector'}
-          tooltip={activeConnectorTool === 'line' ? 'Line' : 'Connector arrow'}
-          shortcut={activeConnectorTool === 'line' ? 'L' : 'A'}
-          onClick={() => selectTool(activeConnectorTool)}
-        >
-          <TlIcon icon={activeConnectorTool === 'line' ? 'tool-line' : 'tool-arrow'} />
-        </ScButton>
-        <ScDropdownMenu>
-          <ScDropdownMenuTrigger asChild>
-            <ScButton className="sc-tool-chevron" aria-label="More connector tools">
-              <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent side="top" align="start">
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'arrow'}
-              shortcut="A"
-              onSelect={() => {
-                setLastConnectorTool('arrow');
-                selectTool('arrow');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-arrow" /> Connector arrow
-              </span>
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'line'}
-              shortcut="L"
-              onSelect={() => {
-                setLastConnectorTool('line');
-                selectTool('line');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-line" /> Line
-              </span>
-            </ScDropdownMenuCheckboxItem>
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
-      </div>
-
-      {/* Shapes flyout */}
-      <div className="sc-tool-group">
-        <ScButton
-          iconOnly
-          active={isShapeActive}
-          aria-label="Shape tool"
-          tooltip="Shapes"
-          shortcut="R"
-          onClick={() => selectTool(lastShapeTool)}
-        >
-          <TlIcon icon={activeShapeIcon} />
-        </ScButton>
-        <ScDropdownMenu>
-          <ScDropdownMenuTrigger asChild>
-            <ScButton className="sc-tool-chevron" aria-label="More shapes">
-              <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent side="top" align="center">
-            {GEO_SHAPES.map((shape) => (
-              <ScDropdownMenuItem
-                key={shape.id}
-                shortcut={shape.shortcut}
-                onSelect={() => {
-                  setLastShapeTool(shape.id);
-                  selectTool(shape.id);
-                }}
+          {currentToolId !== 'eraser' && (
+            <>
+              <div className="sc-sep-v" />
+              {DRAW_SIZES.map((sz) => (
+                <ScButton
+                  key={sz.id}
+                  size="sm"
+                  softActive
+                  active={currentSize === sz.id}
+                  tooltip={sz.label}
+                  onClick={() => editor.setStyleForNextShapes(DefaultSizeStyle, sz.id)}
+                >
+                  {sz.short}
+                </ScButton>
+              ))}
+              <div className="sc-sep-v" />
+              <div
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0 4px' }}
               >
-                <TlIcon icon={shape.icon} />
-                <span>{shape.label}</span>
-              </ScDropdownMenuItem>
-            ))}
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
-      </div>
+                {DRAW_COLORS.map((swatch) => (
+                  <button
+                    key={swatch.id}
+                    type="button"
+                    className="sc-sub-swatch"
+                    title={swatch.label}
+                    aria-label={swatch.label}
+                    data-active={currentColor === swatch.id ? 'true' : undefined}
+                    style={{ background: swatch.hex }}
+                    onClick={() => editor.setStyleForNextShapes(DefaultColorStyle, swatch.id)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
-      {/* Text */}
-      <ScButton
-        iconOnly
-        active={currentToolId === 'text'}
-        aria-label="Text"
-        tooltip="Text"
-        shortcut="T"
-        onClick={() => selectTool('text')}
-      >
-        <TlIcon icon="tool-text" />
-      </ScButton>
+      {/* Main FigJam-style bottom pill */}
+      <div className="sc-pill sc-toolbar-pill" role="toolbar" aria-label="Board tools">
+        {/* Group 1: Move (V), Hand (H), Laser (K) */}
+        <ScButton
+          iconOnly
+          active={currentToolId === 'select'}
+          aria-label="Select tool"
+          tooltip="Move"
+          shortcut="V"
+          onClick={() => selectTool('select')}
+        >
+          <TlIcon icon="tool-pointer" />
+        </ScButton>
+        <ScButton
+          iconOnly
+          active={currentToolId === 'hand'}
+          aria-label="Hand tool"
+          tooltip="Hand (pan)"
+          shortcut="H"
+          onClick={() => selectTool('hand')}
+        >
+          <TlIcon icon="tool-hand" />
+        </ScButton>
+        <ScButton
+          iconOnly
+          active={currentToolId === 'laser'}
+          aria-label="Laser pointer"
+          tooltip="Laser pointer"
+          shortcut="K"
+          onClick={() => selectTool('laser')}
+        >
+          <TlIcon icon="tool-laser" />
+        </ScButton>
 
-      {/* Draw / Highlight / Eraser */}
-      <div className="sc-tool-group">
+        <div className="sc-sep-v" />
+
+        {/* Group 2: Draw (M), Sticky Note (S), Shapes (R/O), Connector (⇧C / L) */}
         <ScButton
           iconOnly
           active={isDrawActive}
-          aria-label={activeDrawTool}
-          tooltip={
-            activeDrawTool === 'highlight'
-              ? 'Highlighter'
-              : activeDrawTool === 'eraser'
-                ? 'Eraser'
-                : 'Draw'
-          }
-          shortcut={activeDrawTool === 'eraser' ? 'E' : 'D'}
+          aria-label="Draw"
+          tooltip="Marker"
+          shortcut="M"
           onClick={() => selectTool(activeDrawTool)}
         >
           <TlIcon
@@ -338,98 +259,196 @@ export function EditorToolbar({
             }
           />
         </ScButton>
-        <ScDropdownMenu>
-          <ScDropdownMenuTrigger asChild>
-            <ScButton className="sc-tool-chevron" aria-label="More drawing tools">
-              <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent side="top" align="center">
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'draw'}
-              shortcut="D"
-              onSelect={() => {
-                setLastDrawTool('draw');
-                selectTool('draw');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-pencil" /> Marker / Draw
-              </span>
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'highlight'}
-              onSelect={() => {
-                setLastDrawTool('highlight');
-                selectTool('highlight');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-highlight" /> Highlighter
-              </span>
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
-              checked={currentToolId === 'eraser'}
-              shortcut="E"
-              onSelect={() => {
-                setLastDrawTool('eraser');
-                selectTool('eraser');
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <TlIcon icon="tool-eraser" /> Eraser
-              </span>
-            </ScDropdownMenuCheckboxItem>
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
+
+        <ScButton
+          iconOnly
+          active={currentToolId === 'note'}
+          aria-label="Sticky note"
+          tooltip="Sticky note"
+          shortcut="S"
+          onClick={() => selectTool('note')}
+        >
+          <TlIcon icon="tool-note" />
+        </ScButton>
+
+        <div className="sc-tool-group">
+          <ScButton
+            iconOnly
+            active={isShapeActive}
+            aria-label="Shape tool"
+            tooltip="Shapes"
+            shortcut="R"
+            onClick={() => selectTool(lastShapeTool)}
+          >
+            <TlIcon icon={activeShapeIcon} />
+          </ScButton>
+          <ScDropdownMenu>
+            <ScDropdownMenuTrigger asChild>
+              <ScButton className="sc-tool-chevron" aria-label="More shapes">
+                <ChevronDownIcon size={9} />
+              </ScButton>
+            </ScDropdownMenuTrigger>
+            <ScDropdownMenuContent side="top" align="center">
+              {GEO_SHAPES.map((shape) => (
+                <ScDropdownMenuItem
+                  key={shape.id}
+                  shortcut={shape.shortcut}
+                  onSelect={() => {
+                    setLastShapeTool(shape.id);
+                    selectTool(shape.id);
+                  }}
+                >
+                  <TlIcon icon={shape.icon} />
+                  <span>{shape.label}</span>
+                </ScDropdownMenuItem>
+              ))}
+            </ScDropdownMenuContent>
+          </ScDropdownMenu>
+        </div>
+
+        <div className="sc-tool-group">
+          <ScButton
+            iconOnly
+            active={isConnectorActive}
+            aria-label={activeConnectorTool === 'line' ? 'Line' : 'Connector'}
+            tooltip={activeConnectorTool === 'line' ? 'Line' : 'Connector'}
+            shortcut={activeConnectorTool === 'line' ? 'L' : '⇧C'}
+            onClick={() => selectTool(activeConnectorTool)}
+          >
+            <TlIcon icon={activeConnectorTool === 'line' ? 'tool-line' : 'tool-arrow'} />
+          </ScButton>
+          <ScDropdownMenu>
+            <ScDropdownMenuTrigger asChild>
+              <ScButton className="sc-tool-chevron" aria-label="More connector tools">
+                <ChevronDownIcon size={9} />
+              </ScButton>
+            </ScDropdownMenuTrigger>
+            <ScDropdownMenuContent side="top" align="start">
+              <ScDropdownMenuCheckboxItem
+                checked={currentToolId === 'arrow'}
+                shortcut="⇧C"
+                onSelect={() => {
+                  setLastConnectorTool('arrow');
+                  selectTool('arrow');
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <TlIcon icon="tool-arrow" /> Connector arrow
+                </span>
+              </ScDropdownMenuCheckboxItem>
+              <ScDropdownMenuCheckboxItem
+                checked={currentToolId === 'line'}
+                shortcut="L"
+                onSelect={() => {
+                  setLastConnectorTool('line');
+                  selectTool('line');
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <TlIcon icon="tool-line" /> Line
+                </span>
+              </ScDropdownMenuCheckboxItem>
+            </ScDropdownMenuContent>
+          </ScDropdownMenu>
+        </div>
+
+        <div className="sc-sep-v" />
+
+        {/* Group 3: Text (T), Section (⇧S), Spec (D), Comment (C) */}
+        <ScButton
+          iconOnly
+          active={currentToolId === 'text'}
+          aria-label="Text"
+          tooltip="Text"
+          shortcut="T"
+          onClick={() => selectTool('text')}
+        >
+          <TlIcon icon="tool-text" />
+        </ScButton>
+
+        <ScButton
+          iconOnly
+          active={currentToolId === 'frame'}
+          aria-label="Section"
+          tooltip="Section"
+          shortcut="⇧S"
+          onClick={() => selectTool('frame')}
+        >
+          <TlIcon icon="tool-frame" />
+        </ScButton>
+
+        <ScButton
+          iconOnly
+          aria-label="Add spec document"
+          tooltip="Spec"
+          shortcut="D"
+          onClick={onAddSpec}
+        >
+          <SpecDocIcon size={16} />
+        </ScButton>
+
+        <ScButton
+          iconOnly
+          active={currentToolId === 'comment'}
+          aria-label="Comment tool"
+          tooltip={openCommentCount > 0 ? `Comment (${openCommentCount} unread)` : 'Comment'}
+          shortcut="C"
+          style={{ position: 'relative' }}
+          onClick={() => selectTool('comment')}
+        >
+          <TlIcon icon="comment" />
+          {openCommentCount > 0 && currentToolId !== 'comment' && (
+            <span className="sc-unread-dot" aria-hidden="true" />
+          )}
+        </ScButton>
+
+        <div className="sc-sep-v" />
+
+        {/* Group 4: Storybook Story, Media, Undo/Redo */}
+        <ScButton
+          variant="subtle"
+          aria-label="Add story"
+          tooltip="Add Storybook story"
+          onClick={onAddStory}
+        >
+          <span style={{ color: 'var(--sc-accent)', display: 'inline-flex' }}>
+            <StorybookIcon size={14} />
+          </span>
+          <span>Story</span>
+        </ScButton>
+
+        <ScButton
+          iconOnly
+          aria-label="Insert image or media"
+          tooltip="Insert image / media"
+          onClick={() => actions['insert-media']?.onSelect('toolbar')}
+        >
+          <TlIcon icon="tool-media" />
+        </ScButton>
+
+        <div className="sc-sep-v" />
+
+        <ScButton
+          iconOnly
+          disabled={!canUndo}
+          aria-label="Undo"
+          tooltip="Undo"
+          shortcut="⌘Z"
+          onClick={() => editor.undo()}
+        >
+          <TlIcon icon="undo" />
+        </ScButton>
+        <ScButton
+          iconOnly
+          disabled={!canRedo}
+          aria-label="Redo"
+          tooltip="Redo"
+          shortcut="⇧⌘Z"
+          onClick={() => editor.redo()}
+        >
+          <TlIcon icon="redo" />
+        </ScButton>
       </div>
-
-      {/* Media & Comment */}
-      <ScButton
-        iconOnly
-        aria-label="Insert image or media"
-        tooltip="Insert image / media"
-        onClick={() => actions['insert-media']?.onSelect('toolbar')}
-      >
-        <TlIcon icon="tool-media" />
-      </ScButton>
-
-      <ScButton
-        active={currentToolId === 'comment'}
-        aria-label="Comment tool"
-        tooltip="Add comment"
-        shortcut="C"
-        onClick={() => selectTool('comment')}
-      >
-        <TlIcon icon="comment" />
-        {openCommentCount > 0 && currentToolId !== 'comment' && (
-          <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
-        )}
-      </ScButton>
-
-      <div className="sc-sep-v" />
-
-      {/* Undo / Redo */}
-      <ScButton
-        iconOnly
-        disabled={!canUndo}
-        aria-label="Undo"
-        tooltip="Undo"
-        shortcut="⌘Z"
-        onClick={() => editor.undo()}
-      >
-        <TlIcon icon="undo" />
-      </ScButton>
-      <ScButton
-        iconOnly
-        disabled={!canRedo}
-        aria-label="Redo"
-        tooltip="Redo"
-        shortcut="⇧⌘Z"
-        onClick={() => editor.redo()}
-      >
-        <TlIcon icon="redo" />
-      </ScButton>
     </div>
   );
 }

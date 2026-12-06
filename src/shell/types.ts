@@ -77,11 +77,17 @@ export interface CanvasShellModel {
   onDuplicatePage?: (pageId: string) => void;
   onDeletePage?: (pageId: string) => void;
   onMovePage?: (pageId: string, direction: 'up' | 'down') => void;
+  onReorderPage?: (sourcePageId: string, targetPageId: string) => void;
 
   outline: ShellOutlineItem[];
   showAnnotationsInOutline: boolean;
   onToggleAnnotationsInOutline: () => void;
   onFocusOutlineItem: (item: ShellOutlineItem) => void;
+  onMoveOutlineItem?: (
+    sourceId: string,
+    targetId: string | null,
+    position: 'before' | 'after' | 'inside',
+  ) => void;
   onToggleLockItem?: (id: string) => void;
   onDeleteOutlineItem?: (id: string) => void;
 

@@ -45,13 +45,27 @@ function OutlineRow({
   item,
   depth,
   model,
+  draggingId,
+  dropTarget,
+  onDragStartItem,
+  onDragOverItem,
+  onDropItem,
+  onDragEndItem,
 }: {
   item: ShellOutlineItem;
   depth: number;
   model: CanvasShellModel;
+  draggingId: string | null;
+  dropTarget: { id: string; position: 'before' | 'after' | 'inside' } | null;
+  onDragStartItem: (id: string) => void;
+  onDragOverItem: (id: string, position: 'before' | 'after' | 'inside') => void;
+  onDropItem: (targetId: string, position: 'before' | 'after' | 'inside') => void;
+  onDragEndItem: () => void;
 }) {
   const [expanded, setExpanded] = useState(true);
   const hasChildren = Boolean(item.children?.length);
+  const canDrag = model.mode === 'edit' && Boolean(model.onMoveOutlineItem);
+  const dropPos = dropTarget?.id === item.id ? dropTarget.position : undefined;
 
   const icon =
     item.kind === 'section' ? (
@@ -72,9 +86,38 @@ function OutlineRow({
         className="sc-row"
         role="button"
         tabIndex={0}
+        draggable={canDrag}
         data-active={item.selected ? 'true' : undefined}
-        style={{ paddingLeft: `${10 + depth * 14}px` }}
+        data-drop={dropPos}
+        style={{ paddingLeft: `${10 + depth * 14}px`, opacity: draggingId === item.id ? 0.45 : 1 }}
         onClick={() => model.onFocusOutlineItem(item)}
+        onDragStart={(event) => {
+          if (!canDrag) return;
+          event.stopPropagation();
+          event.dataTransfer?.setData('text/plain', item.id);
+          onDragStartItem(item.id);
+        }}
+        onDragOver={(event) => {
+          if (!canDrag || !draggingId || draggingId === item.id) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const rect = event.currentTarget.getBoundingClientRect();
+          const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
+          const position: 'before' | 'after' | 'inside' =
+            item.kind === 'section' && ratio > 0.25 && ratio < 0.75
+              ? 'inside'
+              : ratio < 0.5
+                ? 'before'
+                : 'after';
+          onDragOverItem(item.id, position);
+        }}
+        onDrop={(event) => {
+          if (!canDrag || !draggingId || draggingId === item.id) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onDropItem(item.id, dropPos ?? (item.kind === 'section' ? 'inside' : 'after'));
+        }}
+        onDragEnd={onDragEndItem}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
@@ -143,7 +186,18 @@ function OutlineRow({
       {hasChildren &&
         expanded &&
         item.children!.map((child) => (
-          <OutlineRow key={child.id} item={child} depth={depth + 1} model={model} />
+          <OutlineRow
+            key={child.id}
+            item={child}
+            depth={depth + 1}
+            model={model}
+            draggingId={draggingId}
+            dropTarget={dropTarget}
+            onDragStartItem={onDragStartItem}
+            onDragOverItem={onDragOverItem}
+            onDropItem={onDropItem}
+            onDragEndItem={onDragEndItem}
+          />
         ))}
     </>
   );
@@ -165,6 +219,13 @@ export function LeftSidebar({
   const [renamingPageId, setRenamingPageId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [storyQuery, setStoryQuery] = useState('');
+  const [draggingPageId, setDraggingPageId] = useState<string | null>(null);
+  const [dropPageId, setDropPageId] = useState<string | null>(null);
+  const [draggingOutlineId, setDraggingOutlineId] = useState<string | null>(null);
+  const [dropOutline, setDropOutline] = useState<{
+    id: string;
+    position: 'before' | 'after' | 'inside';
+  } | null>(null);
 
   const filteredStories = useMemo(() => {
     const q = storyQuery.trim().toLowerCase();
@@ -276,14 +337,39 @@ export function LeftSidebar({
                     />
                   );
                 }
+                const canDragPage = model.mode === 'edit' && Boolean(model.onReorderPage);
                 return (
                   <div
                     key={page.id}
                     className="sc-row"
                     role="button"
                     tabIndex={0}
+                    draggable={canDragPage}
                     data-active={isActive ? 'true' : undefined}
+                    data-drop={dropPageId === page.id ? 'before' : undefined}
+                    style={{ opacity: draggingPageId === page.id ? 0.45 : 1 }}
                     onClick={() => model.onSelectPage(page.id)}
+                    onDragStart={(event) => {
+                      if (!canDragPage) return;
+                      event.dataTransfer?.setData('text/plain', page.id);
+                      setDraggingPageId(page.id);
+                    }}
+                    onDragOver={(event) => {
+                      if (!canDragPage || !draggingPageId || draggingPageId === page.id) return;
+                      event.preventDefault();
+                      setDropPageId(page.id);
+                    }}
+                    onDrop={(event) => {
+                      if (!canDragPage || !draggingPageId || draggingPageId === page.id) return;
+                      event.preventDefault();
+                      model.onReorderPage?.(draggingPageId, page.id);
+                      setDraggingPageId(null);
+                      setDropPageId(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggingPageId(null);
+                      setDropPageId(null);
+                    }}
                     onDoubleClick={() => {
                       if (model.mode === 'edit' && model.onRenamePage) {
                         setRenamingPageId(page.id);
@@ -368,7 +454,22 @@ export function LeftSidebar({
           <div className="sc-sep-h" />
 
           <ScCollapsible open={outlineOpen} onOpenChange={setOutlineOpen} className="sc-section">
-            <div className="sc-section-header">
+            <div
+              className="sc-section-header"
+              onDragOver={(event) => {
+                if (model.mode === 'edit' && draggingOutlineId && model.onMoveOutlineItem) {
+                  event.preventDefault();
+                }
+              }}
+              onDrop={(event) => {
+                if (model.mode === 'edit' && draggingOutlineId && model.onMoveOutlineItem) {
+                  event.preventDefault();
+                  model.onMoveOutlineItem(draggingOutlineId, null, 'inside');
+                  setDraggingOutlineId(null);
+                  setDropOutline(null);
+                }
+              }}
+            >
               <ScCollapsibleTrigger className="sc-section-trigger">
                 {outlineOpen ? <ChevronDownIcon size={11} /> : <ChevronRightIcon size={11} />}
                 <span>Outline</span>
@@ -390,7 +491,27 @@ export function LeftSidebar({
                 <div className="sc-empty">No story embeds or sections on this page yet.</div>
               ) : (
                 model.outline.map((item) => (
-                  <OutlineRow key={item.id} item={item} depth={0} model={model} />
+                  <OutlineRow
+                    key={item.id}
+                    item={item}
+                    depth={0}
+                    model={model}
+                    draggingId={draggingOutlineId}
+                    dropTarget={dropOutline}
+                    onDragStartItem={setDraggingOutlineId}
+                    onDragOverItem={(id, position) => setDropOutline({ id, position })}
+                    onDropItem={(targetId, position) => {
+                      if (draggingOutlineId) {
+                        model.onMoveOutlineItem?.(draggingOutlineId, targetId, position);
+                      }
+                      setDraggingOutlineId(null);
+                      setDropOutline(null);
+                    }}
+                    onDragEndItem={() => {
+                      setDraggingOutlineId(null);
+                      setDropOutline(null);
+                    }}
+                  />
                 ))
               )}
             </ScCollapsibleContent>

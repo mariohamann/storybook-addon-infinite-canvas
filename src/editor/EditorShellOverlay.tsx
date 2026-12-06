@@ -506,6 +506,121 @@ export function EditorShellOverlay({
     [editor],
   );
 
+  const handleReorderPage = useCallback(
+    (sourcePageId: string, targetPageId: string) => {
+      if (sourcePageId === targetPageId) return;
+      const list = editor.getPages();
+      const targetIdx = list.findIndex((p) => p.id === targetPageId);
+      if (targetIdx < 0) return;
+      const below = list[targetIdx - 1]?.index;
+      const above = list[targetIdx]?.index;
+      const nextIndex = getIndexBetween(below, above);
+      editor.markHistoryStoppingPoint('reorder page');
+      editor.updatePage({ id: sourcePageId as TLPageId, index: nextIndex });
+    },
+    [editor],
+  );
+
+  const handleMoveOutlineItem = useCallback(
+    (sourceId: string, targetId: string | null, position: 'before' | 'after' | 'inside') => {
+      const srcId = sourceId as TLShapeId;
+      const srcShape = editor.getShape(srcId);
+      if (!srcShape) return;
+
+      editor.markHistoryStoppingPoint('reorder outline item');
+      if (!targetId) {
+        if (srcShape.parentId !== activePageId) {
+          editor.reparentShapes([srcId], activePageId);
+        }
+        return;
+      }
+
+      const tgtId = targetId as TLShapeId;
+      const tgtShape = editor.getShape(tgtId);
+      if (!tgtShape || srcId === tgtId) return;
+
+      if (position === 'inside' && tgtShape.type === 'frame') {
+        if (srcShape.parentId !== tgtId) {
+          editor.reparentShapes([srcId], tgtId);
+        }
+        return;
+      }
+
+      const targetParent = tgtShape.parentId;
+      if (srcShape.parentId !== targetParent) {
+        editor.reparentShapes([srcId], targetParent);
+      }
+      const siblingIds = editor
+        .getSortedChildIdsForParent(targetParent)
+        .filter((id) => id !== srcId);
+      const tgtIdx = siblingIds.indexOf(tgtId);
+      if (tgtIdx < 0) return;
+      const belowId = position === 'before' ? siblingIds[tgtIdx - 1] : siblingIds[tgtIdx];
+      const aboveId = position === 'before' ? siblingIds[tgtIdx] : siblingIds[tgtIdx + 1];
+      const below = belowId ? editor.getShape(belowId)?.index : undefined;
+      const above = aboveId ? editor.getShape(aboveId)?.index : undefined;
+      const nextIndex = getIndexBetween(below, above);
+      editor.updateShape({ id: srcId, type: srcShape.type, index: nextIndex });
+    },
+    [activePageId, editor],
+  );
+
+  // FigJam-compatible keyboard shortcuts (S sticky, ⇧S section, M marker, ⇧M highlighter, D spec, ⇧C connector, ⌘' grid, ⌃⌥T tidy up)
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (expandedShapeId) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable ||
+          editor.getEditingShapeId() !== null)
+      ) {
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if ((event.metaKey || event.ctrlKey) && event.key === "'") {
+        event.preventDefault();
+        actions['toggle-grid']?.onSelect('kbd');
+        return;
+      }
+      if (event.ctrlKey && event.altKey && key === 't') {
+        event.preventDefault();
+        actions['stack-horizontal']?.onSelect('kbd');
+        return;
+      }
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && key === 'l') {
+        event.preventDefault();
+        actions['toggle-lock']?.onSelect('kbd');
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (key === 's' && event.shiftKey) {
+        event.preventDefault();
+        editor.setCurrentTool('frame');
+      } else if (key === 's' && !event.shiftKey) {
+        event.preventDefault();
+        editor.setCurrentTool('note');
+      } else if (key === 'm' && event.shiftKey) {
+        event.preventDefault();
+        editor.setCurrentTool('highlight');
+      } else if (key === 'm' && !event.shiftKey) {
+        event.preventDefault();
+        editor.setCurrentTool('draw');
+      } else if (key === 'c' && event.shiftKey) {
+        event.preventDefault();
+        editor.setCurrentTool('arrow');
+      } else if (key === 'd' && !event.shiftKey) {
+        event.preventDefault();
+        handleCreateSpec();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [actions, editor, expandedShapeId, handleCreateSpec]);
+
   const openCommentCount = pageThreads.filter((t) => !t.resolved).length;
 
   const model: CanvasShellModel = {
@@ -519,6 +634,7 @@ export function EditorShellOverlay({
     onDuplicatePage: (pageId) => editor.duplicatePage(pageId as TLPageId),
     onDeletePage: (pageId) => editor.deletePage(pageId as TLPageId),
     onMovePage: handleMovePage,
+    onReorderPage: handleReorderPage,
 
     outline,
     showAnnotationsInOutline: showAnnotations,
@@ -528,6 +644,7 @@ export function EditorShellOverlay({
       editor.select(shapeId);
       zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
     },
+    onMoveOutlineItem: handleMoveOutlineItem,
     onToggleLockItem: (id) => editor.toggleLock([id as TLShapeId]),
     onDeleteOutlineItem: (id) => editor.deleteShapes([id as TLShapeId]),
 

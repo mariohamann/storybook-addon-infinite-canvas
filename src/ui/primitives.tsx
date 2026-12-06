@@ -115,6 +115,7 @@ export function ScTooltip({
         >
           <span>{label}</span>
           {shortcut && <span className="sc-tooltip-kbd">{shortcut}</span>}
+          <RadixTooltip.Arrow className="sc-tooltip-arrow" width={10} height={5} />
         </RadixTooltip.Content>
       </RadixTooltip.Portal>
     </RadixTooltip.Root>

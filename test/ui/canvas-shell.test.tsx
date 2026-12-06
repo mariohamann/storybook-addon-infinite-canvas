@@ -38,6 +38,7 @@ function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellMode
     onDuplicatePage: vi.fn(),
     onDeletePage: vi.fn(),
     onMovePage: vi.fn(),
+    onReorderPage: vi.fn(),
     outline: [
       {
         id: 'shape:sec1',
@@ -64,6 +65,7 @@ function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellMode
     showAnnotationsInOutline: false,
     onToggleAnnotationsInOutline: vi.fn(),
     onFocusOutlineItem: vi.fn(),
+    onMoveOutlineItem: vi.fn(),
     onToggleLockItem: vi.fn(),
     onDeleteOutlineItem: vi.fn(),
     stories: [
@@ -396,6 +398,37 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(firstPageMenuBtn);
     fireEvent.click(await screen.findByText('Move down'));
     expect(model.onMovePage).toHaveBeenCalledWith('page:1', 'down');
+
+    // Drag-and-drop reorder Pages
+    const page2Row = screen.getByText('Components').closest('[role="button"]')!;
+    const page1Row = screen
+      .getAllByText('Pages')
+      .find((el) => el.closest('.sc-row'))!
+      .closest('[role="button"]')!;
+    fireEvent.dragStart(page2Row);
+    fireEvent.dragOver(page1Row);
+    fireEvent.drop(page1Row);
+    fireEvent.dragEnd(page2Row);
+    expect(model.onReorderPage).toHaveBeenCalledWith('page:2', 'page:1');
+
+    // Drag-and-drop Outline items (drop onto another row and onto Outline header for root)
+    const noteRow = screen.getByText('Sticky note').closest('[role="button"]')!;
+    const sectionRow = screen.getByText('Checkout Flow').closest('[role="button"]')!;
+    fireEvent.dragStart(noteRow);
+    fireEvent.dragOver(sectionRow);
+    fireEvent.drop(sectionRow);
+    fireEvent.dragEnd(noteRow);
+    expect(model.onMoveOutlineItem).toHaveBeenCalledWith(
+      'shape:note1',
+      'shape:sec1',
+      expect.any(String),
+    );
+
+    const outlineHeader = screen.getByText('Outline').closest('.sc-section-header')!;
+    fireEvent.dragStart(noteRow);
+    fireEvent.dragOver(outlineHeader);
+    fireEvent.drop(outlineHeader);
+    expect(model.onMoveOutlineItem).toHaveBeenCalledWith('shape:note1', null, 'inside');
 
     // Collapse sidebar via header button
     fireEvent.click(screen.getByLabelText('Collapse sidebar'));

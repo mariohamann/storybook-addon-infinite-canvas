@@ -26,6 +26,12 @@ test('preset registers collaboration and static-build plugins once, dedupes peer
   const managers = managerEntries(['./existing-manager.js']);
   assert.equal(managers.length, 2);
   assert.match(managers[1], /manager\.js$/);
+
+  const withTunnels = await viteFinal(
+    {},
+    { allowedOrigins: ['https://*.sharedwithexpose.com', 'https://*.ngrok-free.app'] },
+  );
+  assert.deepEqual(withTunnels.server?.allowedHosts, ['.sharedwithexpose.com', '.ngrok-free.app']);
 });
 
 test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {

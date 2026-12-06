@@ -12,7 +12,7 @@ import {
 import { isEmbeddableStory } from './story-catalog.ts';
 import { openCanvasRoom } from './sync-room.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
-import { attachCanvasSocket } from './sync-socket.ts';
+import { attachCanvasSocket, parseAllowedOrigins } from './sync-socket.ts';
 
 export interface CanvasCollaborationOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
@@ -21,6 +21,11 @@ export interface CanvasCollaborationOptions {
   specsDir?: string;
   /** Additional story IDs to exclude from catalog seeding and agent listing. */
   excludeStoryIds?: string[];
+  /**
+   * Extra WebSocket origins allowed to connect (e.g. `https://*.sharedwithexpose.com`,
+   * `https://*.ngrok-free.app`). Merged with `CANVAS_ALLOWED_ORIGIN` / `CANVAS_ALLOWED_ORIGINS`.
+   */
+  allowedOrigins?: string[];
 }
 
 export function canvasCollaboration(options?: string | CanvasCollaborationOptions): Plugin {
@@ -40,6 +45,11 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
     typeof options === 'object' && options?.excludeStoryIds?.length
       ? new Set(options.excludeStoryIds)
       : undefined;
+  const configuredAllowedOrigins = parseAllowedOrigins([
+    ...(typeof options === 'object' ? (options?.allowedOrigins ?? []) : []),
+    ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
+    ...(process.env.CANVAS_ALLOWED_ORIGINS ? [process.env.CANVAS_ALLOWED_ORIGINS] : []),
+  ]);
 
   return {
     name: 'stories-canvas-collaboration',
@@ -90,12 +100,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
               `http://127.0.0.1:${address.port}/index.json`,
               excludeStoryIds,
             );
-            detach = attachCanvasSocket(
-              httpServer,
-              active,
-              process.env.CANVAS_ALLOWED_ORIGIN,
-              docSync,
-            );
+            detach = attachCanvasSocket(httpServer, active, configuredAllowedOrigins, docSync);
           } catch (error) {
             detachAgent?.();
             await active.close();

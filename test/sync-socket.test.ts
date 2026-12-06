@@ -19,7 +19,11 @@ import {
 import WebSocket from 'ws';
 import { DocSyncServer } from '../src/doc-sync.ts';
 import { openCanvasRoom } from '../src/sync-room.ts';
-import { attachCanvasSocket } from '../src/sync-socket.ts';
+import {
+  attachCanvasSocket,
+  isAllowedOrigin,
+  originPatternsToAllowedHosts,
+} from '../src/sync-socket.ts';
 
 test('two clients exchange comments through the local room', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'canvas-socket-'));
@@ -235,4 +239,61 @@ test('attachCanvasSocket routes /__canvas/doc-sync and rejects invalid origins o
     await room.close();
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('isAllowedOrigin supports exact and wildcard tunnel origins behind reverse proxies', () => {
+  const req = (origin: string, host: string) =>
+    ({ headers: { origin, host } }) as unknown as import('node:http').IncomingMessage;
+
+  const patterns =
+    'https://*.sharedwithexpose.com, https://*.ngrok-free.app, .ngrok.io, https://exact.example.com';
+
+  // Wildcard expose.dev & ngrok origins work both with forwarded host and loopback host
+  assert.equal(
+    isAllowedOrigin(
+      req('https://otxcaehvsx.sharedwithexpose.com', 'otxcaehvsx.sharedwithexpose.com'),
+      patterns,
+    ),
+    true,
+  );
+  assert.equal(
+    isAllowedOrigin(req('https://otxcaehvsx.sharedwithexpose.com', '127.0.0.1:6006'), patterns),
+    true,
+  );
+  assert.equal(
+    isAllowedOrigin(req('https://abcd-1234.ngrok-free.app', '127.0.0.1:6006'), patterns),
+    true,
+  );
+  assert.equal(isAllowedOrigin(req('https://demo.ngrok.io', '127.0.0.1:6006'), patterns), true);
+  assert.equal(isAllowedOrigin(req('https://exact.example.com', '127.0.0.1:6006'), patterns), true);
+
+  // Protocol mismatch, lookalike domain, apex domain, and overly broad wildcards are rejected
+  assert.equal(
+    isAllowedOrigin(req('http://otxcaehvsx.sharedwithexpose.com', '127.0.0.1:6006'), patterns),
+    false,
+  );
+  assert.equal(
+    isAllowedOrigin(req('https://evil-sharedwithexpose.com', '127.0.0.1:6006'), patterns),
+    false,
+  );
+  assert.equal(
+    isAllowedOrigin(req('https://sharedwithexpose.com', '127.0.0.1:6006'), patterns),
+    false,
+  );
+  assert.equal(isAllowedOrigin(req('https://anything.example', '127.0.0.1:6006'), '*'), false);
+  assert.equal(
+    isAllowedOrigin(req('https://anything.example', '127.0.0.1:6006'), 'https://*'),
+    false,
+  );
+  assert.equal(
+    isAllowedOrigin(req('https://anything.com', '127.0.0.1:6006'), 'https://*.com'),
+    false,
+  );
+
+  assert.deepEqual(originPatternsToAllowedHosts(patterns), [
+    '.sharedwithexpose.com',
+    '.ngrok-free.app',
+    '.ngrok.io',
+    'exact.example.com',
+  ]);
 });

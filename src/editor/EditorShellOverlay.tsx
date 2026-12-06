@@ -111,6 +111,25 @@ export function EditorShellOverlay({
     insetsRef.current = next;
   }, []);
 
+  // Double-clicking a Spec card (or pressing Enter while selected) enters tldraw edit mode;
+  // intercept that transition to automatically open the expanded collaborative Spec editor.
+  const editingSpecId = useValue(
+    'editing spec shape',
+    () => {
+      const id = editor.getEditingShapeId();
+      if (!id) return null;
+      const shape = editor.getShape(id);
+      return shape && (shape.type as string) === 'spec' ? id : null;
+    },
+    [editor],
+  );
+
+  useEffect(() => {
+    if (!editingSpecId) return;
+    editor.setEditingShape(null);
+    onExpandShape(editingSpecId);
+  }, [editor, editingSpecId, onExpandShape]);
+
   // Sync Storybook's resolved theme mode into tldraw when colorScheme is 'system' or matches previous mode.
   useEffect(() => {
     const current = editor.user.getUserPreferences().colorScheme;
@@ -396,8 +415,7 @@ export function EditorShellOverlay({
     }).catch(() => undefined);
     editor.select(id);
     zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
-    onExpandShape(id);
-  }, [editor, nextInsertionPoint, onExpandShape]);
+  }, [editor, nextInsertionPoint]);
 
   const handleInsertResponsiveTrio = useCallback(
     (storyId: string) => {

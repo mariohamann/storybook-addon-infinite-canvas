@@ -6,17 +6,91 @@ import type { openCanvasRoom } from './sync-room.ts';
 type CanvasRoom = Awaited<ReturnType<typeof openCanvasRoom>>;
 const syncPath = '/__canvas/sync';
 const docSyncPath = '/__canvas/doc-sync';
+const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-function isAllowedOrigin(request: IncomingMessage, extraOrigin?: string) {
+export type AllowedOriginInput = string | readonly string[] | undefined;
+
+export function parseAllowedOrigins(input?: AllowedOriginInput): string[] {
+  if (!input) return [];
+  const raw = Array.isArray(input) ? input : [input];
+  return raw
+    .flatMap((entry) => entry.split(','))
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+function matchesOriginPattern(origin: URL, pattern: string): boolean {
+  let protocol: string | null = null;
+  let hostPattern = pattern;
+
+  const schemeMatch = /^(https?):\/\/(.+)$/i.exec(hostPattern);
+  if (schemeMatch) {
+    protocol = `${schemeMatch[1].toLowerCase()}:`;
+    hostPattern = schemeMatch[2];
+  }
+  hostPattern = hostPattern.replace(/\/+$/, '');
+  if (!hostPattern) return false;
+
+  if (protocol && origin.protocol !== protocol) return false;
+
+  let expectedPort = '';
+  const portMatch = /^(.+):(\d+)$/.exec(hostPattern);
+  if (portMatch) {
+    hostPattern = portMatch[1];
+    expectedPort = portMatch[2];
+  }
+  if (origin.port !== expectedPort) return false;
+
+  const normalizedHost = hostPattern.toLowerCase();
+  const originHost = origin.hostname.toLowerCase();
+
+  if (normalizedHost.startsWith('*.') || normalizedHost.startsWith('.')) {
+    const baseDomain = normalizedHost.startsWith('*.')
+      ? normalizedHost.slice(2)
+      : normalizedHost.slice(1);
+    // Require at least two domain labels (e.g. sharedwithexpose.com, ngrok-free.app) and no extra wildcards.
+    if (!baseDomain || baseDomain.includes('*') || !baseDomain.includes('.')) return false;
+    return originHost.endsWith(`.${baseDomain}`) && originHost.length > baseDomain.length + 1;
+  }
+
+  if (normalizedHost.includes('*')) return false;
+  return originHost === normalizedHost;
+}
+
+export function originPatternsToAllowedHosts(input?: AllowedOriginInput): string[] {
+  const hosts: string[] = [];
+  for (const pattern of parseAllowedOrigins(input)) {
+    const withoutScheme = pattern.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    const withoutPort = withoutScheme.replace(/:\d+$/, '').toLowerCase();
+    if (!withoutPort) continue;
+    if (withoutPort.startsWith('*.')) {
+      const base = withoutPort.slice(2);
+      if (base && !base.includes('*') && base.includes('.')) hosts.push(`.${base}`);
+    } else if (withoutPort.startsWith('.')) {
+      const base = withoutPort.slice(1);
+      if (base && !base.includes('*') && base.includes('.')) hosts.push(`.${base}`);
+    } else if (!withoutPort.includes('*')) {
+      hosts.push(withoutPort);
+    }
+  }
+  return [...new Set(hosts)];
+}
+
+export function isAllowedOrigin(
+  request: IncomingMessage,
+  allowedOrigins?: AllowedOriginInput,
+): boolean {
   try {
     const origin = new URL(request.headers.origin ?? '');
+    if (origin.protocol !== 'http:' && origin.protocol !== 'https:') return false;
+
+    const patterns = parseAllowedOrigins(allowedOrigins);
+    if (patterns.some((pattern) => matchesOriginPattern(origin, pattern))) {
+      return true;
+    }
+
     const host = new URL(`http://${request.headers.host ?? ''}`);
-    const local = ['localhost', '127.0.0.1', '[::1]'].includes(host.hostname);
-    return (
-      (origin.protocol === 'http:' || origin.protocol === 'https:') &&
-      origin.host === host.host &&
-      (local || origin.origin === extraOrigin)
-    );
+    return loopbackHosts.has(host.hostname) && origin.host === host.host;
   } catch {
     return false;
   }
@@ -25,7 +99,7 @@ function isAllowedOrigin(request: IncomingMessage, extraOrigin?: string) {
 export function attachCanvasSocket(
   server: Server,
   room: CanvasRoom,
-  extraOrigin?: string,
+  allowedOrigins?: AllowedOriginInput,
   docSync?: DocSyncServer,
 ) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 10 * 1024 * 1024 });
@@ -34,7 +108,7 @@ export function attachCanvasSocket(
     if (url.pathname === syncPath) {
       const sessionId = url.searchParams.get('sessionId');
       if (
-        !isAllowedOrigin(request, extraOrigin) ||
+        !isAllowedOrigin(request, allowedOrigins) ||
         !sessionId ||
         !/^[a-zA-Z0-9_-]{1,128}$/.test(sessionId)
       ) {
@@ -51,7 +125,7 @@ export function attachCanvasSocket(
     if (url.pathname === docSyncPath && docSync) {
       const docId = url.searchParams.get('docId');
       if (
-        !isAllowedOrigin(request, extraOrigin) ||
+        !isAllowedOrigin(request, allowedOrigins) ||
         !docId ||
         !/^[a-zA-Z0-9_-]{1,128}$/.test(docId)
       ) {

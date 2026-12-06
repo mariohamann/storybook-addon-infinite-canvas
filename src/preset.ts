@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { InlineConfig, PluginOption } from 'vite';
 import { canvasStaticBuild } from './static-plugin.ts';
 import { canvasCollaboration } from './sync-plugin.ts';
+import { originPatternsToAllowedHosts, parseAllowedOrigins } from './sync-socket.ts';
 
 export interface StoriesCanvasAddonOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
@@ -11,6 +12,12 @@ export interface StoriesCanvasAddonOptions {
   specsDir?: string;
   /** Additional story IDs to exclude from the Canvas story catalog and seeding. */
   excludeStoryIds?: string[];
+  /**
+   * Extra origins allowed for WebSocket sync and Vite `server.allowedHosts`
+   * (e.g. `https://*.sharedwithexpose.com`, `https://*.ngrok-free.app`).
+   * Merged with `CANVAS_ALLOWED_ORIGIN` / `CANVAS_ALLOWED_ORIGINS`.
+   */
+  allowedOrigins?: string[];
   /**
    * Register the built-in default Canvas story (`Workspace / Canvas / Board`) automatically.
    * Set to `false` when placing `CanvasRoute` in your own story file.
@@ -91,6 +98,24 @@ export async function viteFinal(
   const resolvedSpecsDir = configuredSpecsDir
     ? resolve(process.cwd(), configuredSpecsDir)
     : resolve(dirname(resolvedBoardPath), 'specs');
+  const configuredAllowedOrigins = parseAllowedOrigins([
+    ...(options.allowedOrigins ?? []),
+    ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
+    ...(process.env.CANVAS_ALLOWED_ORIGINS ? [process.env.CANVAS_ALLOWED_ORIGINS] : []),
+  ]);
+  const derivedAllowedHosts = originPatternsToAllowedHosts(configuredAllowedOrigins);
+  const existingAllowedHosts = config.server?.allowedHosts;
+  const allowedHosts =
+    existingAllowedHosts === true
+      ? true
+      : derivedAllowedHosts.length
+        ? [
+            ...new Set([
+              ...(Array.isArray(existingAllowedHosts) ? existingAllowedHosts : []),
+              ...derivedAllowedHosts,
+            ]),
+          ]
+        : existingAllowedHosts;
   const existingDedupe = config.resolve?.dedupe ?? [];
   const existingOptimizeInclude = config.optimizeDeps?.include ?? [];
   const existingAllow = config.server?.fs?.allow ?? [process.cwd()];
@@ -101,6 +126,7 @@ export async function viteFinal(
         boardPath: resolvedBoardPath,
         specsDir: resolvedSpecsDir,
         excludeStoryIds: options.excludeStoryIds,
+        allowedOrigins: configuredAllowedOrigins,
       }),
     );
   }
@@ -131,6 +157,7 @@ export async function viteFinal(
     },
     server: {
       ...config.server,
+      ...(allowedHosts !== undefined ? { allowedHosts } : {}),
       fs: {
         ...config.server?.fs,
         allow: [...new Set([...existingAllow, packageRoot])],

@@ -21,7 +21,7 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
       style={{
         width: shape.props.w,
         height: shape.props.h,
-        pointerEvents: 'all',
+        pointerEvents: 'none',
         overflow: 'visible',
       }}
     >
@@ -58,7 +58,7 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
             <button
               type="button"
               className="sc-card-action-btn"
-              title="Expand spec"
+              title="Expand & edit spec"
               aria-label={`Expand ${shape.props.title || 'spec'}`}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
@@ -72,22 +72,13 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
           </div>
         </div>
 
-        <div
-          className="sc-card-frame"
-          data-selected={isSelected ? 'true' : undefined}
-          onDoubleClick={(event) => {
-            event.stopPropagation();
-            onExpand(shape.id);
-          }}
-        >
+        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
           <div className="sc-card-frame-body sc-card-frame-body--spec">
             <h2 className="sc-spec-card-h1">{shape.props.title || 'Untitled Spec'}</h2>
             {html ? (
               <div className="sc-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
-              <p className="sc-spec-card-placeholder">
-                Double-click or click Expand to write specs…
-              </p>
+              <p className="sc-spec-card-placeholder">Double-click to edit spec…</p>
             )}
           </div>
         </div>
@@ -100,6 +91,10 @@ export class SpecShapeUtil extends BaseBoxShapeUtil<TLSpecShape> {
   static override type = 'spec' as const;
   static override props = specShapeProps;
   static override migrations = specShapeMigrations;
+
+  override canEdit() {
+    return true;
+  }
 
   getDefaultProps(): TLSpecShape['props'] {
     return {

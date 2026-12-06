@@ -99,7 +99,10 @@ export interface CanvasShellModel {
 
   stories: ShellStoryCatalogEntry[];
   onInsertStory?: (storyId: string) => void;
-  onInsertResponsiveTrio?: (storyId: string) => void;
+  onInsertStoryViewports?: (
+    storyId: string,
+    viewports: readonly { width: number; height: number }[],
+  ) => void;
 
   selectedStory: ShellSelectedStorySpec | null;
   onResizeSelectedStory?: (w: number, h: number) => void;

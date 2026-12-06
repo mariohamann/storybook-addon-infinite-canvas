@@ -73,7 +73,7 @@ function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellMode
       { id: 'pages-home--default', title: 'Pages/Home', name: 'Default' },
     ],
     onInsertStory: vi.fn(),
-    onInsertResponsiveTrio: vi.fn(),
+    onInsertStoryViewports: vi.fn(),
     selectedStory: {
       shapeId: 'shape:story1',
       storyId: 'components-button--primary',
@@ -166,9 +166,9 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onInsetsChange).toHaveBeenCalled();
   });
 
-  it('opens StoryPickerDialog in insert and change modes with Storybook tree navigation', () => {
+  it('opens StoryPickerDialog in insert and change modes with Storybook tree and Responsive viewport picker', () => {
     const onSelectStory = vi.fn();
-    const onInsertResponsiveTrio = vi.fn();
+    const onInsertStoryViewports = vi.fn();
     const onClose = vi.fn();
     const model = createMockModel({
       stories: [
@@ -188,7 +188,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
         storyPicker={{
           mode: 'insert',
           onSelectStory,
-          onInsertResponsiveTrio,
+          onInsertStoryViewports,
           onClose,
         }}
       />,
@@ -213,10 +213,33 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByText('Default')).toBeTruthy();
     expect(screen.queryByText('Primary')).toBeNull();
 
-    // Insert 3x trio and single story
-    fireEvent.click(screen.getByText('3×'));
-    expect(onInsertResponsiveTrio).toHaveBeenCalledWith('pages-home--default');
+    // Open Responsive viewport picker popover, toggle a size off, verify Select all, then click Add
+    fireEvent.click(screen.getByLabelText('Choose viewports for Default'));
+    expect(screen.getByText('Small mobile')).toBeTruthy();
+    fireEvent.click(screen.getByText('Small mobile'));
+    expect(screen.getByText('Select all')).toBeTruthy();
+    fireEvent.click(screen.getByText('Add (3)'));
+    expect(onInsertStoryViewports).toHaveBeenCalledWith(
+      'pages-home--default',
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'mobile2' }),
+        expect.objectContaining({ id: 'tablet' }),
+        expect.objectContaining({ id: 'desktop' }),
+      ]),
+    );
     expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Selection is persisted in localStorage
+    expect(JSON.parse(localStorage.getItem('stories-canvas-responsive-presets-v1')!)).toEqual([
+      'mobile2',
+      'tablet',
+      'desktop',
+    ]);
+
+    // Reopen responsive menu and test Select all
+    fireEvent.click(screen.getByLabelText('Choose viewports for Default'));
+    fireEvent.click(screen.getByText('Select all'));
+    expect(screen.getByText('Add (4)')).toBeTruthy();
 
     fireEvent.click(screen.getByText('Default'));
     expect(onSelectStory).toHaveBeenCalledWith('pages-home--default');
@@ -227,7 +250,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Add Default'));
     expect(onSelectStory).toHaveBeenCalledTimes(3);
 
-    // Change mode: no 3x button, highlights current story
+    // Change mode: no responsive viewport picker button, highlights current story
     rerender(
       <CanvasShell
         model={model}
@@ -241,7 +264,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       />,
     );
     expect(screen.getByText('Change story')).toBeTruthy();
-    expect(screen.queryByText('3×')).toBeNull();
+    expect(screen.queryByLabelText('Choose viewports for Default')).toBeNull();
     fireEvent.click(screen.getByLabelText('Close story picker'));
     expect(onClose).toHaveBeenCalled();
   });

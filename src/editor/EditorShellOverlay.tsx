@@ -547,23 +547,36 @@ export function EditorShellOverlay({
     [editor],
   );
 
-  const handleInsertResponsiveTrio = useCallback(
-    (storyId: string) => {
+  const handleInsertStoryViewports = useCallback(
+    (storyId: string, viewports: readonly { width: number; height: number }[]) => {
+      if (viewports.length === 0) return;
       const { x, y } = nextInsertionPoint();
+      if (viewports.length === 1) {
+        const vp = viewports[0];
+        const id = createShapeId();
+        editor.markHistoryStoppingPoint('insert story');
+        editor.createShape({
+          id,
+          type: 'embed',
+          x,
+          y,
+          props: { url: storyUrl(storyId), w: vp.width, h: vp.height },
+        });
+        editor.select(id);
+        zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
+        return;
+      }
+
       const entry = storyMap.get(storyId);
       const sectionName = entry ? storyDisplayName(entry) : storyId;
       const pad = 48;
       const gap = 40;
-      const presets = [
-        { w: 390, h: 844 },
-        { w: 768, h: 1024 },
-        { w: 1280, h: 800 },
-      ];
-      const totalW = presets.reduce((sum, p) => sum + p.w, 0) + gap * 2 + pad * 2;
-      const maxH = Math.max(...presets.map((p) => p.h)) + pad * 2;
+      const totalW =
+        viewports.reduce((sum, vp) => sum + vp.width, 0) + gap * (viewports.length - 1) + pad * 2;
+      const maxH = Math.max(...viewports.map((vp) => vp.height)) + pad * 2;
       const frameId = createShapeId();
 
-      editor.markHistoryStoppingPoint('insert responsive trio');
+      editor.markHistoryStoppingPoint('insert responsive viewports');
       editor.createShape({
         id: frameId,
         type: 'frame',
@@ -572,16 +585,16 @@ export function EditorShellOverlay({
         props: { name: sectionName, w: totalW, h: maxH },
       });
       let cursorX = pad;
-      for (const preset of presets) {
+      for (const vp of viewports) {
         editor.createShape({
           id: createShapeId(),
           type: 'embed',
           parentId: frameId,
           x: cursorX,
           y: pad,
-          props: { url: storyUrl(storyId), w: preset.w, h: preset.h },
+          props: { url: storyUrl(storyId), w: vp.width, h: vp.height },
         });
-        cursorX += preset.w + gap;
+        cursorX += vp.width + gap;
       }
       editor.select(frameId);
       zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 240 });
@@ -729,7 +742,7 @@ export function EditorShellOverlay({
 
     stories,
     onInsertStory: handleInsertStory,
-    onInsertResponsiveTrio: handleInsertResponsiveTrio,
+    onInsertStoryViewports: handleInsertStoryViewports,
 
     selectedStory,
     onResizeSelectedStory: (w, h) => {
@@ -906,7 +919,7 @@ export function EditorShellOverlay({
       : {
           mode: 'insert' as const,
           onSelectStory: handleInsertStory,
-          onInsertResponsiveTrio: handleInsertResponsiveTrio,
+          onInsertStoryViewports: handleInsertStoryViewports,
           onClose: () => onRequestPicker(null),
         }
     : null;

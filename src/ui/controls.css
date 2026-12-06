@@ -433,7 +433,7 @@
 /* Radix Dropdown & Popover surfaces */
 .sc-menu-content,
 .sc-popover-content {
-  z-index: 420;
+  z-index: 480;
   min-width: 184px;
   max-height: min(70vh, 460px);
   overflow-y: auto;
@@ -541,7 +541,7 @@
 
 /* Tooltip */
 .sc-tooltip-content {
-  z-index: 450;
+  z-index: 490;
   padding: 5px 9px;
   border-radius: 7px;
   background: #1e1f22;

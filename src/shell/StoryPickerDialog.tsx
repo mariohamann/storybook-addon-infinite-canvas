@@ -1,17 +1,56 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookmarkHollowIcon,
+  BrowserIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CloseIcon,
   ComponentIcon,
   FolderIcon,
+  GrowIcon,
+  MobileIcon,
   PlusIcon,
   SearchIcon,
+  TabletIcon,
 } from '@storybook/icons';
-import { ScButton, ScDialog, ScDialogContent, ScDialogTitle } from '../ui/primitives.tsx';
+import {
+  ScButton,
+  ScDialog,
+  ScDialogContent,
+  ScDialogTitle,
+  ScPopover,
+  ScPopoverContent,
+  ScPopoverTrigger,
+} from '../ui/primitives.tsx';
+import {
+  useViewportPresets,
+  type ViewportDeviceType,
+  type ViewportPreset,
+} from '../viewport-presets.ts';
 import type { ShellStoryCatalogEntry } from './types.ts';
+
+const RESPONSIVE_STORAGE_KEY = 'stories-canvas-responsive-presets-v1';
+
+function loadSavedViewportIds(): string[] | null {
+  try {
+    const raw = localStorage.getItem(RESPONSIVE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every((item) => typeof item === 'string')) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+  return null;
+}
+
+function ViewportDeviceIcon({ type }: { type: ViewportDeviceType }) {
+  if (type === 'mobile') return <MobileIcon size={13} />;
+  if (type === 'tablet') return <TabletIcon size={13} />;
+  return <BrowserIcon size={13} />;
+}
 
 interface StoryTreeNode {
   key: string;
@@ -88,7 +127,13 @@ function StoryTreeBranch({
   collapsed,
   onToggleCollapse,
   onSelectStory,
-  onInsertResponsiveTrio,
+  viewportPresets,
+  selectedViewportIds,
+  onToggleViewportId,
+  onSelectAllViewports,
+  openMenuStoryId,
+  setOpenMenuStoryId,
+  onInsertStoryViewports,
 }: {
   node: StoryTreeNode;
   depth: number;
@@ -97,7 +142,16 @@ function StoryTreeBranch({
   collapsed: Record<string, boolean>;
   onToggleCollapse: (key: string) => void;
   onSelectStory: (storyId: string) => void;
-  onInsertResponsiveTrio?: (storyId: string) => void;
+  viewportPresets: ViewportPreset[];
+  selectedViewportIds: string[];
+  onToggleViewportId: (id: string) => void;
+  onSelectAllViewports: () => void;
+  openMenuStoryId: string | null;
+  setOpenMenuStoryId: (storyId: string | null) => void;
+  onInsertStoryViewports?: (
+    storyId: string,
+    viewports: readonly { width: number; height: number }[],
+  ) => void;
 }) {
   const isCollapsed = Boolean(collapsed[node.key]);
 
@@ -124,7 +178,13 @@ function StoryTreeBranch({
                 collapsed={collapsed}
                 onToggleCollapse={onToggleCollapse}
                 onSelectStory={onSelectStory}
-                onInsertResponsiveTrio={onInsertResponsiveTrio}
+                viewportPresets={viewportPresets}
+                selectedViewportIds={selectedViewportIds}
+                onToggleViewportId={onToggleViewportId}
+                onSelectAllViewports={onSelectAllViewports}
+                openMenuStoryId={openMenuStoryId}
+                setOpenMenuStoryId={setOpenMenuStoryId}
+                onInsertStoryViewports={onInsertStoryViewports}
               />
             ))}
           </div>
@@ -132,6 +192,10 @@ function StoryTreeBranch({
       </div>
     );
   }
+
+  const chosenViewports = viewportPresets.filter((p) => selectedViewportIds.includes(p.id));
+  const allSelected =
+    viewportPresets.length > 0 && chosenViewports.length === viewportPresets.length;
 
   return (
     <div>
@@ -163,11 +227,18 @@ function StoryTreeBranch({
               collapsed={collapsed}
               onToggleCollapse={onToggleCollapse}
               onSelectStory={onSelectStory}
-              onInsertResponsiveTrio={onInsertResponsiveTrio}
+              viewportPresets={viewportPresets}
+              selectedViewportIds={selectedViewportIds}
+              onToggleViewportId={onToggleViewportId}
+              onSelectAllViewports={onSelectAllViewports}
+              openMenuStoryId={openMenuStoryId}
+              setOpenMenuStoryId={setOpenMenuStoryId}
+              onInsertStoryViewports={onInsertStoryViewports}
             />
           ))}
           {node.stories.map((story) => {
             const isCurrent = mode === 'change' && currentStoryId === story.id;
+            const isMenuOpen = openMenuStoryId === story.id;
             return (
               <div
                 key={story.id}
@@ -188,18 +259,87 @@ function StoryTreeBranch({
                 <span className="sc-row-label">{story.name}</span>
                 {isCurrent && <CheckIcon size={12} />}
                 {mode === 'insert' && (
-                  <span className="sc-row-actions">
-                    {onInsertResponsiveTrio && (
-                      <ScButton
-                        size="sm"
-                        tooltip="Insert Mobile + Tablet + Desktop in a Section"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onInsertResponsiveTrio(story.id);
-                        }}
+                  <span className="sc-row-actions" style={isMenuOpen ? { opacity: 1 } : undefined}>
+                    {onInsertStoryViewports && (
+                      <ScPopover
+                        open={isMenuOpen}
+                        onOpenChange={(open) => setOpenMenuStoryId(open ? story.id : null)}
                       >
-                        3×
-                      </ScButton>
+                        <ScPopoverTrigger asChild>
+                          <ScButton
+                            size="sm"
+                            iconOnly
+                            softActive
+                            active={isMenuOpen}
+                            aria-label={`Choose viewports for ${story.name}`}
+                            tooltip="Add responsive viewports"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <GrowIcon size={12} />
+                          </ScButton>
+                        </ScPopoverTrigger>
+                        <ScPopoverContent
+                          align="end"
+                          style={{ padding: 4, minWidth: 224 }}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              padding: '2px 4px 2px 8px',
+                            }}
+                          >
+                            <span className="sc-menu-label" style={{ padding: 0 }}>
+                              Viewports
+                            </span>
+                            {!allSelected && (
+                              <ScButton size="sm" onClick={onSelectAllViewports}>
+                                Select all
+                              </ScButton>
+                            )}
+                          </div>
+                          {viewportPresets.map((preset) => {
+                            const checked = selectedViewportIds.includes(preset.id);
+                            return (
+                              <button
+                                key={preset.id}
+                                type="button"
+                                className="sc-menu-item"
+                                data-active={checked ? 'true' : undefined}
+                                onClick={() => onToggleViewportId(preset.id)}
+                              >
+                                <span className="sc-menu-check">
+                                  {checked ? <CheckIcon size={12} /> : null}
+                                </span>
+                                <ViewportDeviceIcon type={preset.type} />
+                                <span>{preset.label}</span>
+                                <span className="sc-menu-shortcut">
+                                  {preset.width}×{preset.height}
+                                </span>
+                              </button>
+                            );
+                          })}
+                          <div className="sc-menu-sep" />
+                          <div style={{ padding: '4px 4px 2px' }}>
+                            <ScButton
+                              variant="primary"
+                              size="sm"
+                              disabled={chosenViewports.length === 0}
+                              style={{ width: '100%', height: 28 }}
+                              onClick={() => {
+                                onInsertStoryViewports(story.id, chosenViewports);
+                                setOpenMenuStoryId(null);
+                              }}
+                            >
+                              {chosenViewports.length > 1
+                                ? `Add (${chosenViewports.length})`
+                                : 'Add'}
+                            </ScButton>
+                          </div>
+                        </ScPopoverContent>
+                      </ScPopover>
                     )}
                     <ScButton
                       size="sm"
@@ -228,7 +368,10 @@ export interface StoryPickerState {
   mode: 'insert' | 'change';
   currentStoryId?: string;
   onSelectStory: (storyId: string) => void;
-  onInsertResponsiveTrio?: (storyId: string) => void;
+  onInsertStoryViewports?: (
+    storyId: string,
+    viewports: readonly { width: number; height: number }[],
+  ) => void;
   onClose: () => void;
 }
 
@@ -239,13 +382,36 @@ export function StoryPickerDialog({
   stories: ShellStoryCatalogEntry[];
   picker: StoryPickerState | null;
 }) {
+  const viewportPresets = useViewportPresets();
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [openMenuStoryId, setOpenMenuStoryId] = useState<string | null>(null);
+  const [selectedViewportIds, setSelectedViewportIds] = useState<string[]>(() => {
+    const saved = loadSavedViewportIds();
+    return saved ?? viewportPresets.map((preset) => preset.id);
+  });
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setSelectedViewportIds((prev) => {
+      const validIds = new Set(viewportPresets.map((p) => p.id));
+      const kept = prev.filter((id) => validIds.has(id));
+      return kept.length > 0 ? kept : viewportPresets.map((p) => p.id);
+    });
+  }, [viewportPresets]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(RESPONSIVE_STORAGE_KEY, JSON.stringify(selectedViewportIds));
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [selectedViewportIds]);
 
   useEffect(() => {
     if (!picker) {
       setQuery('');
+      setOpenMenuStoryId(null);
       return;
     }
     const raf = window.requestAnimationFrame(() => inputRef.current?.focus());
@@ -267,6 +433,16 @@ export function StoryPickerDialog({
 
   const toggleCollapse = (key: string) => {
     setCollapsed((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleViewportId = (id: string) => {
+    setSelectedViewportIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const selectAllViewports = () => {
+    setSelectedViewportIds(viewportPresets.map((p) => p.id));
   };
 
   if (!picker) return null;
@@ -321,10 +497,16 @@ export function StoryPickerDialog({
                   picker.onSelectStory(storyId);
                   picker.onClose();
                 }}
-                onInsertResponsiveTrio={
-                  picker.mode === 'insert' && picker.onInsertResponsiveTrio
-                    ? (storyId) => {
-                        picker.onInsertResponsiveTrio?.(storyId);
+                viewportPresets={viewportPresets}
+                selectedViewportIds={selectedViewportIds}
+                onToggleViewportId={toggleViewportId}
+                onSelectAllViewports={selectAllViewports}
+                openMenuStoryId={openMenuStoryId}
+                setOpenMenuStoryId={setOpenMenuStoryId}
+                onInsertStoryViewports={
+                  picker.mode === 'insert' && picker.onInsertStoryViewports
+                    ? (storyId, viewports) => {
+                        picker.onInsertStoryViewports?.(storyId, viewports);
                         picker.onClose();
                       }
                     : undefined

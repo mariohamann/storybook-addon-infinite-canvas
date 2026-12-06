@@ -13,9 +13,6 @@ import {
   createComment,
   createCommentThread,
   createShapeId,
-  DefaultColorStyle,
-  DefaultMinimap,
-  getColorValue,
   getIndexBetween,
   getUserPreferences,
   PageRecordType,
@@ -51,9 +48,11 @@ import {
 } from './camera-insets.ts';
 import { EditorMainMenu } from './EditorMainMenu.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
+import { PlacementOverlay } from './PlacementOverlay.tsx';
 import { SelectionToolbar } from './SelectionToolbar.tsx';
 import { SpecDocumentEditor } from './SpecDocumentEditor.tsx';
-import { DEFAULT_SPEC_MARKDOWN, SpecCardView } from './SpecShapeUtil.tsx';
+import { DEFAULT_SPEC_MARKDOWN } from './SpecShapeUtil.tsx';
+import { useCanvasShortcuts } from './useCanvasShortcuts.tsx';
 
 export interface EditorShellOverlayProps {
   stories: ShellStoryCatalogEntry[];
@@ -113,7 +112,6 @@ export function EditorShellOverlay({
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [specCollaborators, setSpecCollaborators] = useState<ShellCollaborator[]>([]);
   const [placingSpec, setPlacingSpec] = useState(false);
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
   const insetsRef = useRef<ViewportInsets>(DEFAULT_VIEWPORT_INSETS);
 
   const handleInsetsChange = useCallback((next: ViewportInsets) => {
@@ -547,28 +545,6 @@ export function EditorShellOverlay({
     [editor],
   );
 
-  // Track pointer position for one-time Spec and Sticky Note ghost previews
-  useEffect(() => {
-    if (!placingSpec && currentToolId !== 'note') {
-      setCursorPos(null);
-      return;
-    }
-    const onMove = (event: PointerEvent) => {
-      setCursorPos({ x: event.clientX, y: event.clientY });
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && placingSpec) {
-        setPlacingSpec(false);
-      }
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [currentToolId, placingSpec]);
-
   const handleInsertResponsiveTrio = useCallback(
     (storyId: string) => {
       const { x, y } = nextInsertionPoint();
@@ -717,61 +693,10 @@ export function EditorShellOverlay({
     [activePageId, editor],
   );
 
-  // FigJam-compatible keyboard shortcuts (S sticky, ⇧S section, M marker, ⇧M highlighter, D spec, ⇧C connector, ⌘' grid, ⌃⌥T tidy up)
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (expandedShapeId) return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable ||
-          editor.getEditingShapeId() !== null)
-      ) {
-        return;
-      }
-      const key = event.key.toLowerCase();
-      if ((event.metaKey || event.ctrlKey) && event.key === "'") {
-        event.preventDefault();
-        actions['toggle-grid']?.onSelect('kbd');
-        return;
-      }
-      if (event.ctrlKey && event.altKey && key === 't') {
-        event.preventDefault();
-        actions['stack-horizontal']?.onSelect('kbd');
-        return;
-      }
-      if ((event.metaKey || event.ctrlKey) && event.shiftKey && key === 'l') {
-        event.preventDefault();
-        actions['toggle-lock']?.onSelect('kbd');
-        return;
-      }
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-
-      if (key === 's' && event.shiftKey) {
-        event.preventDefault();
-        editor.setCurrentTool('frame');
-      } else if (key === 's' && !event.shiftKey) {
-        event.preventDefault();
-        editor.setCurrentTool('note');
-      } else if (key === 'm' && event.shiftKey) {
-        event.preventDefault();
-        editor.setCurrentTool('highlight');
-      } else if (key === 'm' && !event.shiftKey) {
-        event.preventDefault();
-        editor.setCurrentTool('draw');
-      } else if (key === 'c' && event.shiftKey) {
-        event.preventDefault();
-        editor.setCurrentTool('arrow');
-      } else if (key === 'd' && !event.shiftKey) {
-        event.preventDefault();
-        handleStartPlaceSpec();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [actions, editor, expandedShapeId, handleStartPlaceSpec]);
+  useCanvasShortcuts({
+    expandedShapeId,
+    onStartPlaceSpec: handleStartPlaceSpec,
+  });
 
   const openCommentCount = pageThreads.filter((t) => !t.resolved).length;
 
@@ -989,25 +914,6 @@ export function EditorShellOverlay({
   );
 
   const currentUser = getUserPreferences();
-  const nextSpecNumber = useValue(
-    'next spec number',
-    () =>
-      editor.getCurrentPageShapes().filter((shape) => (shape.type as string) === 'spec').length + 1,
-    [editor],
-  );
-  const nextNoteColors = useValue(
-    'next note color',
-    () => {
-      const color = editor.getStyleForNextShape(DefaultColorStyle);
-      const colors = editor.getCurrentTheme().colors[editor.getColorMode()];
-      return {
-        backgroundColor: getColorValue(colors, color, 'noteFill'),
-        borderColor: colors.noteBorder,
-      };
-    },
-    [editor],
-  );
-  const zoomFactor = zoomPercent / 100;
 
   return (
     <>
@@ -1055,77 +961,15 @@ export function EditorShellOverlay({
           ) : undefined
         }
       />
-      {placingSpec && (
-        <div
-          className="sc-placement-layer"
-          aria-label="Click on canvas to place Spec"
-          onPointerMove={(event) => setCursorPos({ x: event.clientX, y: event.clientY })}
-          onPointerDown={(event) => {
-            event.stopPropagation();
-            if (event.button !== 0) {
-              setPlacingSpec(false);
-              return;
-            }
-            const pagePoint = editor.screenToPage({ x: event.clientX, y: event.clientY });
-            setPlacingSpec(false);
-            createSpecAt(pagePoint);
-          }}
-        />
-      )}
-      {placingSpec && cursorPos && (
-        <div
-          className="sc-ghost-preview"
-          style={{
-            left: cursorPos.x,
-            top: cursorPos.y,
-            width: 560,
-            height: 640,
-            transform: `translate(-50%, -50%) scale(${zoomFactor})`,
-            opacity: 0.52,
-          }}
-        >
-          <SpecCardView
-            title={`Spec ${nextSpecNumber}`}
-            markdown={DEFAULT_SPEC_MARKDOWN}
-            w={560}
-            zoom={zoomFactor}
-            interactive={false}
-          />
-        </div>
-      )}
-      {!placingSpec && currentToolId === 'note' && cursorPos && (
-        <div
-          className="sc-ghost-preview tl-note__container"
-          style={{
-            left: cursorPos.x,
-            top: cursorPos.y,
-            width: 200,
-            height: 200,
-            transform: `translate(-50%, -50%) scale(${zoomFactor})`,
-            backgroundColor: nextNoteColors.backgroundColor,
-            borderColor: nextNoteColors.borderColor,
-            opacity: 0.55,
-          }}
-        />
-      )}
-      {minimapVisible && (
-        <div
-          className="sc-interactive"
-          style={{
-            position: 'fixed',
-            right: commentsOpen ? 'calc(var(--sc-drawer-w) + 20px)' : 12,
-            bottom: 56,
-            zIndex: 355,
-            borderRadius: 'var(--sc-radius-md)',
-            border: '1px solid var(--sc-border)',
-            overflow: 'hidden',
-            boxShadow: 'var(--sc-shadow-pill)',
-            background: 'var(--sc-bar-bg)',
-          }}
-        >
-          <DefaultMinimap />
-        </div>
-      )}
+      <PlacementOverlay
+        placingSpec={placingSpec}
+        onCancelPlaceSpec={() => setPlacingSpec(false)}
+        onPlaceSpecAt={createSpecAt}
+        currentToolId={currentToolId}
+        zoomPercent={zoomPercent}
+        minimapVisible={minimapVisible}
+        commentsOpen={commentsOpen}
+      />
     </>
   );
 }

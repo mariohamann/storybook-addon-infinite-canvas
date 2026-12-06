@@ -10,9 +10,11 @@ import {
   defaultShapeUtils,
   EmbedShapeUtil,
   getUserPreferences,
+  Group2d,
   HTMLContainer,
   inlineBase64AssetStore,
   loadSnapshot,
+  Rectangle2d,
   Tldraw,
   TldrawUiButton,
   TldrawUiButtonLabel,
@@ -206,55 +208,55 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
         width: shape.props.w,
         height: shape.props.h,
         pointerEvents: 'all',
-        overflow: 'hidden',
+        overflow: 'visible',
       }}
     >
       <div className="sc-card-wrap" data-sc-shape-id={shape.id}>
-        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
-          <div
-            className="sc-card-frame-header"
-            data-selected={isSelected ? 'true' : undefined}
-            onDoubleClick={(event) => {
-              event.stopPropagation();
-              onExpandShape(shape.id);
-            }}
-          >
-            <div className="sc-card-frame-title" title={name}>
-              <BookmarkHollowIcon size={12} className="sc-icon-story" />
-              <span>{name}</span>
-            </div>
-            <div className="sc-card-frame-actions">
-              {storyId && (
-                <a
-                  className="sc-card-action-btn sc-card-action-btn--secondary"
-                  href={storyManagerHref(storyId)}
-                  target="_top"
-                  rel="noreferrer"
-                  title="Open in Storybook"
-                  aria-label={`Open ${name} in Storybook`}
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <ShareAltIcon size={12} />
-                </a>
-              )}
-              <button
-                type="button"
-                className="sc-card-action-btn"
-                title="Expand story"
-                aria-label={`Expand ${name}`}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  editor.select(shape.id);
-                  onExpandShape(shape.id);
-                }}
-              >
-                <ExpandIcon size={12} />
-              </button>
-            </div>
+        <div
+          className="sc-card-frame-header"
+          data-selected={isSelected ? 'true' : undefined}
+          style={{
+            width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
+            transform: 'scale(var(--tl-scale))',
+          }}
+        >
+          <div className="sc-card-frame-title" title={name}>
+            <BookmarkHollowIcon size={12} className="sc-icon-story" />
+            <span>{name}</span>
           </div>
+          <div className="sc-card-frame-actions">
+            {storyId && (
+              <a
+                className="sc-card-action-btn sc-card-action-btn--secondary"
+                href={storyManagerHref(storyId)}
+                target="_top"
+                rel="noreferrer"
+                title="Open in Storybook"
+                aria-label={`Open ${name} in Storybook`}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <ShareAltIcon size={12} />
+              </a>
+            )}
+            <button
+              type="button"
+              className="sc-card-action-btn"
+              title="Expand story"
+              aria-label={`Expand ${name}`}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                editor.select(shape.id);
+                onExpandShape(shape.id);
+              }}
+            >
+              <ExpandIcon size={12} />
+            </button>
+          </div>
+        </div>
 
+        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
           <div className="sc-card-frame-body">
             {isMounted && embedUrl && (
               <iframe
@@ -289,6 +291,32 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
 }
 
 class StoryEmbedShapeUtil extends EmbedShapeUtil {
+  override getGeometry(shape: TLEmbedShape) {
+    if (!storybookEmbed.toEmbedUrl(shape.props.url)) {
+      return super.getGeometry(shape);
+    }
+    const zoom = Math.max(0.1, this.editor.getEfficientZoomLevel());
+    const headerH = 28 / zoom;
+    return new Group2d({
+      children: [
+        new Rectangle2d({
+          width: shape.props.w,
+          height: shape.props.h,
+          isFilled: true,
+        }),
+        new Rectangle2d({
+          x: 0,
+          y: -headerH,
+          width: shape.props.w,
+          height: headerH,
+          isFilled: true,
+          isLabel: true,
+          excludeFromShapeBounds: true,
+        }),
+      ],
+    });
+  }
+
   override component(shape: TLEmbedShape) {
     if (storybookEmbed.toEmbedUrl(shape.props.url)) {
       return <StoryEmbedFrame shape={shape} />;

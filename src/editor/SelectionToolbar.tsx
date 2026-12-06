@@ -1,15 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  BookmarkHollowIcon,
-  BrowserIcon,
-  ChevronDownIcon,
-  ExpandIcon,
-  FolderIcon,
-  GrowIcon,
-  MobileIcon,
-  ShareAltIcon,
-  TabletIcon,
-} from '@storybook/icons';
+import { ChevronDownIcon, FolderIcon } from '@storybook/icons';
 import {
   ArrowShapeArrowheadEndStyle,
   ArrowShapeArrowheadStartStyle,
@@ -30,7 +20,6 @@ import {
   type TLUiIconType,
 } from 'tldraw';
 import { FitToContentIcon } from '../ui/icons.tsx';
-import { useViewportPresets, type ViewportDeviceType } from '../viewport-presets.ts';
 import {
   ScButton,
   ScDropdownMenu,
@@ -40,225 +29,29 @@ import {
   ScDropdownMenuLabel,
   ScDropdownMenuSeparator,
   ScDropdownMenuTrigger,
-  ScNumberField,
   ScPopover,
   ScPopoverContent,
   ScPopoverTrigger,
   ScSlider,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
+import { useViewportPresets } from '../viewport-presets.ts';
+import {
+  ALIGN_OPTIONS,
+  ARROWHEAD_OPTIONS,
+  COLOR_SWATCHES,
+  DASH_OPTIONS,
+  FILL_OPTIONS,
+  FONT_OPTIONS,
+  measureFittedHeight,
+  RICH_TEXT_BUTTONS,
+  SIZE_OPTIONS,
+  type RichTextCommand,
+} from './selection-helpers.ts';
+import { SpecSelectionBar, StorySelectionBar } from './StorySelectionBar.tsx';
 
 function TlIcon({ icon }: { icon: TLUiIconType }) {
   return <TldrawUiIcon icon={icon} label="" />;
-}
-
-const COLOR_SWATCHES = [
-  { id: 'black', hex: '#1d1d1d', label: 'Black' },
-  { id: 'grey', hex: '#9fa8b2', label: 'Grey' },
-  { id: 'light-violet', hex: '#e085f4', label: 'Light Violet' },
-  { id: 'violet', hex: '#ae3ec9', label: 'Violet' },
-  { id: 'blue', hex: '#4465e9', label: 'Blue' },
-  { id: 'light-blue', hex: '#4ba1f1', label: 'Light Blue' },
-  { id: 'yellow', hex: '#f1ac4b', label: 'Yellow' },
-  { id: 'orange', hex: '#e16919', label: 'Orange' },
-  { id: 'green', hex: '#099268', label: 'Green' },
-  { id: 'light-green', hex: '#4cb05e', label: 'Light Green' },
-  { id: 'light-red', hex: '#f87777', label: 'Light Red' },
-  { id: 'red', hex: '#e03131', label: 'Red' },
-] as const;
-
-const FILL_OPTIONS: readonly {
-  value: 'none' | 'semi' | 'solid' | 'pattern';
-  label: string;
-  icon: TLUiIconType;
-}[] = [
-  { value: 'none', label: 'No fill', icon: 'fill-none' },
-  { value: 'semi', label: 'Semi fill', icon: 'fill-semi' },
-  { value: 'solid', label: 'Solid fill', icon: 'fill-solid' },
-  { value: 'pattern', label: 'Pattern fill', icon: 'fill-pattern' },
-];
-
-const DASH_OPTIONS: readonly {
-  value: 'draw' | 'solid' | 'dashed' | 'dotted';
-  label: string;
-  icon: TLUiIconType;
-}[] = [
-  { value: 'draw', label: 'Draw', icon: 'dash-draw' },
-  { value: 'solid', label: 'Solid', icon: 'dash-solid' },
-  { value: 'dashed', label: 'Dashed', icon: 'dash-dashed' },
-  { value: 'dotted', label: 'Dotted', icon: 'dash-dotted' },
-];
-
-const SIZE_OPTIONS: readonly {
-  value: 's' | 'm' | 'l' | 'xl';
-  label: string;
-  previewPx: number;
-  icon: TLUiIconType;
-}[] = [
-  { value: 's', label: 'Small', previewPx: 12, icon: 'size-small' },
-  { value: 'm', label: 'Medium', previewPx: 14, icon: 'size-medium' },
-  { value: 'l', label: 'Large', previewPx: 16, icon: 'size-large' },
-  { value: 'xl', label: 'Extra large', previewPx: 19, icon: 'size-extra-large' },
-];
-
-const FONT_OPTIONS: readonly {
-  value: 'sans' | 'serif' | 'mono' | 'draw';
-  label: string;
-  fontFamily: string;
-  icon: TLUiIconType;
-}[] = [
-  {
-    value: 'sans',
-    label: 'Simple',
-    fontFamily: 'var(--tl-font-sans, sans-serif)',
-    icon: 'font-sans',
-  },
-  {
-    value: 'serif',
-    label: 'Bookish',
-    fontFamily: 'var(--tl-font-serif, Georgia, serif)',
-    icon: 'font-serif',
-  },
-  {
-    value: 'mono',
-    label: 'Technical',
-    fontFamily: 'var(--tl-font-mono, monospace)',
-    icon: 'font-mono',
-  },
-  {
-    value: 'draw',
-    label: 'Scribbled',
-    fontFamily: 'var(--tl-font-draw, cursive)',
-    icon: 'font-draw',
-  },
-];
-
-const ALIGN_OPTIONS: readonly {
-  value: 'start' | 'middle' | 'end';
-  label: string;
-  icon: TLUiIconType;
-}[] = [
-  { value: 'start', label: 'Align left', icon: 'text-align-left' },
-  { value: 'middle', label: 'Align center', icon: 'text-align-center' },
-  { value: 'end', label: 'Align right', icon: 'text-align-right' },
-];
-
-const ARROWHEAD_OPTIONS: readonly {
-  value: 'none' | 'arrow' | 'triangle' | 'dot' | 'diamond' | 'bar';
-  label: string;
-  icon: TLUiIconType;
-}[] = [
-  { value: 'none', label: 'None', icon: 'arrowhead-none' },
-  { value: 'arrow', label: 'Arrow', icon: 'arrowhead-arrow' },
-  { value: 'triangle', label: 'Triangle', icon: 'arrowhead-triangle' },
-  { value: 'dot', label: 'Dot', icon: 'arrowhead-dot' },
-  { value: 'diamond', label: 'Diamond', icon: 'arrowhead-diamond' },
-  { value: 'bar', label: 'Bar', icon: 'arrowhead-bar' },
-];
-
-type RichTextOp = 'bold' | 'italic' | 'code' | 'bulletList' | 'highlight';
-
-const RICH_TEXT_BUTTONS: readonly {
-  id: RichTextOp;
-  label: string;
-  icon: TLUiIconType;
-  command: 'toggleBold' | 'toggleItalic' | 'toggleCode' | 'toggleBulletList' | 'toggleHighlight';
-}[] = [
-  { id: 'bold', label: 'Bold', icon: 'bold', command: 'toggleBold' },
-  { id: 'italic', label: 'Italic', icon: 'italic', command: 'toggleItalic' },
-  { id: 'code', label: 'Code', icon: 'code', command: 'toggleCode' },
-  { id: 'bulletList', label: 'Bulleted list', icon: 'bulletList', command: 'toggleBulletList' },
-  { id: 'highlight', label: 'Highlight', icon: 'highlight', command: 'toggleHighlight' },
-];
-
-function escapeAttrValue(value: string): string {
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-}
-
-function measureFittedHeight(
-  shape: TLShape,
-  isStoryEmbed: (url: string) => boolean,
-): number | null {
-  const selector = `[data-sc-shape-id="${escapeAttrValue(shape.id)}"]`;
-
-  if ((shape.type as string) === 'spec') {
-    const header = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-header`);
-    const headerH = header?.offsetHeight ?? 30;
-    const body = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-body--spec`);
-    if (body) {
-      const style = window.getComputedStyle(body);
-      const padBottom = Number.parseFloat(style.paddingBottom) || 24;
-      let maxBottom = 0;
-      for (const child of Array.from(body.children)) {
-        const el = child as HTMLElement;
-        maxBottom = Math.max(maxBottom, el.offsetTop + el.offsetHeight);
-      }
-      const measured = Math.max(maxBottom + padBottom, body.scrollHeight) + headerH;
-      if (measured > 0) {
-        return Math.max(180, Math.min(2400, Math.ceil(measured) + 2));
-      }
-    }
-    const specProps = shape.props as { markdown?: string };
-    const lines = (specProps.markdown ?? '').split('\n');
-    return Math.max(
-      260,
-      Math.min(1400, 140 + lines.reduce((sum, l) => sum + (l.startsWith('#') ? 38 : 26), 0)),
-    );
-  }
-
-  if (
-    shape.type === 'embed' &&
-    typeof shape.props.url === 'string' &&
-    isStoryEmbed(shape.props.url)
-  ) {
-    const header = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-header`);
-    const headerH = header?.offsetHeight ?? 30;
-    const iframe = document.querySelector<HTMLIFrameElement>(`${selector} iframe`);
-    if (!iframe) return null;
-    try {
-      const doc = iframe.contentDocument;
-      const win = doc?.defaultView;
-      if (!doc || !win) return null;
-      const root = doc.getElementById('storybook-root') ?? doc.body;
-      if (!root) return null;
-      const bodyStyle = win.getComputedStyle(doc.body);
-      const padBottom = Number.parseFloat(bodyStyle.paddingBottom) || 0;
-      const frameH = iframe.clientHeight || Math.max(0, shape.props.h - headerH);
-      const docScrollH = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
-      let measured = 0;
-      if (docScrollH > frameH + 2) {
-        measured = docScrollH;
-      } else {
-        const rootRect = root.getBoundingClientRect();
-        measured = Math.max(root.scrollHeight, rootRect.bottom) + padBottom;
-        if (measured >= frameH - 2 && root.children.length > 0) {
-          let maxChildBottom = 0;
-          for (const child of Array.from(root.children)) {
-            const rect = child.getBoundingClientRect();
-            if (rect.height > 0) {
-              maxChildBottom = Math.max(maxChildBottom, rect.bottom);
-            }
-          }
-          if (maxChildBottom > 0) {
-            measured = maxChildBottom + padBottom;
-          }
-        }
-      }
-      if (measured > 0) {
-        return Math.max(150, Math.min(2400, Math.ceil(measured + headerH) + 2));
-      }
-    } catch {
-      return null;
-    }
-  }
-
-  return null;
-}
-
-function ViewportPresetIcon({ type }: { type: ViewportDeviceType }) {
-  if (type === 'mobile') return <MobileIcon size={13} />;
-  if (type === 'tablet') return <TabletIcon size={13} />;
-  return <BrowserIcon size={13} />;
 }
 
 export function SelectionToolbar({
@@ -327,13 +120,21 @@ export function SelectionToolbar({
       const bounds = editor.getSelectionRotatedScreenBounds();
       if (!bounds) return null;
       const vp = editor.getViewportScreenBounds();
+      const only = editor.getOnlySelectedShape();
+      const hasConnectedHeader =
+        only &&
+        ((only.type as string) === 'spec' ||
+          (only.type === 'embed' &&
+            typeof only.props.url === 'string' &&
+            isStoryEmbed(only.props.url)));
+      const headerAllowance = hasConnectedHeader ? 32 : 0;
       const rawLeft = bounds.x + bounds.w / 2;
-      const rawTop = bounds.y - 12;
+      const rawTop = bounds.y - headerAllowance - 12;
       const left = Math.min(vp.width - 140, Math.max(140, rawLeft));
       const top = Math.min(vp.height - 96, Math.max(58, rawTop));
       return { left, top };
     },
-    [editor],
+    [editor, isStoryEmbed],
   );
 
   if (selectedShapes.length === 0 || !anchor) return null;
@@ -388,171 +189,30 @@ export function SelectionToolbar({
 
   if (isOnlyStory && onlyShape?.type === 'embed') {
     const url = onlyShape.props.url;
-    const w = onlyShape.props.w;
-    const h = onlyShape.props.h;
-    const displayName = getStoryDisplayName(url);
-    const roundedW = Math.round(w);
-    const roundedH = Math.round(h);
-    const matchedPreset = viewportPresets.find(
-      (preset) => preset.width === roundedW && preset.height === roundedH,
-    );
-
-    const commitStorySize = (nextW: number, nextH: number) => {
-      editor.markHistoryStoppingPoint('resize story');
-      editor.updateShape({
-        id: onlyShape.id,
-        type: 'embed',
-        props: { w: Math.max(240, nextW), h: Math.max(120, nextH) },
-      });
-    };
-
     return wrapAnchored(
-      <div className="sc-pill" role="toolbar" aria-label="Story frame actions">
-        <ScButton
-          iconOnly
-          aria-label="Change story"
-          tooltip={`Change story (${displayName})`}
-          onClick={() => onChangeStory(onlyShape.id)}
-        >
-          <BookmarkHollowIcon size={13} className="sc-icon-story" />
-        </ScButton>
-
-        <div className="sc-sep-v" />
-
-        <ScPopover
-          open={openPopover === 'viewport'}
-          onOpenChange={(open) => {
-            setOpenPopover(open ? 'viewport' : null);
-            if (!open) setCustomOpen(false);
-          }}
-        >
-          <ScPopoverTrigger asChild>
-            <ScButton
-              iconOnly
-              softActive
-              active={openPopover === 'viewport'}
-              aria-label="Change viewport"
-              tooltip={`Change viewport (${roundedW}×${roundedH})`}
-            >
-              <GrowIcon size={14} />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 210 }}>
-            {viewportPresets.map((preset) => {
-              const isPresetActive = matchedPreset?.id === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="sc-menu-item"
-                  data-active={isPresetActive ? 'true' : undefined}
-                  onClick={() => {
-                    commitStorySize(preset.width, preset.height);
-                    setCustomOpen(false);
-                    setOpenPopover(null);
-                  }}
-                >
-                  <ViewportPresetIcon type={preset.type} />
-                  <span>{preset.label}</span>
-                  <span className="sc-menu-shortcut">
-                    {preset.width}×{preset.height}
-                  </span>
-                </button>
-              );
-            })}
-            <div className="sc-menu-sep" />
-            <button
-              type="button"
-              className="sc-menu-item"
-              data-active={!matchedPreset ? 'true' : undefined}
-              onClick={() => setCustomOpen((prev) => !prev)}
-            >
-              <GrowIcon size={13} />
-              <span>Custom</span>
-              <span className="sc-menu-shortcut">
-                {roundedW}×{roundedH}
-              </span>
-            </button>
-            {customOpen && (
-              <div className="sc-viewport-custom-fields">
-                <ScNumberField
-                  prefix="W"
-                  ariaLabel="Custom width"
-                  value={roundedW}
-                  min={240}
-                  onCommit={(nextW) => commitStorySize(nextW, roundedH)}
-                />
-                <ScNumberField
-                  prefix="H"
-                  ariaLabel="Custom height"
-                  value={roundedH}
-                  min={120}
-                  onCommit={(nextH) => commitStorySize(roundedW, nextH)}
-                />
-              </div>
-            )}
-          </ScPopoverContent>
-        </ScPopover>
-
-        <ScButton
-          tooltip="Resize frame height to fit story content"
-          onClick={() => fitShapesToContent([onlyShape])}
-        >
-          <FitToContentIcon size={14} />
-          <span>Fit to content</span>
-        </ScButton>
-
-        <a
-          className="sc-btn sc-btn--icon"
-          href={getStoryHref(url)}
-          target="_top"
-          rel="noreferrer"
-          title="Open story in Storybook"
-          aria-label="Open story in Storybook"
-        >
-          <ShareAltIcon size={13} />
-        </a>
-
-        <ScButton
-          iconOnly
-          aria-label="Expand story full-screen"
-          tooltip="Expand story full-screen"
-          onClick={() => onExpandShape(onlyShape.id)}
-        >
-          <ExpandIcon size={13} />
-        </ScButton>
-
-        <div className="sc-sep-v" />
-      </div>,
+      <StorySelectionBar
+        shape={onlyShape}
+        displayName={getStoryDisplayName(url)}
+        storyHref={getStoryHref(url)}
+        viewportPresets={viewportPresets}
+        openPopover={openPopover}
+        setOpenPopover={setOpenPopover}
+        customOpen={customOpen}
+        setCustomOpen={setCustomOpen}
+        onChangeStory={onChangeStory}
+        onExpandShape={onExpandShape}
+        onFitToContent={() => fitShapesToContent([onlyShape])}
+      />,
     );
   }
 
   if (onlyShape && (onlyShape.type as string) === 'spec') {
-    const specProps = onlyShape.props as { title?: string; file?: string; markdown?: string };
-
     return wrapAnchored(
-      <div className="sc-pill" role="toolbar" aria-label="Spec document actions">
-        <ScButton
-          onClick={() => fitShapesToContent([onlyShape])}
-          tooltip="Resize card to fit content"
-        >
-          <FitToContentIcon size={14} />
-          <span>Fit to content</span>
-        </ScButton>
-        <ScButton
-          iconOnly
-          tooltip="Expand & edit spec"
-          aria-label="Expand & edit spec"
-          onClick={() => onExpandShape(onlyShape.id)}
-        >
-          <ExpandIcon size={13} />
-        </ScButton>
-        {specProps.file && (
-          <span className="sc-badge" title={`Saved in repo as ${specProps.file}`}>
-            {specProps.file}
-          </span>
-        )}
-      </div>,
+      <SpecSelectionBar
+        shape={onlyShape}
+        onExpandShape={onExpandShape}
+        onFitToContent={() => fitShapesToContent([onlyShape])}
+      />,
     );
   }
 
@@ -607,9 +267,7 @@ export function SelectionToolbar({
 
   if (selectedShapes.length < 2 && !hasStyleControls) return null;
 
-  const runRichTextOp = (
-    command: 'toggleBold' | 'toggleItalic' | 'toggleCode' | 'toggleBulletList' | 'toggleHighlight',
-  ) => {
+  const runRichTextOp = (command: RichTextCommand) => {
     const invoke = (
       rt: NonNullable<ReturnType<typeof editor.getRichTextEditor>>,
       focusArg?: 'all',

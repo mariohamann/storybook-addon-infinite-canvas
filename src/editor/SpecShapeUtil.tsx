@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react';
 import { DocumentIcon, ExpandIcon } from '@storybook/icons';
-import { BaseBoxShapeUtil, HTMLContainer, useEditor, useValue } from 'tldraw';
+import { BaseBoxShapeUtil, Group2d, HTMLContainer, Rectangle2d, useEditor, useValue } from 'tldraw';
 import { markdownToHtml } from '../markdown.ts';
 import { specShapeMigrations, specShapeProps, type TLSpecShape } from '../spec-shape.ts';
+
+const CARD_HEADER_SCREEN_HEIGHT = 28;
 
 export const DEFAULT_SPEC_MARKDOWN =
   '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
@@ -32,53 +34,54 @@ export function SpecCardView({
 }) {
   const html = markdownToHtml(markdown || '');
   const displayTitle = title || 'Untitled Spec';
-  void w;
-  void zoom;
+  const headerStyle =
+    zoom !== undefined
+      ? {
+          width: `${zoom * w}px`,
+          transform: `scale(${1 / zoom})`,
+        }
+      : {
+          width: `calc(var(--tl-zoom) * ${w}px)`,
+          transform: 'scale(var(--tl-scale))',
+        };
 
   return (
     <div className="sc-card-wrap" data-sc-shape-id={shapeId}>
-      <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
-        <div
-          className="sc-card-frame-header"
-          data-selected={selected ? 'true' : undefined}
-          onDoubleClick={
-            interactive
-              ? (event) => {
-                  event.stopPropagation();
-                  onExpand?.();
-                }
-              : undefined
-          }
-        >
-          <div className="sc-card-frame-title" title={displayTitle}>
-            <DocumentIcon size={13} className="sc-card-frame-icon" />
-            <span>{displayTitle}</span>
-          </div>
-          <div
-            className="sc-card-frame-actions"
-            style={{ pointerEvents: interactive ? 'auto' : 'none' }}
-          >
-            <button
-              type="button"
-              className="sc-card-action-btn"
-              title="Expand & edit spec"
-              aria-label={`Expand ${displayTitle}`}
-              onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
-              onClick={
-                interactive
-                  ? (event) => {
-                      event.stopPropagation();
-                      onSelect?.();
-                      onExpand?.();
-                    }
-                  : undefined
-              }
-            >
-              <ExpandIcon size={12} />
-            </button>
-          </div>
+      <div
+        className="sc-card-frame-header"
+        data-selected={selected ? 'true' : undefined}
+        style={headerStyle}
+      >
+        <div className="sc-card-frame-title" title={displayTitle}>
+          <DocumentIcon size={13} className="sc-card-frame-icon" />
+          <span>{displayTitle}</span>
         </div>
+        <div
+          className="sc-card-frame-actions"
+          style={{ pointerEvents: interactive ? 'auto' : 'none' }}
+        >
+          <button
+            type="button"
+            className="sc-card-action-btn"
+            title="Expand & edit spec"
+            aria-label={`Expand ${displayTitle}`}
+            onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
+            onClick={
+              interactive
+                ? (event) => {
+                    event.stopPropagation();
+                    onSelect?.();
+                    onExpand?.();
+                  }
+                : undefined
+            }
+          >
+            <ExpandIcon size={12} />
+          </button>
+        </div>
+      </div>
 
+      <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
         <div className="sc-card-frame-body sc-card-frame-body--spec">
           <h2 className="sc-spec-card-h1">{displayTitle}</h2>
           {html ? (
@@ -130,6 +133,29 @@ export class SpecShapeUtil extends BaseBoxShapeUtil<TLSpecShape> {
 
   override canEdit() {
     return true;
+  }
+
+  override getGeometry(shape: TLSpecShape) {
+    const zoom = Math.max(0.1, this.editor.getEfficientZoomLevel());
+    const headerH = CARD_HEADER_SCREEN_HEIGHT / zoom;
+    return new Group2d({
+      children: [
+        new Rectangle2d({
+          width: shape.props.w,
+          height: shape.props.h,
+          isFilled: true,
+        }),
+        new Rectangle2d({
+          x: 0,
+          y: -headerH,
+          width: shape.props.w,
+          height: headerH,
+          isFilled: true,
+          isLabel: true,
+          excludeFromShapeBounds: true,
+        }),
+      ],
+    });
   }
 
   getDefaultProps(): TLSpecShape['props'] {

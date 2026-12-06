@@ -69,10 +69,12 @@ const GEO_SHAPES: readonly {
 export function EditorToolbar({
   onAddStory,
   onAddSpec,
+  placingSpec = false,
   openCommentCount,
 }: {
   onAddStory: () => void;
   onAddSpec: () => void;
+  placingSpec?: boolean;
   openCommentCount: number;
 }) {
   const editor = useEditor();
@@ -379,6 +381,7 @@ export function EditorToolbar({
 
         <ScButton
           iconOnly
+          active={placingSpec}
           aria-label="Add spec document"
           tooltip="Spec"
           shortcut="D"

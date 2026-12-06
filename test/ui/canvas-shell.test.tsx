@@ -409,7 +409,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.dragOver(page1Row);
     fireEvent.drop(page1Row);
     fireEvent.dragEnd(page2Row);
-    expect(model.onReorderPage).toHaveBeenCalledWith('page:2', 'page:1');
+    expect(model.onReorderPage).toHaveBeenCalledWith('page:2', 'page:1', expect.any(String));
 
     // Drag-and-drop Outline items (drop onto another row and onto Outline header for root)
     const noteRow = screen.getByText('Sticky note').closest('[role="button"]')!;

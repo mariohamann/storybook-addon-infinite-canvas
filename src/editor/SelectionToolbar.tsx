@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   ChevronDownIcon,
   CopyIcon,
@@ -38,6 +39,7 @@ import {
   ScPopoverContent,
   ScPopoverTrigger,
   ScSlider,
+  stopCanvasEvent,
 } from '../ui/primitives.tsx';
 
 const COLOR_SWATCHES = [
@@ -86,7 +88,43 @@ export function SelectionToolbar({
   const sharedStyles = useValue('shared styles', () => editor.getSharedStyles(), [editor]);
   const sharedOpacity = useValue('shared opacity', () => editor.getSharedOpacity(), [editor]);
 
-  if (selectedShapes.length === 0) return null;
+  const anchor = useValue(
+    'selection toolbar anchor',
+    () => {
+      if (editor.getSelectedShapeIds().length === 0) return null;
+      if (editor.inputs.getIsDragging() || editor.getEditingShapeId() !== null) return null;
+      const bounds = editor.getSelectionRotatedScreenBounds();
+      if (!bounds) return null;
+      const vp = editor.getViewportScreenBounds();
+      const only = editor.getOnlySelectedShape();
+      const hasConnectedHeader =
+        only &&
+        ((only.type as string) === 'spec' ||
+          (only.type === 'embed' &&
+            typeof only.props.url === 'string' &&
+            isStoryEmbed(only.props.url)));
+      const headerAllowance = hasConnectedHeader ? 32 : 0;
+      const rawLeft = bounds.x + bounds.w / 2;
+      const rawTop = bounds.y - headerAllowance - 12;
+      const left = Math.min(vp.width - 140, Math.max(140, rawLeft));
+      const top = Math.min(vp.height - 96, Math.max(58, rawTop));
+      return { left, top };
+    },
+    [editor, isStoryEmbed],
+  );
+
+  if (selectedShapes.length === 0 || !anchor) return null;
+
+  const wrapAnchored = (content: ReactNode) => (
+    <div
+      className="sc-selection-anchor"
+      style={{ left: anchor.left, top: anchor.top }}
+      onPointerDown={stopCanvasEvent}
+      onWheel={stopCanvasEvent}
+    >
+      {content}
+    </div>
+  );
 
   const onlyShape = selectedShapes.length === 1 ? selectedShapes[0] : null;
   const isOnlyStory =
@@ -109,7 +147,7 @@ export function SelectionToolbar({
     const h = onlyShape.props.h;
     const displayName = getStoryDisplayName(url);
 
-    return (
+    return wrapAnchored(
       <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Story frame actions">
         <ScButton
           variant="subtle"
@@ -211,17 +249,38 @@ export function SelectionToolbar({
         >
           <TrashIcon size={13} />
         </ScButton>
-      </div>
+      </div>,
     );
   }
 
   if (onlyShape && (onlyShape.type as string) === 'spec') {
-    const specProps = onlyShape.props as { title?: string; file?: string };
-    return (
+    const specProps = onlyShape.props as { title?: string; file?: string; markdown?: string };
+    const fitSpecToContent = () => {
+      const lines = (specProps.markdown ?? '').split('\n');
+      const estimatedHeight = Math.max(
+        260,
+        Math.min(1400, 110 + lines.reduce((sum, l) => sum + (l.startsWith('#') ? 38 : 26), 0)),
+      );
+      editor.markHistoryStoppingPoint('fit spec to content');
+      editor.updateShape({
+        id: onlyShape.id,
+        type: 'spec' as 'embed',
+        props: { h: estimatedHeight } as never,
+      });
+    };
+
+    return wrapAnchored(
       <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Spec document actions">
-        <ScButton variant="subtle" onClick={() => onExpandShape(onlyShape.id)}>
+        <ScButton variant="subtle" onClick={fitSpecToContent} tooltip="Resize card to fit content">
+          <span>Fit to content</span>
+        </ScButton>
+        <ScButton
+          iconOnly
+          tooltip="Expand & edit spec"
+          aria-label="Expand & edit spec"
+          onClick={() => onExpandShape(onlyShape.id)}
+        >
           <ExpandIcon size={13} />
-          <span>Edit & Expand</span>
         </ScButton>
         {specProps.file && (
           <span className="sc-badge" title={`Saved in repo as ${specProps.file}`}>
@@ -256,7 +315,7 @@ export function SelectionToolbar({
         >
           <TrashIcon size={13} />
         </ScButton>
-      </div>
+      </div>,
     );
   }
 
@@ -276,7 +335,7 @@ export function SelectionToolbar({
   const opacityPercent =
     sharedOpacity?.type === 'shared' ? Math.round(sharedOpacity.value * 100) : 100;
 
-  return (
+  return wrapAnchored(
     <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Selection actions">
       {/* Multi-selection Tidy Up & Wrap in Section */}
       {selectedShapes.length >= 2 && (
@@ -694,6 +753,6 @@ export function SelectionToolbar({
       >
         <TrashIcon size={13} />
       </ScButton>
-    </div>
+    </div>,
   );
 }

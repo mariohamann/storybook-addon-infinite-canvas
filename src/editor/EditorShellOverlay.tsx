@@ -47,6 +47,7 @@ import { EditorMainMenu } from './EditorMainMenu.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { SelectionToolbar } from './SelectionToolbar.tsx';
 import { SpecDocumentEditor } from './SpecDocumentEditor.tsx';
+import { SpecDocIcon } from '../ui/icons.tsx';
 
 export interface EditorShellOverlayProps {
   stories: ShellStoryCatalogEntry[];
@@ -105,6 +106,8 @@ export function EditorShellOverlay({
   const [storiesTabSignal, setStoriesTabSignal] = useState(0);
   const [specsTabSignal, setSpecsTabSignal] = useState(0);
   const [specCollaborators, setSpecCollaborators] = useState<ShellCollaborator[]>([]);
+  const [placingSpec, setPlacingSpec] = useState(false);
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
   const insetsRef = useRef<ViewportInsets>(DEFAULT_VIEWPORT_INSETS);
 
   const handleInsetsChange = useCallback((next: ViewportInsets) => {
@@ -158,6 +161,7 @@ export function EditorShellOverlay({
   );
 
   const activePageId = useValue('active page', () => editor.getCurrentPageId(), [editor]);
+  const currentToolId = useValue('current tool', () => editor.getCurrentToolId(), [editor]);
   const zoomPercent = useValue('zoom', () => editor.getZoomLevel() * 100, [editor]);
   const gridMode = useValue('grid', () => editor.getInstanceState().isGridMode, [editor]);
   const snapMode = useValue('snap', () => editor.user.getIsSnapMode(), [editor]);
@@ -383,39 +387,76 @@ export function EditorShellOverlay({
     [editor, nextInsertionPoint, storyUrl],
   );
 
-  const handleCreateSpec = useCallback(() => {
-    const { x, y } = nextInsertionPoint();
-    const id = createShapeId();
-    const shortId = id.replace(/^shape:/, '').slice(0, 8);
-    const title = 'Untitled Spec';
-    const docId = `spec-${shortId}`;
-    const file = slugifySpecFile(title, shortId);
-    const initialMarkdown =
-      '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
+  const createSpecAt = useCallback(
+    (point?: { x: number; y: number }) => {
+      const w = 560;
+      const h = 640;
+      const pos = point ? { x: point.x - w / 2, y: point.y - h / 2 } : nextInsertionPoint();
+      const id = createShapeId();
+      const shortId = id.replace(/^shape:/, '').slice(0, 8);
+      const specCount =
+        editor.getCurrentPageShapes().filter((shape) => (shape.type as string) === 'spec').length +
+        1;
+      const title = `Spec ${specCount}`;
+      const docId = `spec-${shortId}`;
+      const file = slugifySpecFile(title, shortId);
+      const initialMarkdown =
+        '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
 
-    editor.markHistoryStoppingPoint('create spec');
-    editor.createShape({
-      id,
-      type: 'spec' as 'embed',
-      x,
-      y,
-      props: {
-        w: 560,
-        h: 640,
-        title,
-        markdown: initialMarkdown,
-        docId,
-        file,
-      } as never,
-    });
-    void fetch(`/__canvas/specs/${encodeURIComponent(file)}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ markdown: initialMarkdown }),
-    }).catch(() => undefined);
-    editor.select(id);
-    zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
-  }, [editor, nextInsertionPoint]);
+      editor.markHistoryStoppingPoint('create spec');
+      editor.createShape({
+        id,
+        type: 'spec' as 'embed',
+        x: pos.x,
+        y: pos.y,
+        props: {
+          w,
+          h,
+          title,
+          markdown: initialMarkdown,
+          docId,
+          file,
+        } as never,
+      });
+      void fetch(`/__canvas/specs/${encodeURIComponent(file)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: initialMarkdown }),
+      }).catch(() => undefined);
+      editor.select(id);
+      editor.setCurrentTool('select');
+      if (!point) {
+        zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
+      }
+    },
+    [editor, nextInsertionPoint],
+  );
+
+  const handleStartPlaceSpec = useCallback(() => {
+    setPlacingSpec((prev) => !prev);
+  }, []);
+
+  // Track pointer position for one-time Spec and Sticky Note ghost previews
+  useEffect(() => {
+    if (!placingSpec && currentToolId !== 'note') {
+      setCursorPos(null);
+      return;
+    }
+    const onMove = (event: PointerEvent) => {
+      setCursorPos({ x: event.clientX, y: event.clientY });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && placingSpec) {
+        setPlacingSpec(false);
+      }
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [currentToolId, placingSpec]);
 
   const handleInsertResponsiveTrio = useCallback(
     (storyId: string) => {
@@ -507,13 +548,13 @@ export function EditorShellOverlay({
   );
 
   const handleReorderPage = useCallback(
-    (sourcePageId: string, targetPageId: string) => {
+    (sourcePageId: string, targetPageId: string, position: 'before' | 'after') => {
       if (sourcePageId === targetPageId) return;
-      const list = editor.getPages();
+      const list = editor.getPages().filter((p) => p.id !== sourcePageId);
       const targetIdx = list.findIndex((p) => p.id === targetPageId);
       if (targetIdx < 0) return;
-      const below = list[targetIdx - 1]?.index;
-      const above = list[targetIdx]?.index;
+      const below = position === 'before' ? list[targetIdx - 1]?.index : list[targetIdx]?.index;
+      const above = position === 'before' ? list[targetIdx]?.index : list[targetIdx + 1]?.index;
       const nextIndex = getIndexBetween(below, above);
       editor.markHistoryStoppingPoint('reorder page');
       editor.updatePage({ id: sourcePageId as TLPageId, index: nextIndex });
@@ -614,12 +655,12 @@ export function EditorShellOverlay({
         editor.setCurrentTool('arrow');
       } else if (key === 'd' && !event.shiftKey) {
         event.preventDefault();
-        handleCreateSpec();
+        handleStartPlaceSpec();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [actions, editor, expandedShapeId, handleCreateSpec]);
+  }, [actions, editor, expandedShapeId, handleStartPlaceSpec]);
 
   const openCommentCount = pageThreads.filter((t) => !t.resolved).length;
 
@@ -718,7 +759,7 @@ export function EditorShellOverlay({
     mainMenuTrigger: (
       <EditorMainMenu
         onOpenStories={() => setStoriesTabSignal((n) => n + 1)}
-        onAddSpec={handleCreateSpec}
+        onAddSpec={handleStartPlaceSpec}
         onWrapInSection={handleWrapInSection}
         onToggleMinimap={() => setMinimapVisible((prev) => !prev)}
         onZoomFit={() => zoomToFitWithInsets(editor, insetsRef.current, { duration: 220 })}
@@ -731,7 +772,8 @@ export function EditorShellOverlay({
     toolbarSlot: (
       <EditorToolbar
         onAddStory={() => setStoriesTabSignal((n) => n + 1)}
-        onAddSpec={handleCreateSpec}
+        onAddSpec={handleStartPlaceSpec}
+        placingSpec={placingSpec}
         openCommentCount={openCommentCount}
       />
     ),
@@ -832,6 +874,53 @@ export function EditorShellOverlay({
           ) : undefined
         }
       />
+      {placingSpec && (
+        <div
+          className="sc-placement-layer"
+          aria-label="Click on canvas to place Spec"
+          onPointerMove={(event) => setCursorPos({ x: event.clientX, y: event.clientY })}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            if (event.button !== 0) {
+              setPlacingSpec(false);
+              return;
+            }
+            const pagePoint = editor.screenToPage({ x: event.clientX, y: event.clientY });
+            setPlacingSpec(false);
+            createSpecAt(pagePoint);
+          }}
+        />
+      )}
+      {placingSpec && cursorPos && (
+        <div
+          className="sc-ghost-preview"
+          style={{
+            left: cursorPos.x,
+            top: cursorPos.y,
+            width: Math.max(120, Math.min(360, 560 * (zoomPercent / 100))),
+            height: Math.max(140, Math.min(420, 640 * (zoomPercent / 100))),
+          }}
+        >
+          <div className="sc-ghost-preview-header">
+            <SpecDocIcon size={13} />
+            <span>Click to place Spec</span>
+          </div>
+          <div className="sc-ghost-preview-body">Esc to cancel</div>
+        </div>
+      )}
+      {!placingSpec && currentToolId === 'note' && cursorPos && (
+        <div
+          className="sc-ghost-preview sc-ghost-preview--note"
+          style={{
+            left: cursorPos.x,
+            top: cursorPos.y,
+            width: Math.max(64, Math.min(200, 200 * (zoomPercent / 100))),
+            height: Math.max(64, Math.min(200, 200 * (zoomPercent / 100))),
+          }}
+        >
+          Sticky note
+        </div>
+      )}
       {minimapVisible && (
         <div
           className="sc-interactive"

@@ -264,16 +264,8 @@ export function CanvasShell({
             </div>
           )}
 
-          {/* Contextual floating selection bar (edit mode) */}
-          {model.selectionBarSlot && (
-            <div
-              className="sc-selection-bar-wrap sc-interactive"
-              onPointerDown={stopCanvasEvent}
-              onWheel={stopCanvasEvent}
-            >
-              {model.selectionBarSlot}
-            </div>
-          )}
+          {/* Contextual floating selection bar anchored to selection (edit mode) */}
+          {!expandedTarget && model.selectionBarSlot}
 
           {/* Top-right floating pill (shifts left smoothly when RightDrawer is open) */}
           <div

@@ -11,6 +11,10 @@ export interface CanvasThemeTokens {
   bg: string;
   surface: string;
   surfaceElevated: string;
+  barBg: string;
+  barText: string;
+  barHover: string;
+  barSelected: string;
   hover: string;
   active: string;
   border: string;
@@ -44,6 +48,7 @@ export interface StorybookThemePayload {
   textInverseColor?: string;
   textMutedColor?: string;
   barBg?: string;
+  barTextColor?: string;
   barHoverColor?: string;
   barSelectedColor?: string;
   fontBase?: string;
@@ -58,6 +63,10 @@ export const STORYBOOK_LIGHT_TOKENS: CanvasThemeTokens = {
   bg: '#F6F9FC',
   surface: '#FFFFFF',
   surfaceElevated: '#FFFFFF',
+  barBg: '#FFFFFF',
+  barText: '#5C6570',
+  barHover: '#005CC7',
+  barSelected: '#0063D6',
   hover: '#DBECFF',
   active: '#DBECFF',
   border: 'hsl(212 50% 30% / 0.15)',
@@ -83,6 +92,10 @@ export const STORYBOOK_DARK_TOKENS: CanvasThemeTokens = {
   bg: '#1B1C1D',
   surface: '#222325',
   surfaceElevated: '#1B1C1D',
+  barBg: '#222325',
+  barText: '#95999D',
+  barHover: '#70B3FF',
+  barSelected: '#479DFF',
   hover: '#233952',
   active: '#233952',
   border: 'hsl(0 0% 100% / 0.1)',
@@ -150,6 +163,10 @@ export function resolveCanvasThemeTokens(
     bg: payload?.appBg || base.bg,
     surface: payload?.barBg || payload?.appContentBg || base.surface,
     surfaceElevated: payload?.appBg || payload?.appContentBg || base.surfaceElevated,
+    barBg: payload?.barBg || base.barBg,
+    barText: payload?.barTextColor || payload?.textMutedColor || base.barText,
+    barHover: payload?.barHoverColor || payload?.colorSecondary || base.barHover,
+    barSelected: payload?.barSelectedColor || payload?.colorSecondary || base.barSelected,
     hover: payload?.appHoverBg || base.hover,
     active: payload?.appHoverBg || base.active,
     border: payload?.appBorderColor || base.border,
@@ -171,6 +188,10 @@ export function themeTokensToStyle(tokens: CanvasThemeTokens): CSSProperties {
     '--sc-bg': tokens.bg,
     '--sc-surface': tokens.surface,
     '--sc-surface-elevated': tokens.surfaceElevated,
+    '--sc-bar-bg': tokens.barBg,
+    '--sc-bar-text': tokens.barText,
+    '--sc-bar-hover': tokens.barHover,
+    '--sc-bar-selected': tokens.barSelected,
     '--sc-hover': tokens.hover,
     '--sc-active': tokens.active,
     '--sc-border': tokens.border,

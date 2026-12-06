@@ -270,20 +270,67 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onCommentsOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('renders isolation mode button, collaborator follow, and save error banner', () => {
+  it('renders isolation mode button, presence popover with Spotlight me, zoom pill, and save error banner', () => {
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onToggleSpotlight = vi.fn();
+    const onStopFollowing = vi.fn();
     const model = createMockModel({
       status: { state: 'error', message: 'Could not save: disk full' },
+      currentUser: { id: 'u1', name: 'Mario', color: '#7c3aed' },
+      onToggleSpotlight,
+      onStopFollowing,
     });
-    render(<CanvasShell model={model} portalContainer={document.body} />);
+    const { rerender } = render(<CanvasShell model={model} portalContainer={document.body} />);
 
     expect(screen.getByRole('status').textContent).toContain('Could not save: disk full');
+    expect(screen.getByLabelText('Zoom controls')).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText('Open canvas in isolation mode'));
     expect(openSpy).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByTitle('Follow Bob'));
+    // Open Presence popover, search, follow collaborator, and toggle Spotlight me
+    fireEvent.click(screen.getByLabelText('Presence and spotlight'));
+    expect(screen.getByText('Mario (You)')).toBeTruthy();
+    const findInput = screen.getByLabelText('Find someone');
+    fireEvent.change(findInput, { target: { value: 'Nobody' } });
+    expect(screen.getByText('No matching people.')).toBeTruthy();
+    fireEvent.change(findInput, { target: { value: 'Bob' } });
+    fireEvent.click(screen.getByText('Bob'));
     expect(model.onFollowCollaborator).toHaveBeenCalledWith('u2');
+
+    fireEvent.click(screen.getByLabelText('Presence and spotlight'));
+    fireEvent.click(screen.getByText('Spotlight me'));
+    expect(onToggleSpotlight).toHaveBeenCalledTimes(1);
+
+    // Spotlighting banner Stop button
+    rerender(
+      <CanvasShell
+        model={createMockModel({
+          currentUser: { id: 'u1', name: 'Mario', color: '#7c3aed' },
+          spotlighting: true,
+          onToggleSpotlight,
+        })}
+        portalContainer={document.body}
+      />,
+    );
+    expect(screen.getByText('Spotlighting everyone to your view')).toBeTruthy();
+    fireEvent.click(screen.getByText('Stop'));
+    expect(onToggleSpotlight).toHaveBeenCalledTimes(2);
+
+    // Following banner Stop button
+    rerender(
+      <CanvasShell
+        model={createMockModel({
+          currentUser: { id: 'u1', name: 'Mario', color: '#7c3aed' },
+          collaborators: [{ id: 'u2', name: 'Bob', color: '#006DEB', following: true }],
+          onStopFollowing,
+        })}
+        portalContainer={document.body}
+      />,
+    );
+    expect(screen.getByText('Following Bob')).toBeTruthy();
+    fireEvent.click(screen.getByText('Stop'));
+    expect(onStopFollowing).toHaveBeenCalledTimes(1);
   });
 
   it('renders ExpandedOverlay for both Spec and Story targets and closes on Escape', () => {

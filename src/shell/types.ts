@@ -63,6 +63,7 @@ export interface ShellCollaborator {
   name: string;
   color: string;
   following?: boolean;
+  spotlighting?: boolean;
 }
 
 export type ShellCommentFilter = 'all' | 'open' | 'resolved';
@@ -128,8 +129,17 @@ export interface CanvasShellModel {
     state: 'connected' | 'saving' | 'error' | 'static';
     message: string;
   };
+  currentUser?: {
+    id: string;
+    name: string;
+    color: string;
+  };
   collaborators?: ShellCollaborator[];
   onFollowCollaborator?: (collaboratorId: string) => void;
+  onStopFollowing?: () => void;
+  spotlighting?: boolean;
+  spotlightUser?: { id: string; name: string } | null;
+  onToggleSpotlight?: () => void;
 
   onExportPng?: () => void;
   onExportSvg?: () => void;

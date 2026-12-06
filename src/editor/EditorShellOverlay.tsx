@@ -188,6 +188,20 @@ export function EditorShellOverlay({
     () => editor.getInstanceState().followingUserId,
     [editor],
   );
+  const currentUserPrefs = getUserPreferences();
+  const spotlightMeta = useValue(
+    'spotlight user',
+    () => {
+      const meta = editor.getDocumentSettings().meta as
+        { spotlight?: { userId?: string; userName?: string } | null } | undefined;
+      const spot = meta?.spotlight;
+      return spot && typeof spot.userId === 'string'
+        ? { id: spot.userId, name: spot.userName || 'Collaborator' }
+        : null;
+    },
+    [editor],
+  );
+  const isSpotlighting = Boolean(spotlightMeta && spotlightMeta.id === currentUserPrefs.id);
 
   const collaborators = useValue(
     'collaborators',
@@ -197,9 +211,59 @@ export function EditorShellOverlay({
         name: presence.userName || 'Collaborator',
         color: presence.color || '#006DEB',
         following: followingUserId === presence.userId,
+        spotlighting: spotlightMeta?.id === presence.userId,
       })),
-    [editor, followingUserId],
+    [editor, followingUserId, spotlightMeta?.id],
   );
+
+  // Follow another collaborator automatically when they start spotlighting.
+  const prevSpotlightIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const nextId = spotlightMeta?.id ?? null;
+    const prevId = prevSpotlightIdRef.current;
+    prevSpotlightIdRef.current = nextId;
+    if (nextId && nextId !== currentUserPrefs.id && nextId !== prevId) {
+      const peerPresent = editor.getCollaborators().some((c) => c.userId === nextId);
+      if (peerPresent) {
+        editor.startFollowingUser(nextId as TLUserId);
+      }
+    } else if (!nextId && prevId && editor.getInstanceState().followingUserId === prevId) {
+      editor.stopFollowingUser();
+    }
+  }, [currentUserPrefs.id, editor, spotlightMeta?.id]);
+
+  // Clear own spotlight if leaving the canvas.
+  useEffect(() => {
+    return () => {
+      const doc = editor.getDocumentSettings();
+      const meta = (doc.meta ?? {}) as Record<string, unknown>;
+      const spot = meta.spotlight as { userId?: string } | null | undefined;
+      if (spot?.userId === getUserPreferences().id) {
+        editor.updateDocumentSettings({ meta: { ...meta, spotlight: null } });
+      }
+    };
+  }, [editor]);
+
+  const handleToggleSpotlight = useCallback(() => {
+    const doc = editor.getDocumentSettings();
+    const meta = (doc.meta ?? {}) as Record<string, unknown>;
+    const user = getUserPreferences();
+    if (isSpotlighting) {
+      editor.updateDocumentSettings({ meta: { ...meta, spotlight: null } });
+    } else {
+      editor.stopFollowingUser();
+      editor.updateDocumentSettings({
+        meta: {
+          ...meta,
+          spotlight: {
+            userId: user.id,
+            userName: user.name || 'Reviewer',
+            startedAt: Date.now(),
+          },
+        },
+      });
+    }
+  }, [editor, isSpotlighting]);
 
   const pages: ShellPageItem[] = useValue(
     'shell pages',
@@ -827,6 +891,11 @@ export function EditorShellOverlay({
     },
 
     status,
+    currentUser: {
+      id: currentUserPrefs.id,
+      name: currentUserPrefs.name || 'You',
+      color: currentUserPrefs.color || '#006DEB',
+    },
     collaborators,
     onFollowCollaborator: (userId) => {
       if (followingUserId === userId) {
@@ -835,6 +904,10 @@ export function EditorShellOverlay({
         editor.startFollowingUser(userId as TLUserId);
       }
     },
+    onStopFollowing: () => editor.stopFollowingUser(),
+    spotlighting: isSpotlighting,
+    spotlightUser: spotlightMeta,
+    onToggleSpotlight: handleToggleSpotlight,
 
     onExportPng: () => actions['export-all-as-png']?.onSelect('menu'),
     onExportSvg: () => actions['export-all-as-svg']?.onSelect('menu'),
@@ -1040,13 +1113,14 @@ export function EditorShellOverlay({
           className="sc-interactive"
           style={{
             position: 'fixed',
-            right: 12,
-            bottom: 12,
+            right: commentsOpen ? 'calc(var(--sc-drawer-w) + 20px)' : 12,
+            bottom: 56,
             zIndex: 355,
             borderRadius: 'var(--sc-radius-md)',
+            border: '1px solid var(--sc-border)',
             overflow: 'hidden',
             boxShadow: 'var(--sc-shadow-pill)',
-            background: 'var(--sc-surface-elevated)',
+            background: 'var(--sc-bar-bg)',
           }}
         >
           <DefaultMinimap />

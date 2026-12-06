@@ -6,6 +6,7 @@ import {
   ExpandIcon,
   PlusIcon,
   PopOutIcon,
+  SearchIcon,
   SidebarToggleIcon,
   StorybookIcon,
 } from '@storybook/icons';
@@ -24,6 +25,9 @@ import {
   ScDropdownMenuItem,
   ScDropdownMenuSeparator,
   ScDropdownMenuTrigger,
+  ScPopover,
+  ScPopoverContent,
+  ScPopoverTrigger,
   ScPortalProvider,
   ScTooltipProvider,
   stopCanvasEvent,
@@ -126,6 +130,8 @@ export function CanvasShell({
   const [persisted, setPersisted] = useState<PersistedShellState>(() => loadShellState());
   const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() => readInitialFullscreen());
+  const [presenceOpen, setPresenceOpen] = useState(false);
+  const [presenceQuery, setPresenceQuery] = useState('');
 
   const { leftOpen } = persisted;
   const rightOpen =
@@ -215,6 +221,15 @@ export function CanvasShell({
   };
 
   const topRightOffset = rightOpen ? 'calc(var(--sc-drawer-w) + 20px)' : '12px';
+
+  const collaborators = model.collaborators ?? [];
+  const filteredCollaborators = useMemo(() => {
+    const q = presenceQuery.trim().toLowerCase();
+    if (!q) return collaborators;
+    return collaborators.filter((person) => person.name.toLowerCase().includes(q));
+  }, [collaborators, presenceQuery]);
+  const followingPerson = collaborators.find((person) => person.following) ?? null;
+  const showPresence = Boolean(model.currentUser) || collaborators.length > 0;
 
   return (
     <ScPortalProvider value={portalContainer}>
@@ -306,6 +321,36 @@ export function CanvasShell({
           {/* Contextual floating selection bar anchored to selection (edit mode) */}
           {!expandedTarget && model.selectionBarSlot}
 
+          {/* Spotlight / Following status pill */}
+          {!expandedTarget && (model.spotlighting || followingPerson) && (
+            <div
+              className="sc-spotlight-banner sc-interactive"
+              role="status"
+              onPointerDown={stopCanvasEvent}
+            >
+              <span>
+                {model.spotlighting
+                  ? 'Spotlighting everyone to your view'
+                  : `Following ${followingPerson?.name}`}
+              </span>
+              <ScButton
+                size="sm"
+                variant="primary"
+                onClick={() => {
+                  if (model.spotlighting) {
+                    model.onToggleSpotlight?.();
+                  } else if (model.onStopFollowing) {
+                    model.onStopFollowing();
+                  } else if (followingPerson) {
+                    model.onFollowCollaborator?.(followingPerson.id);
+                  }
+                }}
+              >
+                Stop
+              </ScButton>
+            </div>
+          )}
+
           {/* Top-right floating pill (shifts left smoothly when RightDrawer is open) */}
           <div
             className="sc-pill sc-top-right-pill sc-interactive"
@@ -314,27 +359,122 @@ export function CanvasShell({
             onPointerDown={stopCanvasEvent}
             onWheel={stopCanvasEvent}
           >
-            {model.collaborators && model.collaborators.length > 0 && (
+            {showPresence && (
               <>
-                <div style={{ display: 'inline-flex', alignItems: 'center', paddingLeft: 4 }}>
-                  {model.collaborators.slice(0, 4).map((person) => (
+                <ScPopover
+                  open={presenceOpen}
+                  onOpenChange={(open) => {
+                    setPresenceOpen(open);
+                    if (!open) setPresenceQuery('');
+                  }}
+                >
+                  <ScPopoverTrigger asChild>
                     <button
-                      key={person.id}
                       type="button"
-                      className="sc-avatar"
-                      data-following={person.following ? 'true' : undefined}
-                      style={{ background: person.color, marginLeft: -4 }}
-                      title={
-                        person.following
-                          ? `Following ${person.name} (click to stop)`
-                          : `Follow ${person.name}`
-                      }
-                      onClick={() => model.onFollowCollaborator?.(person.id)}
+                      className="sc-presence-trigger"
+                      data-active={presenceOpen || model.spotlighting ? 'true' : undefined}
+                      aria-label="Presence and spotlight"
+                      title="People on this board"
                     >
-                      {(person.name || '?').slice(0, 1).toUpperCase()}
+                      <span className="sc-presence-avatars">
+                        {collaborators.slice(0, 3).map((person) => (
+                          <span
+                            key={person.id}
+                            className="sc-avatar"
+                            data-following={person.following ? 'true' : undefined}
+                            data-spotlighting={person.spotlighting ? 'true' : undefined}
+                            style={{ background: person.color }}
+                          >
+                            {(person.name || '?').slice(0, 1).toUpperCase()}
+                          </span>
+                        ))}
+                        {model.currentUser && (
+                          <span
+                            className="sc-avatar"
+                            data-spotlighting={model.spotlighting ? 'true' : undefined}
+                            style={{ background: model.currentUser.color }}
+                          >
+                            {(model.currentUser.name || 'Y').slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDownIcon size={10} />
                     </button>
-                  ))}
-                </div>
+                  </ScPopoverTrigger>
+                  <ScPopoverContent align="end" className="sc-presence-popover">
+                    {model.currentUser && (
+                      <div className="sc-presence-me">
+                        <span className="sc-avatar" style={{ background: model.currentUser.color }}>
+                          {(model.currentUser.name || 'Y').slice(0, 1).toUpperCase()}
+                        </span>
+                        <span className="sc-presence-me-name">
+                          {model.currentUser.name || 'You'} (You)
+                        </span>
+                      </div>
+                    )}
+
+                    {model.mode === 'edit' && model.onToggleSpotlight && (
+                      <ScButton
+                        variant="primary"
+                        className="sc-presence-spotlight-btn"
+                        onClick={() => {
+                          model.onToggleSpotlight?.();
+                          setPresenceOpen(false);
+                        }}
+                      >
+                        {model.spotlighting ? 'Stop spotlighting' : 'Spotlight me'}
+                      </ScButton>
+                    )}
+
+                    <div className="sc-sep-h" style={{ margin: '2px 0' }} />
+
+                    <div className="sc-comments-search">
+                      <span className="sc-comments-search-icon" aria-hidden="true">
+                        <SearchIcon size={12} />
+                      </span>
+                      <input
+                        type="search"
+                        value={presenceQuery}
+                        onChange={(event) => setPresenceQuery(event.target.value)}
+                        placeholder="Find someone…"
+                        aria-label="Find someone"
+                      />
+                    </div>
+
+                    {filteredCollaborators.length === 0 ? (
+                      <div className="sc-empty" style={{ padding: '10px 6px' }}>
+                        {presenceQuery.trim()
+                          ? 'No matching people.'
+                          : 'Only you on this board right now.'}
+                      </div>
+                    ) : (
+                      <div className="sc-presence-list">
+                        {filteredCollaborators.map((person) => (
+                          <button
+                            key={person.id}
+                            type="button"
+                            className="sc-presence-row"
+                            data-following={person.following ? 'true' : undefined}
+                            onClick={() => {
+                              model.onFollowCollaborator?.(person.id);
+                              setPresenceOpen(false);
+                            }}
+                          >
+                            <span className="sc-avatar" style={{ background: person.color }}>
+                              {(person.name || '?').slice(0, 1).toUpperCase()}
+                            </span>
+                            <span className="sc-row-label">{person.name}</span>
+                            {person.spotlighting ? (
+                              <span className="sc-badge sc-badge--accent">Spotlighting</span>
+                            ) : person.following ? (
+                              <span className="sc-badge sc-badge--accent">Following</span>
+                            ) : null}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </ScPopoverContent>
+                </ScPopover>
                 <div className="sc-sep-v" />
               </>
             )}
@@ -344,49 +484,6 @@ export function CanvasShell({
               title={model.status.message}
               style={{ margin: '0 4px' }}
             />
-
-            <ScDropdownMenu>
-              <ScDropdownMenuTrigger asChild>
-                <ScButton aria-label="Zoom options">
-                  <span style={{ fontFamily: 'var(--sc-font-mono)', fontSize: 11 }}>
-                    {Math.round(model.zoomPercent)}%
-                  </span>
-                  <ChevronDownIcon size={10} />
-                </ScButton>
-              </ScDropdownMenuTrigger>
-              <ScDropdownMenuContent align="end">
-                <ScDropdownMenuItem shortcut="⌘+" onSelect={model.onZoomIn}>
-                  Zoom in
-                </ScDropdownMenuItem>
-                <ScDropdownMenuItem shortcut="⌘-" onSelect={model.onZoomOut}>
-                  Zoom out
-                </ScDropdownMenuItem>
-                <ScDropdownMenuItem shortcut="⇧0" onSelect={model.onZoom100}>
-                  Zoom to 100%
-                </ScDropdownMenuItem>
-                <ScDropdownMenuItem shortcut="⇧1" onSelect={model.onZoomFit}>
-                  Zoom to fit
-                </ScDropdownMenuItem>
-                {model.onZoomSelection && (
-                  <ScDropdownMenuItem shortcut="⇧2" onSelect={model.onZoomSelection}>
-                    Zoom to selection
-                  </ScDropdownMenuItem>
-                )}
-                {model.onToggleMinimap && (
-                  <>
-                    <ScDropdownMenuSeparator />
-                    <ScDropdownMenuCheckboxItem
-                      checked={Boolean(model.minimapVisible)}
-                      onSelect={model.onToggleMinimap}
-                    >
-                      Show minimap
-                    </ScDropdownMenuCheckboxItem>
-                  </>
-                )}
-              </ScDropdownMenuContent>
-            </ScDropdownMenu>
-
-            <div className="sc-sep-v" />
 
             {!model.toolbarSlot && (
               <ScButton
@@ -422,6 +519,58 @@ export function CanvasShell({
               {isFullscreen ? <CloseIcon size={14} /> : <ExpandIcon size={14} />}
             </ScButton>
           </div>
+
+          {/* Bottom-right Zoom pill (shifts left smoothly when RightDrawer is open) */}
+          {!expandedTarget && (
+            <div
+              className="sc-pill sc-bottom-right-pill sc-interactive"
+              style={{ right: topRightOffset }}
+              aria-label="Zoom controls"
+              onPointerDown={stopCanvasEvent}
+              onWheel={stopCanvasEvent}
+            >
+              <ScDropdownMenu>
+                <ScDropdownMenuTrigger asChild>
+                  <ScButton aria-label="Zoom options">
+                    <span style={{ fontFamily: 'var(--sc-font-mono)', fontSize: 11 }}>
+                      {Math.round(model.zoomPercent)}%
+                    </span>
+                    <ChevronDownIcon size={10} />
+                  </ScButton>
+                </ScDropdownMenuTrigger>
+                <ScDropdownMenuContent side="top" align="end">
+                  <ScDropdownMenuItem shortcut="⌘+" onSelect={model.onZoomIn}>
+                    Zoom in
+                  </ScDropdownMenuItem>
+                  <ScDropdownMenuItem shortcut="⌘-" onSelect={model.onZoomOut}>
+                    Zoom out
+                  </ScDropdownMenuItem>
+                  <ScDropdownMenuItem shortcut="⇧0" onSelect={model.onZoom100}>
+                    Zoom to 100%
+                  </ScDropdownMenuItem>
+                  <ScDropdownMenuItem shortcut="⇧1" onSelect={model.onZoomFit}>
+                    Zoom to fit
+                  </ScDropdownMenuItem>
+                  {model.onZoomSelection && (
+                    <ScDropdownMenuItem shortcut="⇧2" onSelect={model.onZoomSelection}>
+                      Zoom to selection
+                    </ScDropdownMenuItem>
+                  )}
+                  {model.onToggleMinimap && (
+                    <>
+                      <ScDropdownMenuSeparator />
+                      <ScDropdownMenuCheckboxItem
+                        checked={Boolean(model.minimapVisible)}
+                        onSelect={model.onToggleMinimap}
+                      >
+                        Show minimap
+                      </ScDropdownMenuCheckboxItem>
+                    </>
+                  )}
+                </ScDropdownMenuContent>
+              </ScDropdownMenu>
+            </div>
+          )}
 
           {/* Expanded Comments Drawer */}
           {rightOpen && <RightDrawer model={model} onClose={() => setRightOpen(false)} />}

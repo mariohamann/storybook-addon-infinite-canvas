@@ -89,7 +89,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test test/camera-insets.test.ts test/comment-context.test.ts test/doc-sync.test.ts test/preset.test.ts test/static-svg.test.ts test/sync-plugin.test.ts test/sync-room.test.ts test/sync-snapshot.test.ts test/sync-socket.test.ts test/theme-bridge.test.ts",
+    "test": "node --test --test-concurrency=8 test/camera-insets.test.ts test/comment-context.test.ts test/doc-sync.test.ts test/manager-layout.test.ts test/preset.test.ts test/static-svg.test.ts test/sync-plugin.test.ts test/sync-room.test.ts test/sync-snapshot.test.ts test/sync-socket.test.ts test/theme-bridge.test.ts",
     "storybook": "pnpm run build && storybook dev --host 127.0.0.1 --port 6006 --ci",
     "build-storybook": "pnpm run build && storybook build --output-dir storybook-static",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test"

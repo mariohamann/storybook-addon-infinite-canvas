@@ -1,42 +1,36 @@
 import { addons } from 'storybook/manager-api';
 import { STORY_RENDERED, SET_GLOBALS } from 'storybook/internal/core-events';
+import {
+  CANVAS_ACTIVE_EVENT,
+  createCanvasLayoutCustomisations,
+  FULLSCREEN_EVENT,
+  type LayoutCustomisationFns,
+  type ManagerStoryState,
+} from './manager-layout.ts';
 import { THEME_EVENT, THEME_REQUEST_EVENT, type StorybookThemePayload } from './theme-bridge.ts';
 
 const ADDON_ID = 'stories-canvas';
-const FULLSCREEN_EVENT = 'stories-canvas/toggle-fullscreen';
-const builtInCanvasIds = new Set(['workspace-canvas--board', 'stories-canvas--board']);
+const discoveredCanvasIds = new Set<string>();
 
-function isCanvasStory(state: {
-  storyId?: string;
-  index?: Record<string, { tags?: string[] }>;
-}): boolean {
-  const storyId = state.storyId;
-  if (!storyId) return false;
-  if (builtInCanvasIds.has(storyId)) return true;
-  const entry = state.index?.[storyId];
-  return Boolean(entry?.tags?.includes('stories-canvas'));
+function applyCanvasLayoutCustomisations() {
+  const existingConfig = addons.getConfig() as {
+    layoutCustomisations?: LayoutCustomisationFns;
+  };
+  const customisations = createCanvasLayoutCustomisations(
+    discoveredCanvasIds,
+    existingConfig?.layoutCustomisations,
+  );
+  addons.setConfig({
+    layoutCustomisations: {
+      showPanel: (state, defaultValue) =>
+        customisations.showPanel(state as ManagerStoryState, defaultValue),
+      showToolbar: (state, defaultValue) =>
+        customisations.showToolbar(state as ManagerStoryState, defaultValue),
+    },
+  });
 }
 
-addons.setConfig({
-  layoutCustomisations: {
-    showPanel: (state) => {
-      if (
-        isCanvasStory(state as { storyId?: string; index?: Record<string, { tags?: string[] }> })
-      ) {
-        return false;
-      }
-      return undefined;
-    },
-    showToolbar: (state) => {
-      if (
-        isCanvasStory(state as { storyId?: string; index?: Record<string, { tags?: string[] }> })
-      ) {
-        return false;
-      }
-      return undefined;
-    },
-  },
-});
+applyCanvasLayoutCustomisations();
 
 function readActiveManagerTheme(): StorybookThemePayload {
   const config = addons.getConfig() as { theme?: StorybookThemePayload };
@@ -64,6 +58,16 @@ addons.register(ADDON_ID, (api) => {
   api.on(STORY_RENDERED, broadcastTheme);
   api.on(SET_GLOBALS, broadcastTheme);
   api.on(THEME_REQUEST_EVENT, broadcastTheme);
+  api.on(CANVAS_ACTIVE_EVENT, (payload?: { storyId?: string }) => {
+    if (payload?.storyId && !discoveredCanvasIds.has(payload.storyId)) {
+      discoveredCanvasIds.add(payload.storyId);
+      // Force manager layout re-evaluation if the story was not tagged with 'stories-canvas'.
+      const withOptions = api as unknown as {
+        setOptions?: (options: Record<string, unknown>) => void;
+      };
+      withOptions.setOptions?.({});
+    }
+  });
   api.on(FULLSCREEN_EVENT, () => {
     const withFullscreen = api as unknown as { toggleFullscreen?: (toggled?: boolean) => void };
     withFullscreen.toggleFullscreen?.();

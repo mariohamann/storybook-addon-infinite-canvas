@@ -7,6 +7,7 @@ import test from 'node:test';
 import { WebSocket, WebSocketServer } from 'ws';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
+import * as awarenessProtocol from 'y-protocols/awareness';
 import * as syncProtocol from 'y-protocols/sync';
 import * as Y from 'yjs';
 import {
@@ -121,6 +122,74 @@ test('DocSyncServer syncs Yjs document updates between two WebSocket clients', a
 
   wsA.close();
   wsB.close();
+  docSync.close();
+  wss.close();
+  await new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+test('DocSyncServer broadcasts awareness states and cleans up on disconnect', async () => {
+  const docSync = new DocSyncServer();
+  const wss = new WebSocketServer({ noServer: true });
+  const server = createServer();
+  server.on('upgrade', (req, socket, head) => {
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      docSync.handleConnection('spec-awareness', ws);
+    });
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const url = `ws://127.0.0.1:${address.port}/__canvas/doc-sync?docId=spec-awareness`;
+
+  const docA = new Y.Doc();
+  const docB = new Y.Doc();
+  const awarenessA = new awarenessProtocol.Awareness(docA);
+  const awarenessB = new awarenessProtocol.Awareness(docB);
+  const wsA = new WebSocket(url);
+  const wsB = new WebSocket(url);
+
+  wsB.on('message', (raw: Buffer) => {
+    const decoder = decoding.createDecoder(new Uint8Array(raw));
+    if (decoding.readVarUint(decoder) === 1) {
+      awarenessProtocol.applyAwarenessUpdate(awarenessB, decoding.readVarUint8Array(decoder), wsB);
+    }
+  });
+
+  await Promise.all([
+    new Promise<void>((resolve) => wsA.once('open', () => resolve())),
+    new Promise<void>((resolve) => wsB.once('open', () => resolve())),
+  ]);
+
+  const received = new Promise<void>((resolve) => {
+    awarenessB.on('change', () => {
+      const states = [...awarenessB.getStates().values()] as { user?: { name?: string } }[];
+      if (states.some((s) => s.user?.name === 'Alice')) resolve();
+    });
+  });
+
+  awarenessA.setLocalStateField('user', { name: 'Alice', color: '#006DEB' });
+  const enc = encoding.createEncoder();
+  encoding.writeVarUint(enc, 1);
+  encoding.writeVarUint8Array(
+    enc,
+    awarenessProtocol.encodeAwarenessUpdate(awarenessA, [docA.clientID]),
+  );
+  wsA.send(encoding.toUint8Array(enc));
+  await received;
+
+  const removed = new Promise<void>((resolve) => {
+    awarenessB.on('change', () => {
+      const states = [...awarenessB.getStates().values()] as { user?: { name?: string } }[];
+      if (!states.some((s) => s.user?.name === 'Alice')) resolve();
+    });
+  });
+  wsA.close();
+  await removed;
+
+  wsB.close();
+  awarenessA.destroy();
+  awarenessB.destroy();
   docSync.close();
   wss.close();
   await new Promise<void>((resolve) => server.close(() => resolve()));

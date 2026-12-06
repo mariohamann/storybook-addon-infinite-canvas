@@ -8,7 +8,8 @@ import {
   StorybookIcon,
 } from '@storybook/icons';
 import type { ViewportInsets } from '../editor/camera-insets.ts';
-import { FullscreenIcon } from '../ui/icons.tsx';
+import { CANVAS_ACTIVE_EVENT, FULLSCREEN_EVENT } from '../manager-layout.ts';
+import { ExternalLinkIcon, FullscreenIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -27,14 +28,17 @@ import { RightDrawer } from './RightDrawer.tsx';
 import type { CanvasShellModel, ShellCollaborator } from './types.ts';
 
 const SHELL_STORAGE_KEY = 'stories-canvas-shell-v1';
-const FULLSCREEN_EVENT = 'stories-canvas/toggle-fullscreen';
 
-function triggerFullscreen() {
-  const channel = (
+function getStorybookChannel() {
+  return (
     window as unknown as {
-      __STORYBOOK_ADDONS_CHANNEL__?: { emit: (event: string) => void };
+      __STORYBOOK_ADDONS_CHANNEL__?: { emit: (event: string, payload?: unknown) => void };
     }
   ).__STORYBOOK_ADDONS_CHANNEL__;
+}
+
+function triggerFullscreen() {
+  const channel = getStorybookChannel();
   if (channel) {
     channel.emit(FULLSCREEN_EVENT);
     return;
@@ -44,6 +48,10 @@ function triggerFullscreen() {
   } else {
     void document.documentElement.requestFullscreen?.();
   }
+}
+
+function openInIsolationMode() {
+  window.open(window.location.href, '_blank', 'noopener,noreferrer');
 }
 
 interface PersistedShellState {
@@ -96,6 +104,13 @@ export function CanvasShell({
   const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
 
   const { leftOpen, rightOpen, rightTab } = persisted;
+
+  useEffect(() => {
+    const storyId = new URLSearchParams(window.location.search).get('id');
+    if (storyId) {
+      getStorybookChannel()?.emit(CANVAS_ACTIVE_EVENT, { storyId });
+    }
+  }, []);
 
   useEffect(() => {
     onInsetsChange?.({
@@ -364,6 +379,15 @@ export function CanvasShell({
               onClick={() => toggleRightDrawer('specs')}
             >
               <InfoIcon size={13} />
+            </ScButton>
+
+            <ScButton
+              iconOnly
+              aria-label="Open canvas in isolation mode"
+              tooltip="Open in isolation mode (new tab)"
+              onClick={openInIsolationMode}
+            >
+              <ExternalLinkIcon size={14} />
             </ScButton>
 
             <ScButton

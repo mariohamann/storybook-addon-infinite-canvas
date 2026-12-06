@@ -4,12 +4,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
+  commentSchemaRecords,
   createComment,
   createCommentThread,
+  createShapeId,
+  createTLSchema,
+  DocumentRecordType,
+  PageRecordType,
+  TLDOCUMENT_ID,
   toRichText,
   type TLPageId,
   type TLRecord,
 } from '@tldraw/tlschema';
+import type { IndexKey } from '@tldraw/utils';
 import { openCanvasRoom } from '../src/sync-room.ts';
 
 test('one owner saves comments and flushes changes on close', async () => {
@@ -106,6 +113,63 @@ test('a missing board is seeded once with catalog stories', async () => {
     const reopened = await openCanvasRoom(boardPath);
     assert.equal(reopened.seed(stories), false);
     await reopened.close();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('older boards without spec schema are upgraded on open so spec shapes persist', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'canvas-room-upgrade-'));
+  const boardPath = join(directory, 'board.json');
+  try {
+    const legacySchema = createTLSchema({ records: commentSchemaRecords });
+    const pageId = PageRecordType.createId('page');
+    const legacyBoard = {
+      formatVersion: 1,
+      document: {
+        schema: legacySchema.serialize(),
+        store: {
+          [TLDOCUMENT_ID]: DocumentRecordType.create({ id: TLDOCUMENT_ID }),
+          [pageId]: PageRecordType.create({ id: pageId, name: 'Pages', index: 'a1' as IndexKey }),
+        },
+      },
+    };
+    await writeFile(boardPath, JSON.stringify(legacyBoard), 'utf8');
+
+    const active = await openCanvasRoom(boardPath);
+    const snapshot = active.storage.getSnapshot();
+    assert.equal(snapshot.schema?.sequences['com.tldraw.shape.spec'], 0);
+
+    const specId = createShapeId();
+    active.storage.transaction((tx) => {
+      tx.set(specId, {
+        id: specId,
+        typeName: 'shape',
+        type: 'spec',
+        x: 10,
+        y: 20,
+        rotation: 0,
+        index: 'a1' as IndexKey,
+        parentId: pageId,
+        isLocked: false,
+        opacity: 1,
+        props: {
+          w: 560,
+          h: 640,
+          title: 'Upgraded Spec',
+          markdown: '# Hello',
+          docId: 'spec-1',
+          file: 'upgraded-spec.md',
+        },
+        meta: {},
+      } as unknown as TLRecord);
+    });
+    await active.flush();
+    await active.close();
+
+    const saved = JSON.parse(await readFile(boardPath, 'utf8'));
+    assert.equal(saved.document.schema.sequences['com.tldraw.shape.spec'], 0);
+    assert.equal(saved.document.store[specId].props.title, 'Upgraded Spec');
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

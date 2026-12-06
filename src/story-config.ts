@@ -5,6 +5,6 @@ export const canvasStoryParameters = {
   controls: { disable: true },
   actions: { disable: true },
   docs: { disable: true },
-  options: { showPanel: false },
+  options: { showPanel: false, showToolbar: false },
   storiesCanvas: { isCanvas: true },
 } as const;

@@ -828,6 +828,13 @@ export function EditorShellOverlay({
   );
 
   const currentUser = getUserPreferences();
+  const nextSpecNumber = useValue(
+    'next spec number',
+    () =>
+      editor.getCurrentPageShapes().filter((shape) => (shape.type as string) === 'spec').length + 1,
+    [editor],
+  );
+  const zoomFactor = zoomPercent / 100;
 
   return (
     <>
@@ -893,19 +900,19 @@ export function EditorShellOverlay({
       )}
       {placingSpec && cursorPos && (
         <div
-          className="sc-ghost-preview"
+          className="sc-ghost-preview sc-ghost-preview--spec"
           style={{
             left: cursorPos.x,
             top: cursorPos.y,
-            width: Math.max(120, Math.min(360, 560 * (zoomPercent / 100))),
-            height: Math.max(140, Math.min(420, 640 * (zoomPercent / 100))),
+            width: Math.max(96, 560 * zoomFactor),
+            height: Math.max(110, 640 * zoomFactor),
           }}
         >
           <div className="sc-ghost-preview-header">
             <SpecDocIcon size={13} />
-            <span>Click to place Spec</span>
+            <span>Spec {nextSpecNumber}</span>
           </div>
-          <div className="sc-ghost-preview-body">Esc to cancel</div>
+          <div className="sc-ghost-preview-inner" />
         </div>
       )}
       {!placingSpec && currentToolId === 'note' && cursorPos && (
@@ -914,12 +921,10 @@ export function EditorShellOverlay({
           style={{
             left: cursorPos.x,
             top: cursorPos.y,
-            width: Math.max(64, Math.min(200, 200 * (zoomPercent / 100))),
-            height: Math.max(64, Math.min(200, 200 * (zoomPercent / 100))),
+            width: Math.max(48, 200 * zoomFactor),
+            height: Math.max(48, 200 * zoomFactor),
           }}
-        >
-          Sticky note
-        </div>
+        />
       )}
       {minimapVisible && (
         <div

@@ -219,6 +219,10 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
             width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
             transform: 'scale(var(--tl-scale))',
           }}
+          onDoubleClick={(event) => {
+            event.stopPropagation();
+            onExpandShape(shape.id);
+          }}
         >
           <div className="sc-card-frame-title" title={name}>
             <BookmarkHollowIcon size={12} className="sc-icon-story" />
@@ -311,7 +315,6 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
           height: headerH,
           isFilled: true,
           isLabel: true,
-          excludeFromShapeBounds: true,
         }),
       ],
     });

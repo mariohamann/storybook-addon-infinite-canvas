@@ -344,42 +344,56 @@
   opacity: 1;
 }
 
-/* Inputs */
+/* Inputs (aligned with Storybook's native search & form fields) */
 .sc-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
   width: 100%;
 }
 
 .sc-input {
   width: 100%;
-  height: var(--sc-control-h);
-  padding: 0 8px;
+  height: 32px;
+  padding: 0 10px;
   border: 1px solid var(--sc-border);
-  border-radius: var(--sc-radius-sm);
+  border-radius: 4px;
   background: var(--sc-bg);
   color: var(--sc-text);
   font-family: inherit;
   font-size: 12px;
   outline: none;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.sc-input::placeholder {
+  color: var(--sc-text-muted);
+}
+
+.sc-input:hover:not(:focus) {
+  border-color: var(--sc-border-strong);
 }
 
 .sc-input:focus {
   border-color: var(--sc-accent);
-  box-shadow: 0 0 0 2px var(--sc-accent-subtle);
+  background: var(--sc-surface);
 }
 
 .sc-input--search {
-  padding-left: 26px;
+  padding-left: 30px;
 }
 
 .sc-input-icon {
   position: absolute;
-  left: 8px;
+  left: 9px;
   color: var(--sc-text-muted);
   pointer-events: none;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
 }
 
 .sc-num-field {

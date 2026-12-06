@@ -35,7 +35,7 @@
     0 6px 22px rgba(15, 23, 42, 0.08);
 }
 
-/* Constant screen-size header bar above card; hit-testing handled natively via Group2d */
+/* Constant screen-size header bar above card; hit-testing & bounds include header via Group2d */
 .sc-card-frame-header {
   position: absolute;
   bottom: 100%;
@@ -52,7 +52,8 @@
   background: var(--sc-bar-bg);
   transform-origin: left bottom;
   user-select: none;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   container-type: inline-size;
   overflow: hidden;
   transition:

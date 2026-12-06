@@ -144,12 +144,13 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
 
         <div className="sc-sep-h" style={{ margin: '2px 0' }} />
 
-        <div className="sc-comments-search">
-          <span className="sc-comments-search-icon" aria-hidden="true">
-            <SearchIcon size={12} />
+        <div className="sc-input-wrap">
+          <span className="sc-input-icon" aria-hidden="true">
+            <SearchIcon size={13} />
           </span>
           <input
             type="search"
+            className="sc-input sc-input--search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find someone…"

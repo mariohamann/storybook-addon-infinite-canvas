@@ -120,21 +120,13 @@ export function SelectionToolbar({
       const bounds = editor.getSelectionRotatedScreenBounds();
       if (!bounds) return null;
       const vp = editor.getViewportScreenBounds();
-      const only = editor.getOnlySelectedShape();
-      const hasConnectedHeader =
-        only &&
-        ((only.type as string) === 'spec' ||
-          (only.type === 'embed' &&
-            typeof only.props.url === 'string' &&
-            isStoryEmbed(only.props.url)));
-      const headerAllowance = hasConnectedHeader ? 32 : 0;
       const rawLeft = bounds.x + bounds.w / 2;
-      const rawTop = bounds.y - headerAllowance - 12;
+      const rawTop = bounds.y - 12;
       const left = Math.min(vp.width - 140, Math.max(140, rawLeft));
       const top = Math.min(vp.height - 96, Math.max(58, rawTop));
       return { left, top };
     },
-    [editor, isStoryEmbed],
+    [editor],
   );
 
   if (selectedShapes.length === 0 || !anchor) return null;

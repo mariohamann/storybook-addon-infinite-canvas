@@ -71,15 +71,16 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
     >
       {/* FigJam-style Comments header: Search + Filter menu + More menu + Close */}
       <div className="sc-comments-header">
-        <div className="sc-comments-search">
-          <span className="sc-comments-search-icon" aria-hidden="true">
-            <SearchIcon size={12} />
+        <div className="sc-input-wrap">
+          <span className="sc-input-icon" aria-hidden="true">
+            <SearchIcon size={13} />
           </span>
           <input
             type="search"
+            className="sc-input sc-input--search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search"
+            placeholder="Search comments…"
             aria-label="Search comments"
           />
         </div>

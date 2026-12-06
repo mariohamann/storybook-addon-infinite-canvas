@@ -268,11 +268,6 @@ export function CanvasShell({
                       onSelect={() => model.onSelectPage(page.id)}
                     >
                       <span>{page.name}</span>
-                      {page.frameCount > 0 && (
-                        <span className="sc-badge" style={{ marginLeft: 8 }}>
-                          {page.frameCount}
-                        </span>
-                      )}
                     </ScDropdownMenuCheckboxItem>
                   ))}
                   {model.mode === 'edit' && model.onCreatePage && (
@@ -291,7 +286,7 @@ export function CanvasShell({
               <ScButton
                 iconOnly
                 aria-label="Expand sidebar"
-                tooltip="Show pages & outline"
+                tooltip="Show pages"
                 shortcut="⌘\"
                 onClick={() => setPersisted((prev) => ({ ...prev, leftOpen: true }))}
               >

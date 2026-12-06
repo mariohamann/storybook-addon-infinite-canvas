@@ -344,6 +344,26 @@
   opacity: 1;
 }
 
+.sc-page-row {
+  min-height: 34px;
+  padding: 4px 6px 4px 10px;
+  font-size: 13px;
+}
+
+.sc-page-row[data-active='true'] {
+  background: var(--sc-active);
+  color: var(--sc-text);
+  font-weight: 600;
+}
+
+.sc-page-row[data-active='true'] .sc-btn {
+  color: var(--sc-bar-text);
+}
+
+.sc-page-row[data-active='true'] .sc-btn:hover {
+  color: var(--sc-bar-hover);
+}
+
 /* Inputs (aligned with Storybook's native search & form fields) */
 .sc-input-wrap {
   position: relative;

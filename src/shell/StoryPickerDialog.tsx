@@ -288,17 +288,26 @@ function StoryTreeBranch({
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
-                              padding: '2px 4px 2px 8px',
+                              height: 26,
+                              padding: '0 4px 0 8px',
                             }}
                           >
                             <span className="sc-menu-label" style={{ padding: 0 }}>
                               Viewports
                             </span>
-                            {!allSelected && (
-                              <ScButton size="sm" onClick={onSelectAllViewports}>
-                                Select all
-                              </ScButton>
-                            )}
+                            <ScButton
+                              size="sm"
+                              tabIndex={allSelected ? -1 : 0}
+                              aria-hidden={allSelected || undefined}
+                              style={
+                                allSelected
+                                  ? { visibility: 'hidden', pointerEvents: 'none' }
+                                  : undefined
+                              }
+                              onClick={onSelectAllViewports}
+                            >
+                              Select all
+                            </ScButton>
                           </div>
                           {viewportPresets.map((preset) => {
                             const checked = selectedViewportIds.includes(preset.id);

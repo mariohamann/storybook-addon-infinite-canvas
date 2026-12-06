@@ -147,14 +147,10 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     const expandBtn = screen.getByLabelText('Expand sidebar');
     fireEvent.click(expandBtn);
 
-    // Sidebar is now expanded with Pages & Outline
+    // Sidebar is now expanded with simplified Pages list (no outline or story counts)
     expect(screen.getAllByText('Pages').length).toBeGreaterThan(0);
-    expect(screen.getByText('Checkout Flow')).toBeTruthy();
-    expect(screen.getByText('Button — Primary')).toBeTruthy();
-
-    // Clicking an outline item focuses it
-    fireEvent.click(screen.getByText('Button — Primary'));
-    expect(model.onFocusOutlineItem).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Components')).toBeTruthy();
+    expect(screen.queryByText('Outline')).toBeNull();
 
     // Clicking + adds a page
     fireEvent.click(screen.getByLabelText('Add page'));
@@ -570,32 +566,17 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onCommit).toHaveBeenCalledWith(640);
   });
 
-  it('supports inline page rename, outline actions, section collapse, keyboard nav, and empty states', async () => {
-    const model = createMockModel({
-      outline: [
-        {
-          id: 'shape:sec1',
-          kind: 'section',
-          label: 'Checkout Flow',
-          children: [
-            {
-              id: 'shape:story1',
-              kind: 'story',
-              label: 'Button — Primary',
-              meta: '390×844',
-              locked: false,
-            },
-            { id: 'shape:note1', kind: 'note', label: 'Sticky note', locked: true },
-            { id: 'shape:ann1', kind: 'annotation', label: 'Arrow' },
-          ],
-        },
-      ],
-    });
+  it('supports inline page rename, active-page options menu, right-click menu on unselected pages, and drag reorder', async () => {
+    const model = createMockModel();
     const { rerender } = render(<CanvasShell model={model} portalContainer={document.body} />);
 
     // Cmd+\ when collapsed opens left sidebar
     fireEvent.keyDown(window, { key: '\\', ctrlKey: true });
-    expect(screen.getByText('Checkout Flow')).toBeTruthy();
+    expect(screen.getByText('Components')).toBeTruthy();
+
+    // Three-dots menu button is only shown on the active page ('Pages'), not unselected 'Components'
+    expect(screen.getByLabelText('Page options for Pages')).toBeTruthy();
+    expect(screen.queryByLabelText('Page options for Components')).toBeNull();
 
     // Double-click a page row to rename and commit on Enter
     fireEvent.doubleClick(screen.getByText('Components'));
@@ -608,43 +589,25 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.doubleClick(screen.getByText('Components'));
     fireEvent.keyDown(screen.getByLabelText('Rename page'), { key: 'Escape' });
 
-    // Keyboard select on page row and outline row
-    fireEvent.keyDown(screen.getByText('Components').closest('[role="button"]')!, { key: 'Enter' });
+    // Keyboard select on page row
+    const page2Row = screen.getByText('Components').closest('[role="button"]')!;
+    fireEvent.keyDown(page2Row, { key: 'Enter' });
     expect(model.onSelectPage).toHaveBeenCalledWith('page:2');
-    fireEvent.keyDown(screen.getByText('Sticky note').closest('[role="button"]')!, { key: ' ' });
-    expect(model.onFocusOutlineItem).toHaveBeenCalled();
 
-    // Toggle lock & delete on outline item, collapse section, toggle Notes button
-    fireEvent.click(screen.getAllByLabelText('Lock')[0]);
-    expect(model.onToggleLockItem).toHaveBeenCalled();
-    fireEvent.click(screen.getAllByLabelText('Delete')[0]);
-    expect(model.onDeleteOutlineItem).toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Notes'));
-    expect(model.onToggleAnnotationsInOutline).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByLabelText('Collapse section'));
-    expect(screen.queryByText('Sticky note')).toBeNull();
-    fireEvent.click(screen.getByLabelText('Expand section'));
-    expect(screen.getByText('Sticky note')).toBeTruthy();
-
-    // Test Page options menu (Rename, Duplicate, Move, Delete)
-    const pageMenuBtn = screen.getByLabelText('Page options for Components');
-    fireEvent.pointerDown(pageMenuBtn);
-    fireEvent.click(pageMenuBtn);
-    const dupItem = await screen.findByText('Duplicate');
-    fireEvent.click(dupItem);
+    // Right-click unselected page opens its options menu (Duplicate, Move up, Delete)
+    fireEvent.contextMenu(page2Row);
+    fireEvent.click(await screen.findByText('Duplicate'));
     expect(model.onDuplicatePage).toHaveBeenCalledWith('page:2');
 
-    fireEvent.pointerDown(pageMenuBtn);
-    fireEvent.click(pageMenuBtn);
+    fireEvent.contextMenu(page2Row);
     fireEvent.click(await screen.findByText('Move up'));
     expect(model.onMovePage).toHaveBeenCalledWith('page:2', 'up');
 
-    fireEvent.pointerDown(pageMenuBtn);
-    fireEvent.click(pageMenuBtn);
+    fireEvent.contextMenu(page2Row);
     fireEvent.click(await screen.findByText('Delete page'));
     expect(model.onDeletePage).toHaveBeenCalledWith('page:2');
 
-    // Move down on first page
+    // Active page three-dots menu -> Move down
     const firstPageMenuBtn = screen.getByLabelText('Page options for Pages');
     fireEvent.pointerDown(firstPageMenuBtn);
     fireEvent.click(firstPageMenuBtn);
@@ -652,7 +615,6 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(model.onMovePage).toHaveBeenCalledWith('page:1', 'down');
 
     // Drag-and-drop reorder Pages
-    const page2Row = screen.getByText('Components').closest('[role="button"]')!;
     const page1Row = screen
       .getAllByText('Pages')
       .find((el) => el.closest('.sc-row'))!
@@ -663,30 +625,11 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.dragEnd(page2Row);
     expect(model.onReorderPage).toHaveBeenCalledWith('page:2', 'page:1', expect.any(String));
 
-    // Drag-and-drop Outline items (drop onto another row and onto Outline header for root)
-    const noteRow = screen.getByText('Sticky note').closest('[role="button"]')!;
-    const sectionRow = screen.getByText('Checkout Flow').closest('[role="button"]')!;
-    fireEvent.dragStart(noteRow);
-    fireEvent.dragOver(sectionRow);
-    fireEvent.drop(sectionRow);
-    fireEvent.dragEnd(noteRow);
-    expect(model.onMoveOutlineItem).toHaveBeenCalledWith(
-      'shape:note1',
-      'shape:sec1',
-      expect.any(String),
-    );
-
-    const outlineHeader = screen.getByText('Outline').closest('.sc-section-header')!;
-    fireEvent.dragStart(noteRow);
-    fireEvent.dragOver(outlineHeader);
-    fireEvent.drop(outlineHeader);
-    expect(model.onMoveOutlineItem).toHaveBeenCalledWith('shape:note1', null, 'inside');
-
     // Collapse sidebar via header button
     fireEvent.click(screen.getByLabelText('Collapse sidebar'));
     expect(screen.getByLabelText('Expand sidebar')).toBeTruthy();
 
-    // Invalid persisted JSON in localStorage falls back cleanly
+    // Invalid persisted JSON in localStorage falls back cleanly in readonly mode
     localStorage.setItem('stories-canvas-shell-v1', '{invalid');
     rerender(
       <CanvasShell
@@ -695,7 +638,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       />,
     );
     fireEvent.click(screen.getByLabelText('Expand sidebar'));
-    expect(screen.getByText('No story embeds or sections on this page yet.')).toBeTruthy();
+    expect(screen.getByText('Static snapshot')).toBeTruthy();
   });
 
   it('persists shell state and emits Storybook fullscreen channel event when available', async () => {

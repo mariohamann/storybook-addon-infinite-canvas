@@ -37,12 +37,14 @@ export interface StorybookThemePayload {
   colorSecondary?: string;
   appBg?: string;
   appContentBg?: string;
+  appHoverBg?: string;
   appBorderColor?: string;
   appBorderRadius?: number;
   textColor?: string;
   textInverseColor?: string;
   textMutedColor?: string;
   barBg?: string;
+  barHoverColor?: string;
   barSelectedColor?: string;
   fontBase?: string;
   fontCode?: string;
@@ -56,16 +58,16 @@ export const STORYBOOK_LIGHT_TOKENS: CanvasThemeTokens = {
   bg: '#F6F9FC',
   surface: '#FFFFFF',
   surfaceElevated: '#FFFFFF',
-  hover: '#EEF2F6',
-  active: '#E3EEFF',
-  border: 'rgba(38, 85, 115, 0.14)',
-  borderStrong: 'rgba(38, 85, 115, 0.24)',
+  hover: '#DBECFF',
+  active: '#DBECFF',
+  border: 'hsl(212 50% 30% / 0.15)',
+  borderStrong: 'hsl(212 50% 30% / 0.28)',
   text: '#2E3338',
   textMuted: '#5C6570',
   textInverse: '#FFFFFF',
   accent: '#006DEB',
   accentHover: '#005CC7',
-  accentSubtle: 'rgba(0, 109, 235, 0.1)',
+  accentSubtle: 'rgba(0, 109, 235, 0.12)',
   danger: '#D92D20',
   success: '#17823B',
   warning: '#B56B00',
@@ -80,17 +82,17 @@ export const STORYBOOK_DARK_TOKENS: CanvasThemeTokens = {
   mode: 'dark',
   bg: '#1B1C1D',
   surface: '#222325',
-  surfaceElevated: '#2A2C2F',
-  hover: 'rgba(255, 255, 255, 0.08)',
-  active: 'rgba(71, 157, 255, 0.18)',
-  border: 'rgba(255, 255, 255, 0.11)',
-  borderStrong: 'rgba(255, 255, 255, 0.2)',
-  text: '#E6E8EB',
+  surfaceElevated: '#1B1C1D',
+  hover: '#233952',
+  active: '#233952',
+  border: 'hsl(0 0% 100% / 0.1)',
+  borderStrong: 'hsl(0 0% 100% / 0.18)',
+  text: '#C9CCCF',
   textMuted: '#95999D',
   textInverse: '#1B1C1D',
   accent: '#479DFF',
   accentHover: '#70B3FF',
-  accentSubtle: 'rgba(71, 157, 255, 0.16)',
+  accentSubtle: 'rgba(71, 157, 255, 0.18)',
   danger: '#FF6B6B',
   success: '#51CF66',
   warning: '#FCC419',
@@ -147,12 +149,15 @@ export function resolveCanvasThemeTokens(
     mode,
     bg: payload?.appBg || base.bg,
     surface: payload?.barBg || payload?.appContentBg || base.surface,
-    surfaceElevated: payload?.appContentBg || payload?.barBg || base.surfaceElevated,
+    surfaceElevated: payload?.appBg || payload?.appContentBg || base.surfaceElevated,
+    hover: payload?.appHoverBg || base.hover,
+    active: payload?.appHoverBg || base.active,
     border: payload?.appBorderColor || base.border,
     text: payload?.textColor || base.text,
     textMuted: payload?.textMutedColor || base.textMuted,
     textInverse: payload?.textInverseColor || base.textInverse,
     accent: payload?.colorSecondary || payload?.barSelectedColor || base.accent,
+    accentHover: payload?.barHoverColor || base.accentHover,
     fontSans,
     fontMono: payload?.fontCode || base.fontMono,
     radiusSm: radius !== null ? `${radius}px` : base.radiusSm,

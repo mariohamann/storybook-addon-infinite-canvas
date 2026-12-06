@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   BookmarkHollowIcon,
   BrowserIcon,
@@ -40,6 +40,7 @@ import {
   ScDropdownMenuLabel,
   ScDropdownMenuSeparator,
   ScDropdownMenuTrigger,
+  ScNumberField,
   ScPopover,
   ScPopoverContent,
   ScPopoverTrigger,
@@ -173,6 +174,8 @@ export function SelectionToolbar({
   const editor = useEditor();
   const actions = useActions();
   const viewportPresets = useViewportPresets();
+  const [viewportOpen, setViewportOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
 
   const selectedShapes = useValue('selected shapes', () => editor.getSelectedShapes(), [editor]);
   const sharedStyles = useValue('shared styles', () => editor.getSharedStyles(), [editor]);
@@ -261,9 +264,23 @@ export function SelectionToolbar({
     const w = onlyShape.props.w;
     const h = onlyShape.props.h;
     const displayName = getStoryDisplayName(url);
+    const roundedW = Math.round(w);
+    const roundedH = Math.round(h);
+    const matchedPreset = viewportPresets.find(
+      (preset) => preset.width === roundedW && preset.height === roundedH,
+    );
+
+    const commitStorySize = (nextW: number, nextH: number) => {
+      editor.markHistoryStoppingPoint('resize story');
+      editor.updateShape({
+        id: onlyShape.id,
+        type: 'embed',
+        props: { w: Math.max(240, nextW), h: Math.max(120, nextH) },
+      });
+    };
 
     return wrapAnchored(
-      <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Story frame actions">
+      <div className="sc-pill" role="toolbar" aria-label="Story frame actions">
         <ScButton
           iconOnly
           aria-label="Change story"
@@ -275,37 +292,80 @@ export function SelectionToolbar({
 
         <div className="sc-sep-v" />
 
-        <ScDropdownMenu>
-          <ScDropdownMenuTrigger asChild>
+        <ScPopover
+          open={viewportOpen}
+          onOpenChange={(open) => {
+            setViewportOpen(open);
+            if (!open) setCustomOpen(false);
+          }}
+        >
+          <ScPopoverTrigger asChild>
             <ScButton
               iconOnly
+              softActive
+              active={viewportOpen}
               aria-label="Change viewport"
-              tooltip={`Change viewport (${Math.round(w)}×${Math.round(h)})`}
+              tooltip={`Change viewport (${roundedW}×${roundedH})`}
             >
               <GrowIcon size={14} />
             </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent align="center">
-            <ScDropdownMenuLabel>Viewport presets</ScDropdownMenuLabel>
-            {viewportPresets.map((preset) => (
-              <ScDropdownMenuItem
-                key={preset.id}
-                shortcut={`${preset.width}×${preset.height}`}
-                onSelect={() => {
-                  editor.markHistoryStoppingPoint('resize story');
-                  editor.updateShape({
-                    id: onlyShape.id,
-                    type: 'embed',
-                    props: { w: preset.width, h: preset.height },
-                  });
-                }}
-              >
-                <ViewportPresetIcon type={preset.type} />
-                <span>{preset.label}</span>
-              </ScDropdownMenuItem>
-            ))}
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
+          </ScPopoverTrigger>
+          <ScPopoverContent align="center" style={{ padding: 4, minWidth: 210 }}>
+            {viewportPresets.map((preset) => {
+              const isPresetActive = matchedPreset?.id === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="sc-menu-item"
+                  data-active={isPresetActive ? 'true' : undefined}
+                  onClick={() => {
+                    commitStorySize(preset.width, preset.height);
+                    setCustomOpen(false);
+                    setViewportOpen(false);
+                  }}
+                >
+                  <ViewportPresetIcon type={preset.type} />
+                  <span>{preset.label}</span>
+                  <span className="sc-menu-shortcut">
+                    {preset.width}×{preset.height}
+                  </span>
+                </button>
+              );
+            })}
+            <div className="sc-menu-sep" />
+            <button
+              type="button"
+              className="sc-menu-item"
+              data-active={!matchedPreset ? 'true' : undefined}
+              onClick={() => setCustomOpen((prev) => !prev)}
+            >
+              <GrowIcon size={13} />
+              <span>Custom</span>
+              <span className="sc-menu-shortcut">
+                {roundedW}×{roundedH}
+              </span>
+            </button>
+            {customOpen && (
+              <div className="sc-viewport-custom-fields">
+                <ScNumberField
+                  prefix="W"
+                  ariaLabel="Custom width"
+                  value={roundedW}
+                  min={240}
+                  onCommit={(nextW) => commitStorySize(nextW, roundedH)}
+                />
+                <ScNumberField
+                  prefix="H"
+                  ariaLabel="Custom height"
+                  value={roundedH}
+                  min={120}
+                  onCommit={(nextH) => commitStorySize(roundedW, nextH)}
+                />
+              </div>
+            )}
+          </ScPopoverContent>
+        </ScPopover>
 
         <ScButton
           tooltip="Resize frame height to fit story content"
@@ -372,7 +432,7 @@ export function SelectionToolbar({
     const specProps = onlyShape.props as { title?: string; file?: string; markdown?: string };
 
     return wrapAnchored(
-      <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Spec document actions">
+      <div className="sc-pill" role="toolbar" aria-label="Spec document actions">
         <ScButton
           onClick={() => fitShapesToContent([onlyShape])}
           tooltip="Resize card to fit content"
@@ -442,7 +502,7 @@ export function SelectionToolbar({
     sharedOpacity?.type === 'shared' ? Math.round(sharedOpacity.value * 100) : 100;
 
   return wrapAnchored(
-    <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Selection actions">
+    <div className="sc-pill" role="toolbar" aria-label="Selection actions">
       {/* Multi-selection Fit to content, Wrap in Section & Tidy Up */}
       {selectedShapes.length >= 2 && (
         <>

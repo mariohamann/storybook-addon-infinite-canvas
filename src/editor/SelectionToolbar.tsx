@@ -3,7 +3,6 @@ import {
   ChevronDownIcon,
   CopyIcon,
   FolderIcon,
-  InfoIcon,
   LockIcon,
   ShareAltIcon,
   TrashIcon,
@@ -69,7 +68,6 @@ export function SelectionToolbar({
   getStoryDisplayName,
   getStoryHref,
   onChangeStory,
-  onOpenSpecs,
   onExpandShape,
   onWrapInSection,
 }: {
@@ -77,7 +75,6 @@ export function SelectionToolbar({
   getStoryDisplayName: (url: string) => string;
   getStoryHref: (url: string) => string;
   onChangeStory: (shapeId: TLShapeId) => void;
-  onOpenSpecs: () => void;
   onExpandShape: (shapeId: TLShapeId) => void;
   onWrapInSection: () => void;
 }) {
@@ -209,15 +206,6 @@ export function SelectionToolbar({
         >
           <ExpandIcon size={13} />
           <span>Expand</span>
-        </ScButton>
-
-        <ScButton
-          iconOnly
-          aria-label="Open story specs"
-          tooltip="Story specs"
-          onClick={onOpenSpecs}
-        >
-          <InfoIcon size={13} />
         </ScButton>
 
         <div className="sc-sep-v" />

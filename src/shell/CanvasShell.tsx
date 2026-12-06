@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ChevronDownIcon,
   CommentIcon,
-  InfoIcon,
   PlusIcon,
   SidebarToggleIcon,
   StorybookIcon,
@@ -57,7 +56,6 @@ function openInIsolationMode() {
 interface PersistedShellState {
   leftOpen: boolean;
   rightOpen: boolean;
-  rightTab: 'comments' | 'specs';
 }
 
 function loadShellState(): PersistedShellState {
@@ -68,20 +66,18 @@ function loadShellState(): PersistedShellState {
       return {
         leftOpen: Boolean(parsed.leftOpen),
         rightOpen: Boolean(parsed.rightOpen),
-        rightTab: parsed.rightTab === 'specs' ? 'specs' : 'comments',
       };
     }
   } catch {
     // Ignore storage errors and use default collapsed Figma UI3 state.
   }
-  return { leftOpen: false, rightOpen: false, rightTab: 'comments' };
+  return { leftOpen: false, rightOpen: false };
 }
 
 export function CanvasShell({
   model,
   portalContainer,
   requestStoriesTabSignal,
-  requestSpecsTabSignal,
   onInsetsChange,
   expandedTarget,
   expandedCollaborators,
@@ -92,7 +88,6 @@ export function CanvasShell({
   model: CanvasShellModel;
   portalContainer: HTMLElement | null;
   requestStoriesTabSignal?: number;
-  requestSpecsTabSignal?: number;
   onInsetsChange?: (insets: ViewportInsets) => void;
   expandedTarget?: ExpandedTarget | null;
   expandedCollaborators?: ShellCollaborator[];
@@ -103,7 +98,7 @@ export function CanvasShell({
   const [persisted, setPersisted] = useState<PersistedShellState>(() => loadShellState());
   const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
 
-  const { leftOpen, rightOpen, rightTab } = persisted;
+  const { leftOpen, rightOpen } = persisted;
 
   useEffect(() => {
     const storyId = new URLSearchParams(window.location.search).get('id');
@@ -136,11 +131,6 @@ export function CanvasShell({
   }, [requestStoriesTabSignal]);
 
   useEffect(() => {
-    if (!requestSpecsTabSignal) return;
-    setPersisted((prev) => ({ ...prev, rightOpen: true, rightTab: 'specs' }));
-  }, [requestSpecsTabSignal]);
-
-  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === '\\') {
         event.preventDefault();
@@ -166,13 +156,8 @@ export function CanvasShell({
     [model.comments],
   );
 
-  const toggleRightDrawer = (tab: 'comments' | 'specs') => {
-    setPersisted((prev) => {
-      if (prev.rightOpen && prev.rightTab === tab) {
-        return { ...prev, rightOpen: false };
-      }
-      return { ...prev, rightOpen: true, rightTab: tab };
-    });
+  const toggleRightDrawer = () => {
+    setPersisted((prev) => ({ ...prev, rightOpen: !prev.rightOpen }));
   };
 
   const topRightOffset = rightOpen ? 'calc(var(--sc-drawer-w) + 20px)' : '12px';
@@ -351,26 +336,15 @@ export function CanvasShell({
 
             <ScButton
               softActive
-              active={rightOpen && rightTab === 'comments'}
+              active={rightOpen}
               aria-label="Toggle comments drawer"
               tooltip="Comments"
-              onClick={() => toggleRightDrawer('comments')}
+              onClick={toggleRightDrawer}
             >
               <CommentIcon size={13} />
               {openCommentCount > 0 && (
                 <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
               )}
-            </ScButton>
-
-            <ScButton
-              iconOnly
-              softActive
-              active={rightOpen && rightTab === 'specs'}
-              aria-label="Toggle specs drawer"
-              tooltip="Story specs & board info"
-              onClick={() => toggleRightDrawer('specs')}
-            >
-              <InfoIcon size={13} />
             </ScButton>
 
             <ScButton
@@ -393,12 +367,10 @@ export function CanvasShell({
             </ScButton>
           </div>
 
-          {/* Expanded Right Drawer */}
+          {/* Expanded Comments Drawer */}
           {rightOpen && (
             <RightDrawer
               model={model}
-              activeTab={rightTab}
-              onTabChange={(tab) => setPersisted((prev) => ({ ...prev, rightTab: tab }))}
               onClose={() => setPersisted((prev) => ({ ...prev, rightOpen: false }))}
             />
           )}
@@ -423,7 +395,7 @@ export function CanvasShell({
               collaborators={expandedCollaborators ?? model.collaborators ?? []}
               openCommentCount={openCommentCount}
               onClose={onCloseExpanded}
-              onToggleComments={() => toggleRightDrawer('comments')}
+              onToggleComments={toggleRightDrawer}
               onTitleChange={onExpandedTitleChange}
               specEditorSlot={expandedSpecEditorSlot}
             />

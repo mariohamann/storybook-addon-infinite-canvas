@@ -78,7 +78,6 @@ export function CanvasRoute() {
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [mountedFrameIds, setMountedFrameIds] = useState<Record<string, true>>({});
-  const [specsTabSignal, setSpecsTabSignal] = useState(0);
   const insetsRef = useRef<ViewportInsets>({ left: 24, right: 24, top: 64, bottom: 24 });
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 0.5 });
@@ -421,7 +420,6 @@ export function CanvasRoute() {
       <CanvasShell
         model={shellModel}
         portalContainer={portalContainer}
-        requestSpecsTabSignal={specsTabSignal}
         onInsetsChange={handleInsetsChange}
         expandedTarget={expandedTarget}
         onCloseExpanded={() => setExpandedItemId(null)}
@@ -483,11 +481,10 @@ export function CanvasRoute() {
                     <button
                       type="button"
                       className="sc-card-frame-title"
-                      title={`${label} — click for specs`}
+                      title={`${label} — double-click to expand`}
                       onClick={(event) => {
                         event.stopPropagation();
                         setSelectedFrameId(frame.id);
-                        setSpecsTabSignal((n) => n + 1);
                       }}
                       onDoubleClick={(event) => {
                         event.stopPropagation();

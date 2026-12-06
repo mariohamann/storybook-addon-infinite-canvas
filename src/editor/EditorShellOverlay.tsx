@@ -106,7 +106,6 @@ export function EditorShellOverlay({
   const [showAnnotations, setShowAnnotations] = useState(false);
   const [minimapVisible, setMinimapVisible] = useState(false);
   const [storiesTabSignal, setStoriesTabSignal] = useState(0);
-  const [specsTabSignal, setSpecsTabSignal] = useState(0);
   const [specCollaborators, setSpecCollaborators] = useState<ShellCollaborator[]>([]);
   const [placingSpec, setPlacingSpec] = useState(false);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
@@ -784,7 +783,6 @@ export function EditorShellOverlay({
         getStoryDisplayName={resolveStoryLabel}
         getStoryHref={resolveStoryHref}
         onChangeStory={(shapeId) => onOpenStoryPicker(shapeId)}
-        onOpenSpecs={() => setSpecsTabSignal((n) => n + 1)}
         onExpandShape={(shapeId) => onExpandShape(shapeId)}
         onWrapInSection={handleWrapInSection}
       />
@@ -855,7 +853,6 @@ export function EditorShellOverlay({
         model={model}
         portalContainer={portalContainer}
         requestStoriesTabSignal={storiesTabSignal}
-        requestSpecsTabSignal={specsTabSignal}
         onInsetsChange={handleInsetsChange}
         expandedTarget={expandedTarget}
         expandedCollaborators={expandedTarget?.kind === 'spec' ? specCollaborators : collaborators}

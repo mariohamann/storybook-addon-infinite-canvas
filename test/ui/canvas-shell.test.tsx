@@ -184,12 +184,13 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(model.onInsertStory).toHaveBeenCalledWith('pages-home--default');
   });
 
-  it('opens Comments & Specs right drawer, filters comments, and resizes selected story', () => {
+  it('opens Comments right drawer and filters / resolves comments', () => {
     const model = createMockModel();
     render(<CanvasShell model={model} portalContainer={document.body} />);
 
     // Open Comments drawer
     fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
+    expect(screen.getByLabelText('Comments')).toBeTruthy();
     expect(screen.getByText('Check contrast')).toBeTruthy();
     expect(screen.getAllByText('Agent').length).toBeGreaterThan(0);
     expect(screen.queryByText('Fixed spacing')).toBeNull();
@@ -200,16 +201,9 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByText('Reopen'));
     expect(model.onReopenComment).toHaveBeenCalledWith('thread:2');
 
-    // Switch to Specs tab
-    fireEvent.click(screen.getByLabelText('Toggle specs drawer'));
-    expect(screen.getByText('components-button--primary')).toBeTruthy();
-    fireEvent.click(screen.getByText('Desktop'));
-    expect(model.onResizeSelectedStory).toHaveBeenCalledWith(1280, 800);
-
-    // Custom width number input
-    const wInput = screen.getByLabelText('Story frame width');
-    fireEvent.change(wInput, { target: { value: '500' } });
-    expect(model.onResizeSelectedStory).toHaveBeenCalledWith(500, 844);
+    // Toggle comments drawer closed
+    fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
+    expect(screen.queryByLabelText('Comments')).toBeNull();
   });
 
   it('renders isolation mode button, collaborator follow, and save error banner', () => {
@@ -449,7 +443,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
   it('persists shell state and emits Storybook fullscreen channel event when available', () => {
     localStorage.setItem(
       'stories-canvas-shell-v1',
-      JSON.stringify({ leftOpen: true, rightOpen: true, rightTab: 'specs' }),
+      JSON.stringify({ leftOpen: true, rightOpen: true }),
     );
     const emit = vi.fn();
     (
@@ -468,14 +462,13 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
     // Both panels restored from localStorage
     expect(screen.getByLabelText('Canvas navigation')).toBeTruthy();
-    expect(screen.getByLabelText('Comments and specs')).toBeTruthy();
+    expect(screen.getByLabelText('Comments')).toBeTruthy();
 
     // Fullscreen emits to Storybook channel
     fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
     expect(emit).toHaveBeenCalledWith('stories-canvas/toggle-fullscreen');
 
-    // Switch to Comments tab when empty -> shows empty state
-    fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
+    // Empty comments states across filters
     expect(screen.getByText('No open comment threads on this page.')).toBeTruthy();
     fireEvent.click(screen.getByText('Resolved'));
     expect(screen.getByText('No resolved threads yet.')).toBeTruthy();
@@ -486,7 +479,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       .__STORYBOOK_ADDONS_CHANNEL__;
   });
 
-  it('covers RightDrawer empty/board-options states, clipboard copy, fullscreen, and anchored comments', async () => {
+  it('covers RightDrawer comments interactions, fullscreen fallback, and readonly ExpandedOverlay', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -510,41 +503,17 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
     const model = createMockModel({
       comments: [anchoredThread],
-      selectedStory: {
-        shapeId: 'shape:story1',
-        storyId: 'components-button--primary',
-        title: 'Components/Button',
-        name: 'Primary',
-        displayName: 'Button — Primary',
-        w: 390,
-        h: 844,
-        x: 0,
-        y: 0,
-        locked: true,
-        storyHref: '/?path=/story/components-button--primary',
-        anchoredComments: [anchoredThread],
-      },
     });
 
-    const { rerender } = render(
-      <CanvasShell model={model} portalContainer={document.body} requestSpecsTabSignal={1} />,
-    );
+    const { rerender } = render(<CanvasShell model={model} portalContainer={document.body} />);
 
-    // Specs tab with selected story: copy link, change story, unlock, height input, anchored comment click
-    fireEvent.click(screen.getByText('Copy link'));
-    expect(writeText).toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Change story'));
-    expect(model.onChangeSelectedStory).toHaveBeenCalledWith('shape:story1');
-    fireEvent.change(screen.getByLabelText('Story frame height'), { target: { value: '900' } });
-    expect(model.onResizeSelectedStory).toHaveBeenCalledWith(390, 900);
-    fireEvent.click(screen.getByText('First msg'));
-    expect(model.onSelectComment).toHaveBeenCalledWith('thread:anchored');
-
-    // Comments tab: resolve, toggle hide pins, All filter, keyboard select, close drawer
+    // Open Comments drawer: resolve, toggle hide pins, All filter, keyboard select, close drawer
+    fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
     fireEvent.click(screen.getByText('Resolve'));
     expect(model.onResolveComment).toHaveBeenCalledWith('thread:anchored');
     fireEvent.click(screen.getByText('All'));
     fireEvent.click(screen.getByText('First msg'));
+    expect(model.onSelectComment).toHaveBeenCalledWith('thread:anchored');
     fireEvent.keyDown(screen.getByText('First msg').closest('[role="button"]')!, { key: 'Enter' });
     fireEvent.click(screen.getByLabelText('Hide comment pins'));
     expect(model.onToggleCommentsHidden).toHaveBeenCalledTimes(1);
@@ -553,23 +522,9 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
     expect(reqFs).toHaveBeenCalledTimes(1);
 
-    // Specs tab when no story is selected shows board options (Grid, Snap, Export PNG/SVG)
-    const emptyModel = createMockModel({ selectedStory: null, comments: [] });
-    rerender(
-      <CanvasShell model={emptyModel} portalContainer={document.body} requestSpecsTabSignal={2} />,
-    );
-    fireEvent.click(screen.getByText('Grid'));
-    expect(emptyModel.onToggleGrid).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText('Snap'));
-    expect(emptyModel.onToggleSnap).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText('Export PNG'));
-    expect(emptyModel.onExportPng).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText('Export SVG'));
-    expect(emptyModel.onExportSvg).toHaveBeenCalledTimes(1);
-
     // Close right drawer
     fireEvent.click(screen.getByLabelText('Close right drawer'));
-    expect(screen.queryByLabelText('Comments and specs')).toBeNull();
+    expect(screen.queryByLabelText('Comments')).toBeNull();
 
     // Readonly ExpandedOverlay spec copy MD & back button
     const onClose = vi.fn();
@@ -589,7 +544,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       />,
     );
     fireEvent.click(screen.getByText('Copy MD'));
-    expect(writeText).toHaveBeenCalledTimes(2);
+    expect(writeText).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getAllByText('Pages').at(-1)!);
     expect(onClose).toHaveBeenCalledTimes(1);
   });

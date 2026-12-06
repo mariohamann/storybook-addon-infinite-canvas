@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import {
   commentSchemaRecords,
@@ -13,6 +16,7 @@ import {
   type TLRecord,
 } from '@tldraw/tlschema';
 import type { IndexKey } from '@tldraw/utils';
+import { createCanvasTLSchema } from '../src/spec-shape.ts';
 import { boardStoreToStaticData } from '../src/static-svg.ts';
 
 test('boardStoreToStaticData renders annotations as SVG and preserves story iframes and comments', () => {
@@ -162,4 +166,46 @@ test('boardStoreToStaticData nests story embeds inside section frames in outline
   assert.equal(staticPage.outline[0].children?.[0].storyId, 'pages-checkout--default');
   assert.equal(staticPage.outline[0].children?.[0].x, 60);
   assert.equal(staticPage.outline[0].children?.[0].y, 80);
+});
+
+test('boardStoreToStaticData extracts spec cards and prefers markdown from specsDir', () => {
+  const schema = createCanvasTLSchema();
+  const page = PageRecordType.create({
+    id: PageRecordType.createId('page'),
+    name: 'Specs',
+    index: 'a1' as IndexKey,
+  });
+  const specShape = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'spec',
+    parentId: page.id,
+    index: 'a1' as IndexKey,
+    x: 40,
+    y: 60,
+    props: {
+      w: 560,
+      h: 640,
+      title: 'Checkout PRD',
+      markdown: 'Fallback body',
+      docId: 'spec-checkout',
+      file: 'checkout-prd.md',
+    },
+  });
+  const store = Object.fromEntries(
+    [DocumentRecordType.create({ id: TLDOCUMENT_ID }), page, specShape].map((r) => [r.id, r]),
+  );
+
+  const specsDir = mkdtempSync(join(tmpdir(), 'stories-canvas-static-specs-'));
+  try {
+    writeFileSync(join(specsDir, 'checkout-prd.md'), '## From Repo\n\nUpdated by agent.', 'utf8');
+    const result = boardStoreToStaticData(store, specsDir);
+    const [staticPage] = result.pages;
+    assert.equal(staticPage.specs.length, 1);
+    assert.equal(staticPage.specs[0].title, 'Checkout PRD');
+    assert.equal(staticPage.specs[0].markdown, '## From Repo\n\nUpdated by agent.');
+    assert.equal(staticPage.outline[0].kind, 'spec');
+    assert.equal(staticPage.outline[0].label, 'Checkout PRD');
+  } finally {
+    rmSync(specsDir, { recursive: true, force: true });
+  }
 });

@@ -11,7 +11,7 @@ const staticCanvasPath = resolve(currentDir, 'StaticCanvas.js');
 const devCanvasJsPath = resolve(currentDir, 'Canvas.js');
 const devCanvasTsxPath = resolve(currentDir, '../src/Canvas.tsx');
 
-export function canvasStaticBuild(boardPath: string): Plugin {
+export function canvasStaticBuild(boardPath: string, specsDir?: string): Plugin {
   return {
     name: 'stories-canvas-static-build',
     apply: 'build',
@@ -33,7 +33,7 @@ export function canvasStaticBuild(boardPath: string): Plugin {
     },
     load(id) {
       if (id === RESOLVED_VIRTUAL_DATA_ID) {
-        const data = boardFileToStaticData(boardPath);
+        const data = boardFileToStaticData(boardPath, specsDir);
         return `export default ${JSON.stringify(data)};`;
       }
       return null;

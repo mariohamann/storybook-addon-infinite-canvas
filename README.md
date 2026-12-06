@@ -45,6 +45,7 @@ addons: [
     name: 'storybook-addon-stories-canvas',
     options: {
       boardPath: 'boards/stories-canvas.json', // overridden by CANVAS_BOARD_PATH
+      specsDir: 'boards/specs', // Markdown spec files; defaults to <boardDir>/specs, overridden by CANVAS_SPECS_DIR
       defaultStory: true, // set false when placing CanvasRoute in your own story
       excludeStoryIds: [], // optional extra story IDs to omit from seeding
     },

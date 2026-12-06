@@ -5,14 +5,13 @@ import { tmpdir } from 'node:os';
 import { dirname } from 'node:path';
 import { InMemorySyncStorage, loadSnapshotIntoStorage, TLSocketRoom } from '@tldraw/sync-core';
 import {
-  commentSchemaRecords,
   createShapeId,
-  createTLSchema,
   PageRecordType,
   type TLRecord,
   type TLStoreSnapshot,
 } from '@tldraw/tlschema';
 import { getIndexAbove, type IndexKey } from '@tldraw/utils';
+import { createCanvasTLSchema } from './spec-shape.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
 
 const maxSnapshotBytes = 10 * 1024 * 1024;
@@ -99,13 +98,14 @@ export async function openCanvasRoom(boardPath: string) {
   try {
     let savedContent = await readOptional(boardPath);
     let needsSeed = savedContent === null;
-    const schema = createTLSchema({ records: commentSchemaRecords });
+    const schema = createCanvasTLSchema();
     const storage = new InMemorySyncStorage<TLRecord>();
     if (savedContent !== null) {
       const board = parseBoard(savedContent);
-      storage.transaction((transaction) =>
-        loadSnapshotIntoStorage(transaction, schema, board.document),
-      );
+      storage.transaction((transaction) => {
+        loadSnapshotIntoStorage(transaction, schema, board.document);
+        transaction.setSchema(schema.serialize());
+      });
     } else {
       storage.transaction((transaction) => transaction.setSchema(schema.serialize()));
     }

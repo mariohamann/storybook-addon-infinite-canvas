@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   commentsHidden,
   focusThread,
@@ -23,19 +23,30 @@ import {
   type TLShapeId,
   type TLUserId,
 } from 'tldraw';
+import { slugifySpecFile } from '../markdown.ts';
 import { CanvasShell } from '../shell/CanvasShell.tsx';
+import type { ExpandedTarget } from '../shell/ExpandedOverlay.tsx';
 import type {
   CanvasShellModel,
+  ShellCollaborator,
   ShellCommentThread,
   ShellOutlineItem,
   ShellPageItem,
   ShellSelectedStorySpec,
   ShellStoryCatalogEntry,
 } from '../shell/types.ts';
+import type { TLSpecShape } from '../spec-shape.ts';
 import type { CanvasColorMode } from '../theme-bridge.ts';
+import {
+  DEFAULT_VIEWPORT_INSETS,
+  zoomToFitWithInsets,
+  zoomToSelectionWithInsets,
+  type ViewportInsets,
+} from './camera-insets.ts';
 import { EditorMainMenu } from './EditorMainMenu.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { SelectionToolbar } from './SelectionToolbar.tsx';
+import { SpecDocumentEditor } from './SpecDocumentEditor.tsx';
 
 export interface EditorShellOverlayProps {
   stories: ShellStoryCatalogEntry[];
@@ -47,6 +58,8 @@ export interface EditorShellOverlayProps {
   storyManagerHref: (storyId: string) => string;
   storyDisplayName: (story: ShellStoryCatalogEntry) => string;
   onOpenStoryPicker: (shapeId?: TLShapeId) => void;
+  expandedShapeId: TLShapeId | null;
+  onExpandShape: (shapeId: TLShapeId | null) => void;
 }
 
 function getStoryIdFromUrl(url: string): string | null {
@@ -82,6 +95,8 @@ export function EditorShellOverlay({
   storyManagerHref,
   storyDisplayName,
   onOpenStoryPicker,
+  expandedShapeId,
+  onExpandShape,
 }: EditorShellOverlayProps) {
   const editor = useEditor();
   const actions = useActions();
@@ -89,6 +104,12 @@ export function EditorShellOverlay({
   const [minimapVisible, setMinimapVisible] = useState(false);
   const [storiesTabSignal, setStoriesTabSignal] = useState(0);
   const [specsTabSignal, setSpecsTabSignal] = useState(0);
+  const [specCollaborators, setSpecCollaborators] = useState<ShellCollaborator[]>([]);
+  const insetsRef = useRef<ViewportInsets>(DEFAULT_VIEWPORT_INSETS);
+
+  const handleInsetsChange = useCallback((next: ViewportInsets) => {
+    insetsRef.current = next;
+  }, []);
 
   // Sync Storybook's resolved theme mode into tldraw when colorScheme is 'system' or matches previous mode.
   useEffect(() => {
@@ -248,6 +269,16 @@ export function EditorShellOverlay({
               selected: selectedSet.has(shape.id),
               locked: shape.isLocked,
             });
+          } else if ((shape.type as string) === 'spec') {
+            const specProps = shape.props as TLSpecShape['props'];
+            items.push({
+              id: shape.id,
+              kind: 'spec',
+              label: specProps.title || 'Untitled Spec',
+              meta: 'MD',
+              selected: selectedSet.has(shape.id),
+              locked: shape.isLocked,
+            });
           } else if (showAnnotations) {
             items.push({
               id: shape.id,
@@ -328,10 +359,45 @@ export function EditorShellOverlay({
         props: { url: storyUrl(storyId), w: 1100, h: 760 },
       });
       editor.select(id);
-      editor.zoomToSelection({ animation: { duration: 220 } });
+      zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
     },
     [editor, nextInsertionPoint, storyUrl],
   );
+
+  const handleCreateSpec = useCallback(() => {
+    const { x, y } = nextInsertionPoint();
+    const id = createShapeId();
+    const shortId = id.replace(/^shape:/, '').slice(0, 8);
+    const title = 'Untitled Spec';
+    const docId = `spec-${shortId}`;
+    const file = slugifySpecFile(title, shortId);
+    const initialMarkdown =
+      '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
+
+    editor.markHistoryStoppingPoint('create spec');
+    editor.createShape({
+      id,
+      type: 'spec' as 'embed',
+      x,
+      y,
+      props: {
+        w: 560,
+        h: 640,
+        title,
+        markdown: initialMarkdown,
+        docId,
+        file,
+      } as never,
+    });
+    void fetch(`/__canvas/specs/${encodeURIComponent(file)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ markdown: initialMarkdown }),
+    }).catch(() => undefined);
+    editor.select(id);
+    zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
+    onExpandShape(id);
+  }, [editor, nextInsertionPoint, onExpandShape]);
 
   const handleInsertResponsiveTrio = useCallback(
     (storyId: string) => {
@@ -370,7 +436,7 @@ export function EditorShellOverlay({
         cursorX += preset.w + gap;
       }
       editor.select(frameId);
-      editor.zoomToSelection({ animation: { duration: 240 } });
+      zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 240 });
     },
     [editor, nextInsertionPoint, storyDisplayName, storyMap, storyUrl],
   );
@@ -442,7 +508,7 @@ export function EditorShellOverlay({
     onFocusOutlineItem: (item) => {
       const shapeId = item.id as TLShapeId;
       editor.select(shapeId);
-      editor.zoomToSelection({ animation: { duration: 220 } });
+      zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 });
     },
     onToggleLockItem: (id) => editor.toggleLock([id as TLShapeId]),
     onDeleteOutlineItem: (id) => editor.deleteShapes([id as TLShapeId]),
@@ -471,8 +537,8 @@ export function EditorShellOverlay({
       editor.zoomOut(editor.getViewportScreenCenter(), { animation: { duration: 180 } }),
     onZoom100: () =>
       editor.resetZoom(editor.getViewportScreenCenter(), { animation: { duration: 180 } }),
-    onZoomFit: () => editor.zoomToFit({ animation: { duration: 220 } }),
-    onZoomSelection: () => editor.zoomToSelection({ animation: { duration: 220 } }),
+    onZoomFit: () => zoomToFitWithInsets(editor, insetsRef.current, { duration: 220 }),
+    onZoomSelection: () => zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 }),
     minimapVisible,
     onToggleMinimap: () => setMinimapVisible((prev) => !prev),
 
@@ -517,14 +583,20 @@ export function EditorShellOverlay({
     mainMenuTrigger: (
       <EditorMainMenu
         onOpenStories={() => setStoriesTabSignal((n) => n + 1)}
+        onAddSpec={handleCreateSpec}
         onWrapInSection={handleWrapInSection}
         onToggleMinimap={() => setMinimapVisible((prev) => !prev)}
+        onZoomFit={() => zoomToFitWithInsets(editor, insetsRef.current, { duration: 220 })}
+        onZoomSelection={() =>
+          zoomToSelectionWithInsets(editor, insetsRef.current, { duration: 220 })
+        }
         minimapVisible={minimapVisible}
       />
     ),
     toolbarSlot: (
       <EditorToolbar
         onAddStory={() => setStoriesTabSignal((n) => n + 1)}
+        onAddSpec={handleCreateSpec}
         openCommentCount={openCommentCount}
       />
     ),
@@ -535,10 +607,50 @@ export function EditorShellOverlay({
         getStoryHref={resolveStoryHref}
         onChangeStory={(shapeId) => onOpenStoryPicker(shapeId)}
         onOpenSpecs={() => setSpecsTabSignal((n) => n + 1)}
+        onExpandShape={(shapeId) => onExpandShape(shapeId)}
         onWrapInSection={handleWrapInSection}
       />
     ),
   };
+
+  const expandedTarget: ExpandedTarget | null = useValue(
+    'expanded target',
+    () => {
+      if (!expandedShapeId) return null;
+      const shape = editor.getShape(expandedShapeId);
+      if (!shape) return null;
+      if (shape.type === 'embed' && isStoryEmbed(shape.props.url)) {
+        const storyId = getStoryIdFromUrl(shape.props.url) ?? '';
+        const embedUrl = new URL(shape.props.url, window.location.origin);
+        embedUrl.searchParams.set('canvasEmbed', 'true');
+        return {
+          kind: 'story',
+          id: shape.id,
+          storyId,
+          title: resolveStoryLabel(shape.props.url),
+          iframeSrc: embedUrl.href,
+          storyHref: resolveStoryHref(shape.props.url),
+          w: shape.props.w,
+          h: shape.props.h,
+        };
+      }
+      if ((shape.type as string) === 'spec') {
+        const specProps = shape.props as TLSpecShape['props'];
+        return {
+          kind: 'spec',
+          id: shape.id,
+          title: specProps.title || 'Untitled Spec',
+          file: specProps.file || '',
+          markdown: specProps.markdown || '',
+          docId: specProps.docId || shape.id,
+        };
+      }
+      return null;
+    },
+    [editor, expandedShapeId, isStoryEmbed, resolveStoryHref, resolveStoryLabel],
+  );
+
+  const currentUser = getUserPreferences();
 
   return (
     <>
@@ -547,6 +659,43 @@ export function EditorShellOverlay({
         portalContainer={portalContainer}
         requestStoriesTabSignal={storiesTabSignal}
         requestSpecsTabSignal={specsTabSignal}
+        onInsetsChange={handleInsetsChange}
+        expandedTarget={expandedTarget}
+        expandedCollaborators={expandedTarget?.kind === 'spec' ? specCollaborators : collaborators}
+        onCloseExpanded={() => onExpandShape(null)}
+        onExpandedTitleChange={
+          expandedTarget?.kind === 'spec'
+            ? (nextTitle) => {
+                editor.updateShape({
+                  id: expandedTarget.id as TLShapeId,
+                  type: 'spec' as 'embed',
+                  props: { title: nextTitle } as never,
+                });
+              }
+            : undefined
+        }
+        expandedSpecEditorSlot={
+          expandedTarget?.kind === 'spec' ? (
+            <SpecDocumentEditor
+              key={expandedTarget.docId}
+              docId={expandedTarget.docId}
+              file={expandedTarget.file}
+              initialMarkdown={expandedTarget.markdown}
+              user={{
+                name: currentUser.name || 'Local reviewer',
+                color: currentUser.color || '#006DEB',
+              }}
+              onMarkdownChange={(nextMarkdown) => {
+                editor.updateShape({
+                  id: expandedTarget.id as TLShapeId,
+                  type: 'spec' as 'embed',
+                  props: { markdown: nextMarkdown } as never,
+                });
+              }}
+              onCollaboratorsChange={setSpecCollaborators}
+            />
+          ) : undefined
+        }
       />
       {minimapVisible && (
         <div

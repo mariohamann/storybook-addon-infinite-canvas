@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  BookmarkHollowIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   ComponentIcon,
@@ -11,7 +12,6 @@ import {
   PlusIcon,
   SearchIcon,
   SidebarToggleIcon,
-  StorybookIcon,
   TrashIcon,
   UnlockIcon,
 } from '@storybook/icons';
@@ -31,6 +31,7 @@ import {
   ScTabsTrigger,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
+import { SpecDocIcon } from '../ui/icons.tsx';
 import type { CanvasShellModel, ShellOutlineItem, ShellStoryCatalogEntry } from './types.ts';
 
 function storyDisplayName(story: ShellStoryCatalogEntry): string {
@@ -54,13 +55,15 @@ function OutlineRow({
 
   const icon =
     item.kind === 'section' ? (
-      <FolderIcon size={13} />
+      <FolderIcon size={13} className="sc-icon-component" />
     ) : item.kind === 'story' ? (
-      <StorybookIcon size={13} />
+      <BookmarkHollowIcon size={13} className="sc-icon-story" />
+    ) : item.kind === 'spec' ? (
+      <SpecDocIcon size={13} className="sc-icon-spec" />
     ) : item.kind === 'note' ? (
       <DocumentIcon size={13} />
     ) : (
-      <ComponentIcon size={13} />
+      <ComponentIcon size={13} className="sc-icon-component" />
     );
 
   return (
@@ -70,7 +73,7 @@ function OutlineRow({
         role="button"
         tabIndex={0}
         data-active={item.selected ? 'true' : undefined}
-        style={{ paddingLeft: `${6 + depth * 14}px` }}
+        style={{ paddingLeft: `${10 + depth * 14}px` }}
         onClick={() => model.onFocusOutlineItem(item)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
@@ -434,7 +437,7 @@ export function LeftSidebar({
                           }
                         }}
                       >
-                        <StorybookIcon size={13} />
+                        <BookmarkHollowIcon size={13} className="sc-icon-story" />
                         <span className="sc-row-label">{story.name}</span>
                         <span className="sc-row-actions">
                           {model.onInsertResponsiveTrio && (

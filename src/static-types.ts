@@ -33,7 +33,7 @@ export interface StaticCommentThread {
 
 export interface StaticOutlineItem {
   id: string;
-  kind: 'section' | 'story' | 'note' | 'annotation';
+  kind: 'section' | 'story' | 'spec' | 'note' | 'annotation';
   label: string;
   storyId?: string;
   x: number;
@@ -43,6 +43,19 @@ export interface StaticOutlineItem {
   children?: StaticOutlineItem[];
 }
 
+export interface StaticSpecCard {
+  id: string;
+  title: string;
+  file: string;
+  markdown: string;
+  docId: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rotation: number;
+}
+
 export interface StaticBoardPage {
   id: string;
   name: string;
@@ -50,6 +63,7 @@ export interface StaticBoardPage {
   bounds: StaticBounds;
   svg: string;
   frames: StaticStoryFrame[];
+  specs: StaticSpecCard[];
   outline: StaticOutlineItem[];
   comments: StaticCommentThread[];
 }

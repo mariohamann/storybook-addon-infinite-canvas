@@ -7,6 +7,8 @@ import { canvasCollaboration } from './sync-plugin.ts';
 export interface StoriesCanvasAddonOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
   boardPath?: string;
+  /** Directory where Markdown spec files are stored in the repo. Defaults to `<boardDir>/specs`. Overridden by `CANVAS_SPECS_DIR`. */
+  specsDir?: string;
   /** Additional story IDs to exclude from the Canvas story catalog and seeding. */
   excludeStoryIds?: string[];
   /**
@@ -34,6 +36,15 @@ const dedupePackages = [
   '@tldraw/state',
   '@tldraw/utils',
   '@tldraw/validate',
+  'yjs',
+  'y-protocols',
+  'lib0',
+  '@tiptap/core',
+  '@tiptap/react',
+  '@tiptap/pm',
+  '@tiptap/starter-kit',
+  '@tiptap/extension-collaboration',
+  '@tiptap/extension-collaboration-caret',
 ];
 
 function hasPlugin(plugins: PluginOption[] | undefined, name: string): boolean {
@@ -67,6 +78,10 @@ export async function viteFinal(
   const configuredPath =
     process.env.CANVAS_BOARD_PATH ?? options.boardPath ?? 'boards/stories-canvas.json';
   const resolvedBoardPath = resolve(process.cwd(), configuredPath);
+  const configuredSpecsDir = process.env.CANVAS_SPECS_DIR ?? options.specsDir;
+  const resolvedSpecsDir = configuredSpecsDir
+    ? resolve(process.cwd(), configuredSpecsDir)
+    : resolve(dirname(resolvedBoardPath), 'specs');
   const existingDedupe = config.resolve?.dedupe ?? [];
   const existingAllow = config.server?.fs?.allow ?? [process.cwd()];
   const plugins: PluginOption[] = [...(config.plugins ?? [])];
@@ -74,12 +89,13 @@ export async function viteFinal(
     plugins.push(
       canvasCollaboration({
         boardPath: resolvedBoardPath,
+        specsDir: resolvedSpecsDir,
         excludeStoryIds: options.excludeStoryIds,
       }),
     );
   }
   if (!hasPlugin(plugins, 'stories-canvas-static-build')) {
-    plugins.push(canvasStaticBuild(resolvedBoardPath));
+    plugins.push(canvasStaticBuild(resolvedBoardPath, resolvedSpecsDir));
   }
   return {
     ...config,

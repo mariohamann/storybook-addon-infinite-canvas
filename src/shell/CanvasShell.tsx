@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ChevronDownIcon,
   CommentIcon,
@@ -7,6 +7,8 @@ import {
   SidebarToggleIcon,
   StorybookIcon,
 } from '@storybook/icons';
+import type { ViewportInsets } from '../editor/camera-insets.ts';
+import { FullscreenIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -19,11 +21,30 @@ import {
   ScTooltipProvider,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
+import { ExpandedOverlay, type ExpandedTarget } from './ExpandedOverlay.tsx';
 import { LeftSidebar } from './LeftSidebar.tsx';
 import { RightDrawer } from './RightDrawer.tsx';
-import type { CanvasShellModel } from './types.ts';
+import type { CanvasShellModel, ShellCollaborator } from './types.ts';
 
 const SHELL_STORAGE_KEY = 'stories-canvas-shell-v1';
+const FULLSCREEN_EVENT = 'stories-canvas/toggle-fullscreen';
+
+function triggerFullscreen() {
+  const channel = (
+    window as unknown as {
+      __STORYBOOK_ADDONS_CHANNEL__?: { emit: (event: string) => void };
+    }
+  ).__STORYBOOK_ADDONS_CHANNEL__;
+  if (channel) {
+    channel.emit(FULLSCREEN_EVENT);
+    return;
+  }
+  if (document.fullscreenElement) {
+    void document.exitFullscreen?.();
+  } else {
+    void document.documentElement.requestFullscreen?.();
+  }
+}
 
 interface PersistedShellState {
   leftOpen: boolean;
@@ -53,16 +74,37 @@ export function CanvasShell({
   portalContainer,
   requestStoriesTabSignal,
   requestSpecsTabSignal,
+  onInsetsChange,
+  expandedTarget,
+  expandedCollaborators,
+  onCloseExpanded,
+  onExpandedTitleChange,
+  expandedSpecEditorSlot,
 }: {
   model: CanvasShellModel;
   portalContainer: HTMLElement | null;
   requestStoriesTabSignal?: number;
   requestSpecsTabSignal?: number;
+  onInsetsChange?: (insets: ViewportInsets) => void;
+  expandedTarget?: ExpandedTarget | null;
+  expandedCollaborators?: ShellCollaborator[];
+  onCloseExpanded?: () => void;
+  onExpandedTitleChange?: (title: string) => void;
+  expandedSpecEditorSlot?: ReactNode;
 }) {
   const [persisted, setPersisted] = useState<PersistedShellState>(() => loadShellState());
   const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
 
   const { leftOpen, rightOpen, rightTab } = persisted;
+
+  useEffect(() => {
+    onInsetsChange?.({
+      left: leftOpen ? 268 : 24,
+      right: rightOpen ? 296 : 24,
+      top: 64,
+      bottom: model.mode === 'edit' ? 76 : 24,
+    });
+  }, [leftOpen, rightOpen, model.mode, onInsetsChange]);
 
   useEffect(() => {
     try {
@@ -323,6 +365,16 @@ export function CanvasShell({
             >
               <InfoIcon size={13} />
             </ScButton>
+
+            <ScButton
+              iconOnly
+              aria-label="Toggle fullscreen"
+              tooltip="Toggle fullscreen"
+              shortcut="F"
+              onClick={triggerFullscreen}
+            >
+              <FullscreenIcon size={14} />
+            </ScButton>
           </div>
 
           {/* Expanded Right Drawer */}
@@ -336,7 +388,7 @@ export function CanvasShell({
           )}
 
           {/* Bottom floating collaboration toolbar (edit mode) */}
-          {model.toolbarSlot && (
+          {model.toolbarSlot && !expandedTarget && (
             <div
               className="sc-bottom-toolbar-wrap sc-interactive"
               onPointerDown={stopCanvasEvent}
@@ -344,6 +396,21 @@ export function CanvasShell({
             >
               {model.toolbarSlot}
             </div>
+          )}
+
+          {/* Full-screen expanded Story or Spec overlay */}
+          {expandedTarget && onCloseExpanded && (
+            <ExpandedOverlay
+              target={expandedTarget}
+              pageName={activePage?.name ?? 'Board'}
+              mode={model.mode}
+              collaborators={expandedCollaborators ?? model.collaborators ?? []}
+              openCommentCount={openCommentCount}
+              onClose={onCloseExpanded}
+              onToggleComments={() => toggleRightDrawer('comments')}
+              onTitleChange={onExpandedTitleChange}
+              specEditorSlot={expandedSpecEditorSlot}
+            />
           )}
 
           {/* Save / connection error banner */}

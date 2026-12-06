@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { b64Vecs } from '@tldraw/tlschema';
+import { readSpecMarkdownFile } from './doc-sync.ts';
 import type {
   StaticBoardData,
   StaticBoardPage,
   StaticBounds,
   StaticCommentThread,
   StaticOutlineItem,
+  StaticSpecCard,
   StaticStoryFrame,
 } from './static-types.ts';
 
@@ -432,7 +435,10 @@ function resolveCommentPoint(
   return null;
 }
 
-export function boardStoreToStaticData(store: Record<string, unknown>): StaticBoardData {
+export function boardStoreToStaticData(
+  store: Record<string, unknown>,
+  specsDir?: string,
+): StaticBoardData {
   const records = Object.values(store).filter((r): r is AnyRecord =>
     Boolean(r && typeof r === 'object'),
   );
@@ -457,6 +463,7 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
     const pageIndex = String(page.index ?? 'a1');
 
     const frames: StaticStoryFrame[] = [];
+    const specs: StaticSpecCard[] = [];
     const svgParts: string[] = [];
     let minX = Infinity;
     let minY = Infinity;
@@ -476,6 +483,38 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
       .sort((a, b) => String(a.shape.index ?? '').localeCompare(String(b.shape.index ?? '')));
 
     for (const { shape, world } of pageShapes) {
+      if (shape.type === 'spec') {
+        const props = (
+          shape.props && typeof shape.props === 'object' ? shape.props : {}
+        ) as AnyRecord;
+        const w = typeof props.w === 'number' ? props.w : 560;
+        const h = typeof props.h === 'number' ? props.h : 640;
+        const title =
+          typeof props.title === 'string' && props.title.trim()
+            ? props.title.trim()
+            : 'Untitled Spec';
+        const file = typeof props.file === 'string' ? props.file : '';
+        const docId = typeof props.docId === 'string' ? props.docId : String(shape.id);
+        let markdown = typeof props.markdown === 'string' ? props.markdown : '';
+        if (specsDir && file) {
+          const fromDisk = readSpecMarkdownFile(specsDir, file);
+          if (fromDisk !== null) markdown = fromDisk;
+        }
+        specs.push({
+          id: String(shape.id),
+          title,
+          file,
+          markdown,
+          docId,
+          x: world.x,
+          y: world.y,
+          w,
+          h,
+          rotation: world.rotation,
+        });
+        includeBounds(world.x, world.y - 28, world.x + w, world.y + h);
+        continue;
+      }
       if (shape.type === 'embed') {
         const props = (
           shape.props && typeof shape.props === 'object' ? shape.props : {}
@@ -609,6 +648,22 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
           } catch {
             // Skip non-Storybook embeds.
           }
+        } else if (shape.type === 'spec') {
+          const w = typeof props.w === 'number' ? props.w : 560;
+          const h = typeof props.h === 'number' ? props.h : 640;
+          const title =
+            typeof props.title === 'string' && props.title.trim()
+              ? props.title.trim()
+              : 'Untitled Spec';
+          items.push({
+            id,
+            kind: 'spec',
+            label: title,
+            x: world.x,
+            y: world.y,
+            w,
+            h,
+          });
         } else {
           const text = extractShapeText(props).replace(/\s+/g, ' ').trim();
           const w = typeof props.w === 'number' ? props.w : 200;
@@ -659,6 +714,7 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
       bounds,
       svg,
       frames,
+      specs,
       outline,
       comments: pageComments,
     };
@@ -667,7 +723,7 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
   return { pages: staticPages };
 }
 
-export function boardFileToStaticData(boardPath: string): StaticBoardData {
+export function boardFileToStaticData(boardPath: string, specsDir?: string): StaticBoardData {
   try {
     const raw = readFileSync(boardPath, 'utf8');
     const parsed = JSON.parse(raw) as {
@@ -675,7 +731,8 @@ export function boardFileToStaticData(boardPath: string): StaticBoardData {
       document?: { store?: Record<string, unknown> };
     };
     if (parsed?.formatVersion === 1 && parsed.document?.store) {
-      return boardStoreToStaticData(parsed.document.store);
+      const resolvedSpecsDir = specsDir ?? resolve(dirname(boardPath), 'specs');
+      return boardStoreToStaticData(parsed.document.store, resolvedSpecsDir);
     }
   } catch {
     // Missing or unreadable board file at build time: return empty static data.

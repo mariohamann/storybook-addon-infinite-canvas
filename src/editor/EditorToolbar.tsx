@@ -1,19 +1,11 @@
 import { useState } from 'react';
-import {
-  ArrowRightIcon,
-  ChevronDownIcon,
-  CommentAddIcon,
-  DocumentIcon,
-  EditIcon,
-  FolderIcon,
-  PhotoIcon,
-  PointerDefaultIcon,
-  PointerHandIcon,
-  StorybookIcon,
-  UndoIcon,
-  WandIcon,
-} from '@storybook/icons';
-import { useActions, useEditor, useTools, useValue } from 'tldraw';
+import { ChevronDownIcon, StorybookIcon } from '@storybook/icons';
+import { TldrawUiIcon, useActions, useEditor, useTools, useValue, type TLUiIconType } from 'tldraw';
+import { SpecDocIcon } from '../ui/icons.tsx';
+
+function TlIcon({ icon }: { icon: TLUiIconType }) {
+  return <TldrawUiIcon icon={icon} label="" />;
+}
 import {
   ScButton,
   ScDropdownMenu,
@@ -23,29 +15,36 @@ import {
   ScDropdownMenuTrigger,
 } from '../ui/primitives.tsx';
 
-const GEO_SHAPES = [
-  { id: 'rectangle', label: 'Rectangle', shortcut: 'R' },
-  { id: 'ellipse', label: 'Ellipse', shortcut: 'O' },
-  { id: 'diamond', label: 'Diamond' },
-  { id: 'triangle', label: 'Triangle' },
-  { id: 'oval', label: 'Pill / Oval' },
-  { id: 'hexagon', label: 'Hexagon' },
-  { id: 'rhombus', label: 'Rhombus' },
-  { id: 'star', label: 'Star' },
-  { id: 'cloud', label: 'Cloud' },
-  { id: 'check-box', label: 'Checkbox' },
-  { id: 'x-box', label: 'X Box' },
-  { id: 'arrow-right', label: 'Right arrow' },
-  { id: 'arrow-left', label: 'Left arrow' },
-  { id: 'arrow-up', label: 'Up arrow' },
-  { id: 'arrow-down', label: 'Down arrow' },
-] as const;
+const GEO_SHAPES: readonly {
+  id: string;
+  label: string;
+  icon: TLUiIconType;
+  shortcut?: string;
+}[] = [
+  { id: 'rectangle', label: 'Rectangle', icon: 'geo-rectangle', shortcut: 'R' },
+  { id: 'ellipse', label: 'Ellipse', icon: 'geo-ellipse', shortcut: 'O' },
+  { id: 'diamond', label: 'Diamond', icon: 'geo-diamond' },
+  { id: 'triangle', label: 'Triangle', icon: 'geo-triangle' },
+  { id: 'oval', label: 'Pill / Oval', icon: 'geo-oval' },
+  { id: 'hexagon', label: 'Hexagon', icon: 'geo-hexagon' },
+  { id: 'rhombus', label: 'Rhombus', icon: 'geo-rhombus' },
+  { id: 'star', label: 'Star', icon: 'geo-star' },
+  { id: 'cloud', label: 'Cloud', icon: 'geo-cloud' },
+  { id: 'check-box', label: 'Checkbox', icon: 'geo-check-box' },
+  { id: 'x-box', label: 'X Box', icon: 'geo-x-box' },
+  { id: 'arrow-right', label: 'Right arrow', icon: 'geo-arrow-right' },
+  { id: 'arrow-left', label: 'Left arrow', icon: 'geo-arrow-left' },
+  { id: 'arrow-up', label: 'Up arrow', icon: 'geo-arrow-up' },
+  { id: 'arrow-down', label: 'Down arrow', icon: 'geo-arrow-down' },
+];
 
 export function EditorToolbar({
   onAddStory,
+  onAddSpec,
   openCommentCount,
 }: {
   onAddStory: () => void;
+  onAddSpec: () => void;
   openCommentCount: number;
 }) {
   const editor = useEditor();
@@ -54,6 +53,7 @@ export function EditorToolbar({
   const [lastShapeTool, setLastShapeTool] = useState<string>('rectangle');
   const [lastDrawTool, setLastDrawTool] = useState<'draw' | 'highlight' | 'eraser'>('draw');
   const [lastNavTool, setLastNavTool] = useState<'select' | 'hand' | 'laser'>('select');
+  const [lastConnectorTool, setLastConnectorTool] = useState<'arrow' | 'line'>('arrow');
 
   const currentToolId = useValue('current tool', () => editor.getCurrentToolId(), [editor]);
   const canUndo = useValue('can undo', () => editor.getCanUndo(), [editor]);
@@ -72,7 +72,14 @@ export function EditorToolbar({
     currentToolId === 'select' || currentToolId === 'hand' || currentToolId === 'laser';
   const activeNavTool = isNavActive ? (currentToolId as 'select' | 'hand' | 'laser') : lastNavTool;
 
+  const isConnectorActive = currentToolId === 'arrow' || currentToolId === 'line';
+  const activeConnectorTool = isConnectorActive
+    ? (currentToolId as 'arrow' | 'line')
+    : lastConnectorTool;
+
   const isShapeActive = currentToolId === 'geo';
+  const activeShapeIcon: TLUiIconType =
+    GEO_SHAPES.find((shape) => shape.id === lastShapeTool)?.icon ?? 'geo-rectangle';
   const isDrawActive =
     currentToolId === 'draw' || currentToolId === 'highlight' || currentToolId === 'eraser';
   const activeDrawTool = isDrawActive
@@ -103,13 +110,15 @@ export function EditorToolbar({
           shortcut={activeNavTool === 'hand' ? 'H' : activeNavTool === 'laser' ? 'K' : 'V'}
           onClick={() => selectTool(activeNavTool)}
         >
-          {activeNavTool === 'hand' ? (
-            <PointerHandIcon size={14} />
-          ) : activeNavTool === 'laser' ? (
-            <WandIcon size={14} />
-          ) : (
-            <PointerDefaultIcon size={14} />
-          )}
+          <TlIcon
+            icon={
+              activeNavTool === 'hand'
+                ? 'tool-hand'
+                : activeNavTool === 'laser'
+                  ? 'tool-laser'
+                  : 'tool-pointer'
+            }
+          />
         </ScButton>
         <ScDropdownMenu>
           <ScDropdownMenuTrigger asChild>
@@ -126,7 +135,9 @@ export function EditorToolbar({
                 selectTool('select');
               }}
             >
-              Select
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-pointer" /> Select
+              </span>
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuCheckboxItem
               checked={currentToolId === 'hand'}
@@ -136,7 +147,9 @@ export function EditorToolbar({
                 selectTool('hand');
               }}
             >
-              Hand (pan)
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-hand" /> Hand (pan)
+              </span>
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuCheckboxItem
               checked={currentToolId === 'laser'}
@@ -146,7 +159,9 @@ export function EditorToolbar({
                 selectTool('laser');
               }}
             >
-              Laser pointer
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-laser" /> Laser pointer
+              </span>
             </ScDropdownMenuCheckboxItem>
           </ScDropdownMenuContent>
         </ScDropdownMenu>
@@ -154,7 +169,7 @@ export function EditorToolbar({
 
       <div className="sc-sep-v" />
 
-      {/* First-class Storybook Embed + Section */}
+      {/* First-class Storybook Embed, Spec Doc & Section */}
       <ScButton
         variant="subtle"
         aria-label="Add story"
@@ -168,6 +183,16 @@ export function EditorToolbar({
       </ScButton>
 
       <ScButton
+        variant="subtle"
+        aria-label="Add spec document"
+        tooltip="Add collaborative Markdown spec"
+        onClick={onAddSpec}
+      >
+        <SpecDocIcon size={15} />
+        <span>Spec</span>
+      </ScButton>
+
+      <ScButton
         iconOnly
         active={currentToolId === 'frame'}
         aria-label="Section"
@@ -175,7 +200,7 @@ export function EditorToolbar({
         shortcut="F"
         onClick={() => selectTool('frame')}
       >
-        <FolderIcon size={14} />
+        <TlIcon icon="tool-frame" />
       </ScButton>
 
       <div className="sc-sep-v" />
@@ -189,20 +214,20 @@ export function EditorToolbar({
         shortcut="N"
         onClick={() => selectTool('note')}
       >
-        <DocumentIcon size={14} />
+        <TlIcon icon="tool-note" />
       </ScButton>
 
       {/* Connector / Line */}
       <div className="sc-tool-group">
         <ScButton
           iconOnly
-          active={currentToolId === 'arrow' || currentToolId === 'line'}
-          aria-label="Connector"
-          tooltip="Connector arrow"
-          shortcut="A"
-          onClick={() => selectTool('arrow')}
+          active={isConnectorActive}
+          aria-label={activeConnectorTool === 'line' ? 'Line' : 'Connector'}
+          tooltip={activeConnectorTool === 'line' ? 'Line' : 'Connector arrow'}
+          shortcut={activeConnectorTool === 'line' ? 'L' : 'A'}
+          onClick={() => selectTool(activeConnectorTool)}
         >
-          <ArrowRightIcon size={14} />
+          <TlIcon icon={activeConnectorTool === 'line' ? 'tool-line' : 'tool-arrow'} />
         </ScButton>
         <ScDropdownMenu>
           <ScDropdownMenuTrigger asChild>
@@ -214,16 +239,26 @@ export function EditorToolbar({
             <ScDropdownMenuCheckboxItem
               checked={currentToolId === 'arrow'}
               shortcut="A"
-              onSelect={() => selectTool('arrow')}
+              onSelect={() => {
+                setLastConnectorTool('arrow');
+                selectTool('arrow');
+              }}
             >
-              Connector arrow
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-arrow" /> Connector arrow
+              </span>
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuCheckboxItem
               checked={currentToolId === 'line'}
               shortcut="L"
-              onSelect={() => selectTool('line')}
+              onSelect={() => {
+                setLastConnectorTool('line');
+                selectTool('line');
+              }}
             >
-              Line
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-line" /> Line
+              </span>
             </ScDropdownMenuCheckboxItem>
           </ScDropdownMenuContent>
         </ScDropdownMenu>
@@ -239,17 +274,7 @@ export function EditorToolbar({
           shortcut="R"
           onClick={() => selectTool(lastShapeTool)}
         >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-            <rect
-              x="2"
-              y="2"
-              width="10"
-              height="10"
-              rx="1.5"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            />
-          </svg>
+          <TlIcon icon={activeShapeIcon} />
         </ScButton>
         <ScDropdownMenu>
           <ScDropdownMenuTrigger asChild>
@@ -261,13 +286,14 @@ export function EditorToolbar({
             {GEO_SHAPES.map((shape) => (
               <ScDropdownMenuItem
                 key={shape.id}
-                shortcut={'shortcut' in shape ? shape.shortcut : undefined}
+                shortcut={shape.shortcut}
                 onSelect={() => {
                   setLastShapeTool(shape.id);
                   selectTool(shape.id);
                 }}
               >
-                {shape.label}
+                <TlIcon icon={shape.icon} />
+                <span>{shape.label}</span>
               </ScDropdownMenuItem>
             ))}
           </ScDropdownMenuContent>
@@ -283,7 +309,7 @@ export function EditorToolbar({
         shortcut="T"
         onClick={() => selectTool('text')}
       >
-        <span style={{ fontWeight: 700, fontSize: 13, fontFamily: 'serif' }}>T</span>
+        <TlIcon icon="tool-text" />
       </ScButton>
 
       {/* Draw / Highlight / Eraser */}
@@ -302,7 +328,15 @@ export function EditorToolbar({
           shortcut={activeDrawTool === 'eraser' ? 'E' : 'D'}
           onClick={() => selectTool(activeDrawTool)}
         >
-          <EditIcon size={14} />
+          <TlIcon
+            icon={
+              activeDrawTool === 'highlight'
+                ? 'tool-highlight'
+                : activeDrawTool === 'eraser'
+                  ? 'tool-eraser'
+                  : 'tool-pencil'
+            }
+          />
         </ScButton>
         <ScDropdownMenu>
           <ScDropdownMenuTrigger asChild>
@@ -319,7 +353,9 @@ export function EditorToolbar({
                 selectTool('draw');
               }}
             >
-              Marker / Draw
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-pencil" /> Marker / Draw
+              </span>
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuCheckboxItem
               checked={currentToolId === 'highlight'}
@@ -328,7 +364,9 @@ export function EditorToolbar({
                 selectTool('highlight');
               }}
             >
-              Highlighter
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-highlight" /> Highlighter
+              </span>
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuCheckboxItem
               checked={currentToolId === 'eraser'}
@@ -338,7 +376,9 @@ export function EditorToolbar({
                 selectTool('eraser');
               }}
             >
-              Eraser
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <TlIcon icon="tool-eraser" /> Eraser
+              </span>
             </ScDropdownMenuCheckboxItem>
           </ScDropdownMenuContent>
         </ScDropdownMenu>
@@ -351,7 +391,7 @@ export function EditorToolbar({
         tooltip="Insert image / media"
         onClick={() => actions['insert-media']?.onSelect('toolbar')}
       >
-        <PhotoIcon size={14} />
+        <TlIcon icon="tool-media" />
       </ScButton>
 
       <ScButton
@@ -361,7 +401,7 @@ export function EditorToolbar({
         shortcut="C"
         onClick={() => selectTool('comment')}
       >
-        <CommentAddIcon size={14} />
+        <TlIcon icon="comment" />
         {openCommentCount > 0 && currentToolId !== 'comment' && (
           <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
         )}
@@ -378,7 +418,7 @@ export function EditorToolbar({
         shortcut="⌘Z"
         onClick={() => editor.undo()}
       >
-        <UndoIcon size={13} />
+        <TlIcon icon="undo" />
       </ScButton>
       <ScButton
         iconOnly
@@ -388,7 +428,7 @@ export function EditorToolbar({
         shortcut="⇧⌘Z"
         onClick={() => editor.redo()}
       >
-        <UndoIcon size={13} style={{ transform: 'scaleX(-1)' }} />
+        <TlIcon icon="redo" />
       </ScButton>
     </div>
   );

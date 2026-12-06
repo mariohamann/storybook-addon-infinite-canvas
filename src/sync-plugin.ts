@@ -1,8 +1,14 @@
 import { once } from 'node:events';
 import { Server as HttpServer } from 'node:http';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { startAgentServer } from './agent-server.ts';
+import {
+  DocSyncServer,
+  readSpecMarkdownFile,
+  sanitizeSpecFileName,
+  writeSpecMarkdownFile,
+} from './doc-sync.ts';
 import { isEmbeddableStory } from './story-catalog.ts';
 import { openCanvasRoom } from './sync-room.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
@@ -11,6 +17,8 @@ import { attachCanvasSocket } from './sync-socket.ts';
 export interface CanvasCollaborationOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
   boardPath?: string;
+  /** Directory where Markdown spec files are stored in the repo. Defaults to `<boardDir>/specs`. Overridden by `CANVAS_SPECS_DIR`. */
+  specsDir?: string;
   /** Additional story IDs to exclude from catalog seeding and agent listing. */
   excludeStoryIds?: string[];
 }
@@ -21,6 +29,13 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
       ? options
       : (process.env.CANVAS_BOARD_PATH ?? options?.boardPath ?? 'boards/stories-canvas.json');
   const boardPath = resolve(process.cwd(), configuredPath);
+  const configuredSpecsDir =
+    typeof options === 'object'
+      ? (process.env.CANVAS_SPECS_DIR ?? options?.specsDir)
+      : process.env.CANVAS_SPECS_DIR;
+  const specsDir = configuredSpecsDir
+    ? resolve(process.cwd(), configuredSpecsDir)
+    : resolve(dirname(boardPath), 'specs');
   const excludeStoryIds =
     typeof options === 'object' && options?.excludeStoryIds?.length
       ? new Set(options.excludeStoryIds)
@@ -35,6 +50,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
       let startupError: string | undefined;
       let detach: (() => void) | undefined;
       let detachAgent: (() => void) | undefined;
+      const docSync = new DocSyncServer();
       const roomPromise = openCanvasRoom(boardPath)
         .then(async (active) => {
           if (!(httpServer instanceof HttpServer)) {
@@ -74,7 +90,12 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
               `http://127.0.0.1:${address.port}/index.json`,
               excludeStoryIds,
             );
-            detach = attachCanvasSocket(httpServer, active, process.env.CANVAS_ALLOWED_ORIGIN);
+            detach = attachCanvasSocket(
+              httpServer,
+              active,
+              process.env.CANVAS_ALLOWED_ORIGIN,
+              docSync,
+            );
           } catch (error) {
             detachAgent?.();
             await active.close();
@@ -84,6 +105,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
             try {
               detach?.();
               detach = undefined;
+              docSync.close();
               detachAgent?.();
               detachAgent = undefined;
               active.closeSync();
@@ -116,6 +138,76 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
 
       server.middlewares.use((request, response, next) => {
         const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+        if (path.startsWith('/__canvas/specs/')) {
+          const rawFile = decodeURIComponent(path.slice('/__canvas/specs/'.length));
+          const safeFile = sanitizeSpecFileName(rawFile);
+          response.setHeader('Cache-Control', 'no-store');
+          response.setHeader('Content-Type', 'application/json; charset=utf-8');
+          if (!safeFile) {
+            response.statusCode = 400;
+            response.end(JSON.stringify({ error: 'Invalid spec file name.' }));
+            return;
+          }
+          if (request.method === 'GET') {
+            try {
+              const markdown = readSpecMarkdownFile(specsDir, safeFile);
+              if (markdown === null) {
+                response.statusCode = 404;
+                response.end(JSON.stringify({ error: 'Spec file not found.' }));
+                return;
+              }
+              response.end(JSON.stringify({ file: safeFile, markdown }));
+            } catch (error) {
+              response.statusCode = 500;
+              response.end(
+                JSON.stringify({
+                  error: error instanceof Error ? error.message : 'Could not read spec file.',
+                }),
+              );
+            }
+            return;
+          }
+          if (request.method === 'PUT') {
+            const chunks: Buffer[] = [];
+            let bytes = 0;
+            const maxBytes = 2 * 1024 * 1024;
+            request.on('data', (chunk: Buffer) => {
+              bytes += chunk.length;
+              if (bytes <= maxBytes) chunks.push(chunk);
+            });
+            request.on('end', () => {
+              if (bytes > maxBytes) {
+                response.statusCode = 413;
+                response.end(JSON.stringify({ error: 'Spec file exceeds 2MB limit.' }));
+                return;
+              }
+              try {
+                const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
+                  markdown?: unknown;
+                };
+                if (typeof body.markdown !== 'string') {
+                  response.statusCode = 400;
+                  response.end(JSON.stringify({ error: 'Expected string markdown payload.' }));
+                  return;
+                }
+                writeSpecMarkdownFile(specsDir, safeFile, body.markdown);
+                response.end(JSON.stringify({ ok: true, file: safeFile }));
+              } catch (error) {
+                response.statusCode = 400;
+                response.end(
+                  JSON.stringify({
+                    error: error instanceof Error ? error.message : 'Could not save spec file.',
+                  }),
+                );
+              }
+            });
+            return;
+          }
+          response.statusCode = 405;
+          response.setHeader('Allow', 'GET, PUT');
+          response.end(JSON.stringify({ error: 'Use GET or PUT for Canvas specs.' }));
+          return;
+        }
         if (path !== '/__canvas/status' && path !== '/__canvas/board') return next();
         response.setHeader('Cache-Control', 'no-store');
         response.setHeader('Content-Type', 'application/json; charset=utf-8');

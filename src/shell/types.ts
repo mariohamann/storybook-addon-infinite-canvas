@@ -7,7 +7,7 @@ export interface ShellPageItem {
   commentCount: number;
 }
 
-export type ShellOutlineKind = 'section' | 'story' | 'note' | 'annotation';
+export type ShellOutlineKind = 'section' | 'story' | 'spec' | 'note' | 'annotation';
 
 export interface ShellOutlineItem {
   id: string;

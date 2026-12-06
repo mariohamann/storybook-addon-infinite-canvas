@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { BookmarkHollowIcon } from '@storybook/icons';
 import { CanvasComments, commentTools, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import {
@@ -6,8 +7,10 @@ import {
   DEFAULT_EMBED_DEFINITIONS,
   DefaultContextMenu,
   DefaultContextMenuContent,
+  defaultShapeUtils,
   EmbedShapeUtil,
   getUserPreferences,
+  HTMLContainer,
   inlineBase64AssetStore,
   loadSnapshot,
   Tldraw,
@@ -39,9 +42,11 @@ import 'tldraw/tldraw.css';
 import '@tldraw/commenting/commenting.css';
 import './ui/canvas-shell.css';
 import { EditorShellOverlay } from './editor/EditorShellOverlay.tsx';
+import { ExpandSpecContext, SpecShapeUtil } from './editor/SpecShapeUtil.tsx';
 import { preventBrowserPinch } from './pinch.ts';
 import { isEmbeddableStory } from './story-catalog.ts';
 import { themeTokensToStyle, useCanvasTheme, type CanvasColorMode } from './theme-bridge.ts';
+import { ExpandIcon, ExternalLinkIcon } from './ui/icons.tsx';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
 
 type StoryEntry = { id: string; title: string; name: string };
@@ -71,6 +76,8 @@ interface CanvasOverlayContextValue {
   portalContainer: HTMLElement | null;
   status: { state: 'connected' | 'saving' | 'error'; message: string };
   themeMode: CanvasColorMode;
+  expandedShapeId: TLShapeId | null;
+  onExpandShape: (shapeId: TLShapeId | null) => void;
 }
 
 const CanvasOverlayContext = createContext<CanvasOverlayContextValue>({
@@ -78,6 +85,8 @@ const CanvasOverlayContext = createContext<CanvasOverlayContextValue>({
   portalContainer: null,
   status: { state: 'connected', message: 'Connected' },
   themeMode: 'light',
+  expandedShapeId: null,
+  onExpandShape: () => {},
 });
 
 function storyManagerHref(storyId: string) {
@@ -91,7 +100,8 @@ function isStoryEmbedUrl(url: string): boolean {
 }
 
 function CanvasInFront() {
-  const { stories, portalContainer, status, themeMode } = useContext(CanvasOverlayContext);
+  const { stories, portalContainer, status, themeMode, expandedShapeId, onExpandShape } =
+    useContext(CanvasOverlayContext);
   const { addDialog } = useDialogs();
   const user = getUserPreferences();
   return (
@@ -120,38 +130,185 @@ function CanvasInFront() {
             component: (props) => <StoryPicker {...props} shapeId={shapeId} />,
           })
         }
+        expandedShapeId={expandedShapeId}
+        onExpandShape={onExpandShape}
       />
     </>
   );
 }
 
-function StoryLabel({ shape }: { shape: TLEmbedShape }) {
-  const { stories } = useContext(CanvasOverlayContext);
-  if (!storybookEmbed.toEmbedUrl(shape.props.url)) return null;
-  const id = new URL(shape.props.url).searchParams.get('id');
-  const story = stories.find((entry) => entry.id === id);
-  if (!story) return null;
-  const name = storyDisplayName(story);
+const IFRAME_MIN_ZOOM = 0.22;
+const IFRAME_MOUNT_MARGIN = 450;
+const IFRAME_UNMOUNT_MARGIN = 1400;
+
+function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
+  const { stories, onExpandShape } = useContext(CanvasOverlayContext);
+  const editor = useEditor();
+  const [hasEntered, setHasEntered] = useState(false);
+
+  const embedUrl = storybookEmbed.toEmbedUrl(shape.props.url);
+  const storyId = embedUrl ? new URL(shape.props.url).searchParams.get('id') : null;
+  const story = storyId ? stories.find((entry) => entry.id === storyId) : undefined;
+  const name = story ? storyDisplayName(story) : (storyId ?? 'Story');
+
+  const isSelected = useValue(
+    'story selected',
+    () => editor.getSelectedShapeIds().includes(shape.id),
+    [editor, shape.id],
+  );
+  const isEditing = useValue('story editing', () => editor.getEditingShapeId() === shape.id, [
+    editor,
+    shape.id,
+  ]);
+  const isInteractingCanvas = useValue(
+    'canvas moving',
+    () =>
+      editor.inputs.getIsDragging() ||
+      editor.getCurrentToolId() === 'hand' ||
+      editor.getCurrentToolId() === 'zoom',
+    [editor],
+  );
+
+  // Viewport culling & low-zoom hibernation so 20+ story iframes stay smooth.
+  const visibility = useValue(
+    'story viewport visibility',
+    () => {
+      const zoom = editor.getZoomLevel();
+      if (zoom < IFRAME_MIN_ZOOM) return 'low-zoom' as const;
+      const vp = editor.getViewportPageBounds();
+      const bounds = editor.getShapePageBounds(shape.id);
+      if (!bounds) return 'near' as const;
+      const near =
+        bounds.maxX >= vp.minX - IFRAME_MOUNT_MARGIN &&
+        bounds.minX <= vp.maxX + IFRAME_MOUNT_MARGIN &&
+        bounds.maxY >= vp.minY - IFRAME_MOUNT_MARGIN &&
+        bounds.minY <= vp.maxY + IFRAME_MOUNT_MARGIN;
+      if (near) return 'near' as const;
+      const keepWarm =
+        bounds.maxX >= vp.minX - IFRAME_UNMOUNT_MARGIN &&
+        bounds.minX <= vp.maxX + IFRAME_UNMOUNT_MARGIN &&
+        bounds.maxY >= vp.minY - IFRAME_UNMOUNT_MARGIN &&
+        bounds.minY <= vp.maxY + IFRAME_UNMOUNT_MARGIN;
+      return keepWarm ? ('warm' as const) : ('far' as const);
+    },
+    [editor, shape.id],
+  );
+
+  useEffect(() => {
+    if (visibility === 'near') setHasEntered(true);
+    else if (visibility === 'far') setHasEntered(false);
+  }, [visibility]);
+
+  const shouldRenderIframe =
+    Boolean(embedUrl) &&
+    visibility !== 'low-zoom' &&
+    (visibility === 'near' || (visibility === 'warm' && hasEntered));
+
   return (
-    <div
-      className="canvas-story-label"
-      title={name}
-      style={{ maxWidth: `calc(var(--tl-zoom) * ${shape.props.w}px)` }}
-      aria-hidden="true"
+    <HTMLContainer
+      style={{
+        width: shape.props.w,
+        height: shape.props.h,
+        pointerEvents: 'all',
+        overflow: 'visible',
+      }}
     >
-      {name}
-    </div>
+      <div className="sc-card-wrap">
+        <div
+          className="sc-card-frame-header"
+          data-selected={isSelected ? 'true' : undefined}
+          style={{
+            width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
+            transform: 'scale(var(--tl-scale))',
+          }}
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            editor.select(shape.id);
+          }}
+        >
+          <button
+            type="button"
+            className="sc-card-frame-title"
+            title={name}
+            onClick={(event) => {
+              event.stopPropagation();
+              editor.select(shape.id);
+            }}
+            onDoubleClick={(event) => {
+              event.stopPropagation();
+              onExpandShape(shape.id);
+            }}
+          >
+            <BookmarkHollowIcon size={12} className="sc-icon-story" />
+            <span>{name}</span>
+          </button>
+          <div className="sc-card-frame-actions">
+            {storyId && (
+              <a
+                className="sc-card-action-btn sc-card-action-btn--secondary"
+                href={storyManagerHref(storyId)}
+                target="_top"
+                rel="noreferrer"
+                title="Open in Storybook"
+                aria-label={`Open ${name} in Storybook`}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <ExternalLinkIcon size={12} />
+              </a>
+            )}
+            <button
+              type="button"
+              className="sc-card-action-btn"
+              title="Expand story"
+              aria-label={`Expand ${name}`}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                editor.select(shape.id);
+                onExpandShape(shape.id);
+              }}
+            >
+              <ExpandIcon size={12} />
+            </button>
+          </div>
+        </div>
+
+        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
+          <div className="sc-card-frame-body">
+            {shouldRenderIframe && embedUrl ? (
+              <iframe
+                title={name}
+                src={embedUrl}
+                loading="lazy"
+                className="sc-card-iframe"
+                style={{
+                  pointerEvents: isEditing && !isInteractingCanvas ? 'auto' : 'none',
+                }}
+              />
+            ) : (
+              <div className="sc-iframe-placeholder">
+                <BookmarkHollowIcon size={20} className="sc-icon-story" />
+                <span className="sc-iframe-placeholder-title">{name}</span>
+                <span className="sc-iframe-placeholder-meta">
+                  {Math.round(shape.props.w)} × {Math.round(shape.props.h)}
+                  {visibility === 'low-zoom' ? ' · Zoom in to load' : ' · Loading when in view'}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </HTMLContainer>
   );
 }
 
 class StoryEmbedShapeUtil extends EmbedShapeUtil {
   override component(shape: TLEmbedShape) {
-    return (
-      <>
-        {super.component(shape)}
-        <StoryLabel shape={shape} />
-      </>
-    );
+    if (storybookEmbed.toEmbedUrl(shape.props.url)) {
+      return <StoryEmbedFrame shape={shape} />;
+    }
+    return super.component(shape);
   }
 }
 
@@ -285,10 +442,16 @@ const storybookEmbed: TLEmbedDefinition = {
   },
 };
 
-const embedShapeUtils = [
+const canvasShapeUtils = [
   StoryEmbedShapeUtil.configure({
     embedDefinitions: [...DEFAULT_EMBED_DEFINITIONS, storybookEmbed],
   }),
+  SpecShapeUtil,
+];
+
+const syncShapeUtils = [
+  ...defaultShapeUtils.filter((util) => util.type !== 'embed'),
+  ...canvasShapeUtils,
 ];
 
 function storyUrl(storyId: string) {
@@ -478,6 +641,7 @@ function CanvasWorkspace({
 }) {
   const theme = useCanvasTheme();
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
+  const [expandedShapeId, setExpandedShapeId] = useState<TLShapeId | null>(null);
   const [editorReady, setEditorReady] = useState(false);
   const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
   const [saveMessage, setSaveMessage] = useState('Connecting');
@@ -487,6 +651,7 @@ function CanvasWorkspace({
   const store = useSync({
     uri: socketUrl.href,
     records: commentSchemaRecords,
+    shapeUtils: syncShapeUtils,
     assets: inlineBase64AssetStore,
   });
 
@@ -578,19 +743,28 @@ function CanvasWorkspace({
       data-theme={theme.mode}
       style={themeTokensToStyle(theme)}
     >
-      <CanvasOverlayContext.Provider
-        value={{ stories, portalContainer, status, themeMode: theme.mode }}
-      >
-        <Tldraw
-          store={store}
-          shapeUtils={embedShapeUtils}
-          tools={commentTools}
-          overrides={canvasOverrides}
-          components={canvasComponents}
-          options={{ zoomToFitPadding: 220 }}
-          onMount={onMount}
-        />
-      </CanvasOverlayContext.Provider>
+      <ExpandSpecContext.Provider value={(shapeId) => setExpandedShapeId(shapeId)}>
+        <CanvasOverlayContext.Provider
+          value={{
+            stories,
+            portalContainer,
+            status,
+            themeMode: theme.mode,
+            expandedShapeId,
+            onExpandShape: setExpandedShapeId,
+          }}
+        >
+          <Tldraw
+            store={store}
+            shapeUtils={canvasShapeUtils}
+            tools={commentTools}
+            overrides={canvasOverrides}
+            components={canvasComponents}
+            options={{ zoomToFitPadding: 220 }}
+            onMount={onMount}
+          />
+        </CanvasOverlayContext.Provider>
+      </ExpandSpecContext.Provider>
       <style>{`
         html,
         body,

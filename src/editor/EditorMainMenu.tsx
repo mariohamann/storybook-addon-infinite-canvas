@@ -17,13 +17,19 @@ import {
 
 export function EditorMainMenu({
   onOpenStories,
+  onAddSpec,
   onWrapInSection,
   onToggleMinimap,
+  onZoomFit,
+  onZoomSelection,
   minimapVisible,
 }: {
   onOpenStories: () => void;
+  onAddSpec: () => void;
   onWrapInSection: () => void;
   onToggleMinimap: () => void;
+  onZoomFit: () => void;
+  onZoomSelection: () => void;
   minimapVisible: boolean;
 }) {
   const editor = useEditor();
@@ -72,6 +78,7 @@ export function EditorMainMenu({
       </ScDropdownMenuTrigger>
       <ScDropdownMenuContent align="start">
         <ScDropdownMenuItem onSelect={onOpenStories}>Add story to board…</ScDropdownMenuItem>
+        <ScDropdownMenuItem onSelect={onAddSpec}>New Markdown spec…</ScDropdownMenuItem>
         <ScDropdownMenuItem onSelect={() => runAction('insert-media')}>
           Insert image / media…
         </ScDropdownMenuItem>
@@ -163,15 +170,18 @@ export function EditorMainMenu({
             <ScDropdownMenuItem shortcut="⇧0" onSelect={() => runAction('reset-zoom')}>
               Zoom to 100%
             </ScDropdownMenuItem>
-            <ScDropdownMenuItem shortcut="⇧1" onSelect={() => runAction('zoom-to-fit')}>
+            <ScDropdownMenuItem shortcut="⇧1" onSelect={onZoomFit}>
               Zoom to fit
             </ScDropdownMenuItem>
-            <ScDropdownMenuItem
-              disabled={!hasSelection}
-              shortcut="⇧2"
-              onSelect={() => runAction('zoom-to-selection')}
-            >
+            <ScDropdownMenuItem disabled={!hasSelection} shortcut="⇧2" onSelect={onZoomSelection}>
               Zoom to selection
+            </ScDropdownMenuItem>
+            <ScDropdownMenuSeparator />
+            <ScDropdownMenuItem onSelect={() => window.open(window.location.href, '_blank')}>
+              Open canvas in new tab
+            </ScDropdownMenuItem>
+            <ScDropdownMenuItem onSelect={() => window.location.reload()}>
+              Reload canvas
             </ScDropdownMenuItem>
             <ScDropdownMenuSeparator />
             <ScDropdownMenuCheckboxItem

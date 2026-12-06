@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookmarkHollowIcon } from '@storybook/icons';
 import rawBoardData from 'virtual:stories-canvas-static-data';
 import './ui/canvas-shell.css';
+import type { ViewportInsets } from './editor/camera-insets.ts';
+import { markdownToHtml } from './markdown.ts';
 import { preventBrowserPinch } from './pinch.ts';
 import { CanvasShell } from './shell/CanvasShell.tsx';
+import type { ExpandedTarget } from './shell/ExpandedOverlay.tsx';
 import type {
   CanvasShellModel,
   ShellCommentThread,
@@ -11,6 +15,7 @@ import type {
 } from './shell/types.ts';
 import type { StaticBoardData, StaticBoardPage, StaticOutlineItem } from './static-types.ts';
 import { themeTokensToStyle, useCanvasTheme } from './theme-bridge.ts';
+import { ExpandIcon, ExternalLinkIcon, SpecDocIcon } from './ui/icons.tsx';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
 
 const boardData = rawBoardData as StaticBoardData;
@@ -71,7 +76,9 @@ export function CanvasRoute() {
   const [commentsHidden, setCommentsHidden] = useState(false);
   const [showAnnotations, setShowAnnotations] = useState(false);
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null);
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const [specsTabSignal, setSpecsTabSignal] = useState(0);
+  const insetsRef = useRef<ViewportInsets>({ left: 24, right: 24, top: 64, bottom: 24 });
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 0.5 });
   const dragRef = useRef<{
@@ -104,19 +111,26 @@ export function CanvasRoute() {
     };
   }, []);
 
+  const handleInsetsChange = useCallback((next: ViewportInsets) => {
+    insetsRef.current = next;
+  }, []);
+
   const focusBox = useCallback((box: { x: number; y: number; w: number; h: number }) => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     const rect = viewport.getBoundingClientRect();
-    const pad = 80;
-    const availW = Math.max(200, rect.width - pad * 2);
-    const availH = Math.max(200, rect.height - pad * 2);
+    const insets = insetsRef.current;
+    const pad = 48;
+    const availW = Math.max(160, rect.width - insets.left - insets.right - pad * 2);
+    const availH = Math.max(160, rect.height - insets.top - insets.bottom - pad * 2);
     const zoom = Math.min(
       1,
       Math.max(0.15, Math.min(availW / Math.max(1, box.w), availH / Math.max(1, box.h))),
     );
-    const x = (rect.width - box.w * zoom) / 2 - box.x * zoom;
-    const y = (rect.height - box.h * zoom) / 2 - box.y * zoom;
+    const centerScreenX = insets.left + (rect.width - insets.left - insets.right) / 2;
+    const centerScreenY = insets.top + (rect.height - insets.top - insets.bottom) / 2;
+    const x = centerScreenX - (box.x + box.w / 2) * zoom;
+    const y = centerScreenY - (box.y + box.h / 2) * zoom;
     setCamera({ x, y, zoom });
   }, []);
 
@@ -174,7 +188,12 @@ export function CanvasRoute() {
           id: item.id,
           kind: item.kind,
           label: item.kind === 'story' && story ? storyDisplayName(story) : item.label,
-          meta: item.kind === 'story' ? `${Math.round(item.w)}×${Math.round(item.h)}` : undefined,
+          meta:
+            item.kind === 'story'
+              ? `${Math.round(item.w)}×${Math.round(item.h)}`
+              : item.kind === 'spec'
+                ? 'MD'
+                : undefined,
           storyId: item.storyId,
           selected: selectedFrameId === item.id,
           children: item.children ? mapItems(item.children) : undefined,
@@ -268,6 +287,36 @@ export function CanvasRoute() {
     }
   }
 
+  const expandedTarget: ExpandedTarget | null = useMemo(() => {
+    if (!activePage || !expandedItemId) return null;
+    const frame = activePage.frames.find((f) => f.id === expandedItemId);
+    if (frame) {
+      const story = stories[frame.storyId];
+      return {
+        kind: 'story',
+        id: frame.id,
+        storyId: frame.storyId,
+        title: story ? storyDisplayName(story) : frame.storyId,
+        iframeSrc: storyIframeSrc(frame.storyId),
+        storyHref: storyManagerHref(frame.storyId),
+        w: frame.w,
+        h: frame.h,
+      };
+    }
+    const spec = (activePage.specs ?? []).find((s) => s.id === expandedItemId);
+    if (spec) {
+      return {
+        kind: 'spec',
+        id: spec.id,
+        title: spec.title,
+        file: spec.file,
+        markdown: spec.markdown,
+        docId: spec.docId,
+      };
+    }
+    return null;
+  }, [activePage, expandedItemId, stories]);
+
   if (!activePage) {
     return (
       <main
@@ -344,6 +393,9 @@ export function CanvasRoute() {
         model={shellModel}
         portalContainer={portalContainer}
         requestSpecsTabSignal={specsTabSignal}
+        onInsetsChange={handleInsetsChange}
+        expandedTarget={expandedTarget}
+        onCloseExpanded={() => setExpandedItemId(null)}
       />
 
       <div
@@ -365,10 +417,22 @@ export function CanvasRoute() {
             const story = stories[frame.storyId];
             const label = story ? storyDisplayName(story) : frame.storyId;
             const isSelected = selectedFrameId === frame.id;
+            const rect = viewportRef.current?.getBoundingClientRect();
+            const screenMinX = frame.x * camera.zoom + camera.x;
+            const screenMinY = frame.y * camera.zoom + camera.y;
+            const screenMaxX = (frame.x + frame.w) * camera.zoom + camera.x;
+            const screenMaxY = (frame.y + frame.h) * camera.zoom + camera.y;
+            const inView =
+              !rect ||
+              (screenMaxX >= -300 &&
+                screenMinX <= rect.width + 300 &&
+                screenMaxY >= -300 &&
+                screenMinY <= rect.height + 300);
+            const showIframe = camera.zoom >= 0.22 && inView;
             return (
               <div
                 key={frame.id}
-                className={`static-canvas-frame${isSelected ? ' is-selected' : ''}`}
+                className="static-canvas-frame-wrap"
                 style={{
                   left: frame.x,
                   top: frame.y,
@@ -377,28 +441,149 @@ export function CanvasRoute() {
                   transform: frame.rotation ? `rotate(${frame.rotation}rad)` : undefined,
                 }}
               >
-                <button
-                  type="button"
-                  className="static-canvas-frame-label"
-                  title={`${label} — click for specs`}
-                  style={{ transform: `scale(${1 / camera.zoom})` }}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setSelectedFrameId(frame.id);
-                    setSpecsTabSignal((n) => n + 1);
-                  }}
-                >
-                  {label}
-                </button>
-                <iframe
-                  title={label}
-                  src={storyIframeSrc(frame.storyId)}
-                  className="static-canvas-iframe"
-                  loading="lazy"
-                />
+                <div className="sc-card-wrap">
+                  <div
+                    className="sc-card-frame-header"
+                    data-selected={isSelected ? 'true' : undefined}
+                    style={{
+                      width: frame.w * camera.zoom,
+                      transform: `scale(${1 / camera.zoom})`,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="sc-card-frame-title"
+                      title={`${label} — click for specs`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setSelectedFrameId(frame.id);
+                        setSpecsTabSignal((n) => n + 1);
+                      }}
+                      onDoubleClick={(event) => {
+                        event.stopPropagation();
+                        setExpandedItemId(frame.id);
+                      }}
+                    >
+                      <BookmarkHollowIcon size={12} className="sc-icon-story" />
+                      <span>{label}</span>
+                    </button>
+                    <div className="sc-card-frame-actions">
+                      <a
+                        className="sc-card-action-btn sc-card-action-btn--secondary"
+                        href={storyManagerHref(frame.storyId)}
+                        target="_top"
+                        rel="noreferrer"
+                        title="Open in Storybook"
+                        aria-label={`Open ${label} in Storybook`}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <ExternalLinkIcon size={12} />
+                      </a>
+                      <button
+                        type="button"
+                        className="sc-card-action-btn"
+                        title="Expand story"
+                        aria-label={`Expand ${label}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedFrameId(frame.id);
+                          setExpandedItemId(frame.id);
+                        }}
+                      >
+                        <ExpandIcon size={12} />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
+                    <div className="sc-card-frame-body">
+                      {showIframe ? (
+                        <iframe
+                          title={label}
+                          src={storyIframeSrc(frame.storyId)}
+                          className="sc-card-iframe"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div className="sc-iframe-placeholder">
+                          <BookmarkHollowIcon size={20} className="sc-icon-story" />
+                          <span className="sc-iframe-placeholder-title">{label}</span>
+                          <span className="sc-iframe-placeholder-meta">
+                            {Math.round(frame.w)} × {Math.round(frame.h)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
               </div>
             );
           })}
+
+          {(activePage.specs ?? []).map((spec) => (
+            <div
+              key={spec.id}
+              className="static-canvas-spec"
+              style={{
+                left: spec.x,
+                top: spec.y,
+                width: spec.w,
+                height: spec.h,
+                transform: spec.rotation ? `rotate(${spec.rotation}rad)` : undefined,
+              }}
+            >
+              <div className="sc-card-wrap">
+                <div
+                  className="sc-card-frame-header"
+                  style={{
+                    width: spec.w * camera.zoom,
+                    transform: `scale(${1 / camera.zoom})`,
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="sc-card-frame-title"
+                    title={spec.title}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setExpandedItemId(spec.id);
+                    }}
+                  >
+                    <SpecDocIcon size={13} className="sc-card-frame-icon" />
+                    <span>{spec.title}</span>
+                  </button>
+                  <div className="sc-card-frame-actions">
+                    <button
+                      type="button"
+                      className="sc-card-action-btn"
+                      title="Expand spec"
+                      aria-label={`Expand ${spec.title}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setExpandedItemId(spec.id);
+                      }}
+                    >
+                      <ExpandIcon size={12} />
+                    </button>
+                  </div>
+                </div>
+                <div
+                  className="sc-card-frame"
+                  onDoubleClick={(event) => {
+                    event.stopPropagation();
+                    setExpandedItemId(spec.id);
+                  }}
+                >
+                  <div className="sc-card-frame-body sc-card-frame-body--spec">
+                    <h2 className="sc-spec-card-h1">{spec.title}</h2>
+                    <div
+                      className="sc-markdown-body"
+                      dangerouslySetInnerHTML={{ __html: markdownToHtml(spec.markdown) }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
 
           {activePage.svg && (
             <div
@@ -499,43 +684,10 @@ export function CanvasRoute() {
           left: 0;
           transform-origin: 0 0;
         }
-        .static-canvas-frame {
+        .static-canvas-frame-wrap,
+        .static-canvas-spec {
           position: absolute;
           transform-origin: 0 0;
-          background: #ffffff;
-          border: 1px solid var(--sc-border-strong);
-          border-radius: 4px;
-          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        }
-        .static-canvas-frame.is-selected {
-          border-color: var(--sc-accent);
-          box-shadow: 0 0 0 2px var(--sc-accent-subtle);
-        }
-        .static-canvas-frame-label {
-          position: absolute;
-          bottom: 100%;
-          left: 0;
-          margin: 0;
-          padding: 0 0 6px;
-          border: 0;
-          background: transparent;
-          color: var(--sc-text-muted);
-          font-family: var(--sc-font-sans);
-          font-size: 13px;
-          font-weight: 500;
-          transform-origin: left bottom;
-          white-space: nowrap;
-          cursor: pointer;
-        }
-        .static-canvas-frame-label:hover {
-          color: var(--sc-accent);
-        }
-        .static-canvas-iframe {
-          display: block;
-          width: 100%;
-          height: 100%;
-          border: 0;
-          border-radius: 4px;
         }
         .static-canvas-svg {
           position: absolute;

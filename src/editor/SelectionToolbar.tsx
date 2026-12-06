@@ -25,6 +25,7 @@ import {
   type TLShapeId,
 } from 'tldraw';
 import { VIEWPORT_PRESETS } from '../shell/RightDrawer.tsx';
+import { ExpandIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -67,6 +68,7 @@ export function SelectionToolbar({
   getStoryHref,
   onChangeStory,
   onOpenSpecs,
+  onExpandShape,
   onWrapInSection,
 }: {
   isStoryEmbed: (url: string) => boolean;
@@ -74,6 +76,7 @@ export function SelectionToolbar({
   getStoryHref: (url: string) => string;
   onChangeStory: (shapeId: TLShapeId) => void;
   onOpenSpecs: () => void;
+  onExpandShape: (shapeId: TLShapeId) => void;
   onWrapInSection: () => void;
 }) {
   const editor = useEditor();
@@ -162,6 +165,15 @@ export function SelectionToolbar({
         </a>
 
         <ScButton
+          variant="subtle"
+          tooltip="Expand story full-screen"
+          onClick={() => onExpandShape(onlyShape.id)}
+        >
+          <ExpandIcon size={13} />
+          <span>Expand</span>
+        </ScButton>
+
+        <ScButton
           iconOnly
           aria-label="Open story specs"
           tooltip="Story specs"
@@ -172,6 +184,51 @@ export function SelectionToolbar({
 
         <div className="sc-sep-v" />
 
+        <ScButton
+          iconOnly
+          softActive
+          active={onlyShape.isLocked}
+          aria-label={onlyShape.isLocked ? 'Unlock' : 'Lock'}
+          tooltip={onlyShape.isLocked ? 'Unlock' : 'Lock'}
+          onClick={() => editor.toggleLock(selectedIds)}
+        >
+          {onlyShape.isLocked ? <LockIcon size={13} /> : <UnlockIcon size={13} />}
+        </ScButton>
+        <ScButton
+          iconOnly
+          aria-label="Duplicate"
+          tooltip="Duplicate"
+          onClick={() => runAction('duplicate')}
+        >
+          <CopyIcon size={13} />
+        </ScButton>
+        <ScButton
+          iconOnly
+          variant="danger"
+          aria-label="Delete"
+          tooltip="Delete"
+          onClick={() => runAction('delete')}
+        >
+          <TrashIcon size={13} />
+        </ScButton>
+      </div>
+    );
+  }
+
+  if (onlyShape && (onlyShape.type as string) === 'spec') {
+    const specProps = onlyShape.props as { title?: string; file?: string };
+    return (
+      <div className="sc-pill" role="toolbar" aria-label="Spec document actions">
+        <ScButton variant="subtle" onClick={() => onExpandShape(onlyShape.id)}>
+          <ExpandIcon size={13} />
+          <span>Edit & Expand</span>
+        </ScButton>
+        {specProps.file && (
+          <span className="sc-badge" title={`Saved in repo as ${specProps.file}`}>
+            {specProps.file}
+          </span>
+        )}
+        <div className="sc-sep-v" />
         <ScButton
           iconOnly
           softActive

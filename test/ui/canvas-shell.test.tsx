@@ -311,6 +311,10 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     );
 
     expect(screen.getByText('checkout-prd.md')).toBeTruthy();
+    const dialog = screen.getByRole('dialog');
+    expect(document.activeElement).toBe(dialog);
+    fireEvent.keyDown(dialog, { key: 'Backspace' });
+    fireEvent.keyUp(dialog, { key: 'Backspace' });
     const titleInput = screen.getByLabelText('Spec title');
     fireEvent.change(titleInput, { target: { value: 'Updated PRD' } });
     expect(onTitleChange).toHaveBeenCalledWith('Updated PRD');
@@ -336,7 +340,9 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
         onCloseExpanded={onClose}
       />,
     );
-    expect(screen.getByTitle('Button — Primary')).toBeTruthy();
+    const iframe = screen.getByTitle('Button — Primary');
+    expect(document.activeElement).toBe(iframe);
+    fireEvent.load(iframe);
     fireEvent.click(screen.getByText('Tablet'));
   });
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckIcon, ChevronLeftIcon, CommentIcon, CopyIcon } from '@storybook/icons';
 import { markdownToHtml } from '../markdown.ts';
 import { ExternalLinkIcon, SpecDocIcon } from '../ui/icons.tsx';
@@ -51,6 +51,8 @@ export function ExpandedOverlay({
     'full',
   );
   const [copied, setCopied] = useState(false);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -62,6 +64,14 @@ export function ExpandedOverlay({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
+
+  useEffect(() => {
+    if (target.kind === 'story') {
+      iframeRef.current?.focus();
+    } else {
+      overlayRef.current?.focus();
+    }
+  }, [target.id, target.kind]);
 
   const copyContent = () => {
     const text =
@@ -78,12 +88,18 @@ export function ExpandedOverlay({
 
   return (
     <div
+      ref={overlayRef}
+      tabIndex={-1}
       className="sc-expanded-overlay sc-interactive"
       role="dialog"
       aria-modal="true"
       aria-label={target.title}
       onPointerDown={stopCanvasEvent}
       onWheel={stopCanvasEvent}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') event.stopPropagation();
+      }}
+      onKeyUp={(event) => event.stopPropagation()}
     >
       <header className="sc-expanded-header">
         <div className="sc-expanded-breadcrumb">
@@ -196,9 +212,18 @@ export function ExpandedOverlay({
         ) : (
           <div className="sc-expanded-story-stage">
             <iframe
+              ref={iframeRef}
               title={target.title}
               src={target.iframeSrc}
               className="sc-expanded-story-iframe"
+              onLoad={() => {
+                iframeRef.current?.focus();
+                try {
+                  iframeRef.current?.contentWindow?.focus();
+                } catch {
+                  // Ignore cross-origin focus restrictions.
+                }
+              }}
               style={
                 preset
                   ? {

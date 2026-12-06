@@ -135,6 +135,18 @@ export function EditorShellOverlay({
     onExpandShape(editingSpecId);
   }, [editor, editingSpecId, onExpandShape]);
 
+  // Blur tldraw while an element is expanded so Backspace/Delete and canvas shortcuts
+  // never affect underlying shapes on the board.
+  useEffect(() => {
+    if (expandedShapeId) {
+      editor.blur();
+      return () => {
+        editor.focus();
+      };
+    }
+    return undefined;
+  }, [editor, expandedShapeId]);
+
   // Sync Storybook's resolved theme mode into tldraw when colorScheme is 'system' or matches previous mode.
   useEffect(() => {
     const current = editor.user.getUserPreferences().colorScheme;

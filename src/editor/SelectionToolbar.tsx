@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  BookmarkHollowIcon,
   ChevronDownIcon,
   CopyIcon,
   FolderIcon,
@@ -252,10 +253,13 @@ export function SelectionToolbar({
 
     return wrapAnchored(
       <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Story frame actions">
-        <ScButton tooltip="Change story" onClick={() => onChangeStory(onlyShape.id)}>
-          <span style={{ maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {displayName}
-          </span>
+        <ScButton
+          iconOnly
+          aria-label="Change story"
+          tooltip={`Change story (${displayName})`}
+          onClick={() => onChangeStory(onlyShape.id)}
+        >
+          <BookmarkHollowIcon size={13} className="sc-icon-story" />
         </ScButton>
 
         <div className="sc-sep-v" />
@@ -309,9 +313,13 @@ export function SelectionToolbar({
           <ShareAltIcon size={13} />
         </a>
 
-        <ScButton tooltip="Expand story full-screen" onClick={() => onExpandShape(onlyShape.id)}>
+        <ScButton
+          iconOnly
+          aria-label="Expand story full-screen"
+          tooltip="Expand story full-screen"
+          onClick={() => onExpandShape(onlyShape.id)}
+        >
           <ExpandIcon size={13} />
-          <span>Expand</span>
         </ScButton>
 
         <div className="sc-sep-v" />

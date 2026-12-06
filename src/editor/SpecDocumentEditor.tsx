@@ -278,6 +278,18 @@ function SpecDocumentEditorInner({
     [ydoc, provider],
   );
 
+  // Auto-focus the collaborative Markdown editor when expanded so typing/Backspace
+  // goes straight into the document rather than the canvas behind it.
+  useEffect(() => {
+    if (!editor) return;
+    const raf = window.requestAnimationFrame(() => {
+      if (!editor.isDestroyed) {
+        editor.commands.focus('end');
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [editor]);
+
   // Seed empty Y.Doc once synced from repo .md file (if present) or initialMarkdown.
   useEffect(() => {
     if (!editor || seededRef.current) return;

@@ -11,7 +11,9 @@ import {
 } from '@tldraw/commenting';
 import {
   createShapeId,
+  DefaultColorStyle,
   DefaultMinimap,
+  getColorValue,
   getIndexBetween,
   getUserPreferences,
   PageRecordType,
@@ -47,7 +49,7 @@ import { EditorMainMenu } from './EditorMainMenu.tsx';
 import { EditorToolbar } from './EditorToolbar.tsx';
 import { SelectionToolbar } from './SelectionToolbar.tsx';
 import { SpecDocumentEditor } from './SpecDocumentEditor.tsx';
-import { SpecDocIcon } from '../ui/icons.tsx';
+import { DEFAULT_SPEC_MARKDOWN, SpecCardView } from './SpecShapeUtil.tsx';
 
 export interface EditorShellOverlayProps {
   stories: ShellStoryCatalogEntry[];
@@ -400,8 +402,7 @@ export function EditorShellOverlay({
       const title = `Spec ${specCount}`;
       const docId = `spec-${shortId}`;
       const file = slugifySpecFile(title, shortId);
-      const initialMarkdown =
-        '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
+      const initialMarkdown = DEFAULT_SPEC_MARKDOWN;
 
       editor.markHistoryStoppingPoint('create spec');
       editor.createShape({
@@ -834,6 +835,18 @@ export function EditorShellOverlay({
       editor.getCurrentPageShapes().filter((shape) => (shape.type as string) === 'spec').length + 1,
     [editor],
   );
+  const nextNoteColors = useValue(
+    'next note color',
+    () => {
+      const color = editor.getStyleForNextShape(DefaultColorStyle);
+      const colors = editor.getCurrentTheme().colors[editor.getColorMode()];
+      return {
+        backgroundColor: getColorValue(colors, color, 'noteFill'),
+        borderColor: colors.noteBorder,
+      };
+    },
+    [editor],
+  );
   const zoomFactor = zoomPercent / 100;
 
   return (
@@ -900,29 +913,37 @@ export function EditorShellOverlay({
       )}
       {placingSpec && cursorPos && (
         <div
-          className="sc-ghost-preview sc-ghost-preview--spec"
+          className="sc-ghost-preview"
           style={{
             left: cursorPos.x,
             top: cursorPos.y,
-            width: Math.max(96, 560 * zoomFactor),
-            height: Math.max(110, 640 * zoomFactor),
+            width: 560,
+            height: 640,
+            transform: `translate(-50%, -50%) scale(${zoomFactor})`,
+            opacity: 0.52,
           }}
         >
-          <div className="sc-ghost-preview-header">
-            <SpecDocIcon size={13} />
-            <span>Spec {nextSpecNumber}</span>
-          </div>
-          <div className="sc-ghost-preview-inner" />
+          <SpecCardView
+            title={`Spec ${nextSpecNumber}`}
+            markdown={DEFAULT_SPEC_MARKDOWN}
+            w={560}
+            zoom={zoomFactor}
+            interactive={false}
+          />
         </div>
       )}
       {!placingSpec && currentToolId === 'note' && cursorPos && (
         <div
-          className="sc-ghost-preview sc-ghost-preview--note"
+          className="sc-ghost-preview tl-note__container"
           style={{
             left: cursorPos.x,
             top: cursorPos.y,
-            width: Math.max(48, 200 * zoomFactor),
-            height: Math.max(48, 200 * zoomFactor),
+            width: 200,
+            height: 200,
+            transform: `translate(-50%, -50%) scale(${zoomFactor})`,
+            backgroundColor: nextNoteColors.backgroundColor,
+            borderColor: nextNoteColors.borderColor,
+            opacity: 0.55,
           }}
         />
       )}

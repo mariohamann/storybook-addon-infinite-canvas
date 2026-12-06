@@ -4,7 +4,120 @@ import { markdownToHtml } from '../markdown.ts';
 import { specShapeMigrations, specShapeProps, type TLSpecShape } from '../spec-shape.ts';
 import { ExpandIcon, SpecDocIcon } from '../ui/icons.tsx';
 
+export const DEFAULT_SPEC_MARKDOWN =
+  '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
+
 export const ExpandSpecContext = createContext<(shapeId: TLSpecShape['id']) => void>(() => {});
+
+export function SpecCardView({
+  title,
+  markdown,
+  w,
+  zoom,
+  selected = false,
+  interactive = true,
+  onSelect,
+  onExpand,
+}: {
+  title: string;
+  markdown: string;
+  w: number;
+  zoom?: number;
+  selected?: boolean;
+  interactive?: boolean;
+  onSelect?: () => void;
+  onExpand?: () => void;
+}) {
+  const html = markdownToHtml(markdown || '');
+  const displayTitle = title || 'Untitled Spec';
+  const headerStyle =
+    zoom !== undefined
+      ? {
+          width: `${zoom * w}px`,
+          transform: `scale(${1 / zoom})`,
+        }
+      : {
+          width: `calc(var(--tl-zoom) * ${w}px)`,
+          transform: 'scale(var(--tl-scale))',
+        };
+
+  return (
+    <div className="sc-card-wrap">
+      <div
+        className="sc-card-frame-header"
+        data-selected={selected ? 'true' : undefined}
+        style={{
+          ...headerStyle,
+          pointerEvents: interactive ? 'auto' : 'none',
+        }}
+        onPointerDown={
+          interactive
+            ? (event) => {
+                event.stopPropagation();
+                onSelect?.();
+              }
+            : undefined
+        }
+        onDoubleClick={
+          interactive
+            ? (event) => {
+                event.stopPropagation();
+                onExpand?.();
+              }
+            : undefined
+        }
+      >
+        <button
+          type="button"
+          className="sc-card-frame-title"
+          title={displayTitle}
+          onClick={
+            interactive
+              ? (event) => {
+                  event.stopPropagation();
+                  onSelect?.();
+                }
+              : undefined
+          }
+        >
+          <SpecDocIcon size={13} className="sc-card-frame-icon" />
+          <span>{displayTitle}</span>
+        </button>
+        <div className="sc-card-frame-actions">
+          <button
+            type="button"
+            className="sc-card-action-btn"
+            title="Expand & edit spec"
+            aria-label={`Expand ${displayTitle}`}
+            onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
+            onClick={
+              interactive
+                ? (event) => {
+                    event.stopPropagation();
+                    onSelect?.();
+                    onExpand?.();
+                  }
+                : undefined
+            }
+          >
+            <ExpandIcon size={12} />
+          </button>
+        </div>
+      </div>
+
+      <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
+        <div className="sc-card-frame-body sc-card-frame-body--spec">
+          <h2 className="sc-spec-card-h1">{displayTitle}</h2>
+          {html ? (
+            <div className="sc-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
+          ) : (
+            <p className="sc-spec-card-placeholder">Double-click to edit spec…</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
   const editor = useEditor();
@@ -14,7 +127,6 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
     () => editor.getSelectedShapeIds().includes(shape.id),
     [editor, shape.id],
   );
-  const html = markdownToHtml(shape.props.markdown || '');
 
   return (
     <HTMLContainer
@@ -25,64 +137,14 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
         overflow: 'visible',
       }}
     >
-      <div className="sc-card-wrap">
-        <div
-          className="sc-card-frame-header"
-          data-selected={isSelected ? 'true' : undefined}
-          style={{
-            width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
-            transform: 'scale(var(--tl-scale))',
-          }}
-          onPointerDown={(event) => {
-            event.stopPropagation();
-            editor.select(shape.id);
-          }}
-          onDoubleClick={(event) => {
-            event.stopPropagation();
-            onExpand(shape.id);
-          }}
-        >
-          <button
-            type="button"
-            className="sc-card-frame-title"
-            title={shape.props.title || 'Untitled Spec'}
-            onClick={(event) => {
-              event.stopPropagation();
-              editor.select(shape.id);
-            }}
-          >
-            <SpecDocIcon size={13} className="sc-card-frame-icon" />
-            <span>{shape.props.title || 'Untitled Spec'}</span>
-          </button>
-          <div className="sc-card-frame-actions">
-            <button
-              type="button"
-              className="sc-card-action-btn"
-              title="Expand & edit spec"
-              aria-label={`Expand ${shape.props.title || 'spec'}`}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => {
-                event.stopPropagation();
-                editor.select(shape.id);
-                onExpand(shape.id);
-              }}
-            >
-              <ExpandIcon size={12} />
-            </button>
-          </div>
-        </div>
-
-        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
-          <div className="sc-card-frame-body sc-card-frame-body--spec">
-            <h2 className="sc-spec-card-h1">{shape.props.title || 'Untitled Spec'}</h2>
-            {html ? (
-              <div className="sc-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
-            ) : (
-              <p className="sc-spec-card-placeholder">Double-click to edit spec…</p>
-            )}
-          </div>
-        </div>
-      </div>
+      <SpecCardView
+        title={shape.props.title}
+        markdown={shape.props.markdown}
+        w={shape.props.w}
+        selected={isSelected}
+        onSelect={() => editor.select(shape.id)}
+        onExpand={() => onExpand(shape.id)}
+      />
     </HTMLContainer>
   );
 }
@@ -101,8 +163,7 @@ export class SpecShapeUtil extends BaseBoxShapeUtil<TLSpecShape> {
       w: 560,
       h: 640,
       title: 'Untitled Spec',
-      markdown:
-        '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked',
+      markdown: DEFAULT_SPEC_MARKDOWN,
       docId: 'spec-default',
       file: 'untitled-spec.md',
     };

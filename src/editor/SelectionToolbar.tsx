@@ -3,16 +3,12 @@ import {
   BookmarkHollowIcon,
   BrowserIcon,
   ChevronDownIcon,
-  CopyIcon,
   ExpandIcon,
   FolderIcon,
   GrowIcon,
-  LockIcon,
   MobileIcon,
   ShareAltIcon,
   TabletIcon,
-  TrashIcon,
-  UnlockIcon,
 } from '@storybook/icons';
 import {
   ArrowShapeArrowheadEndStyle,
@@ -361,9 +357,6 @@ export function SelectionToolbar({
     typeof onlyShape.props.url === 'string' &&
     isStoryEmbed(onlyShape.props.url);
 
-  const anyLocked = selectedShapes.some((shape) => shape.isLocked);
-  const selectedIds = selectedShapes.map((shape) => shape.id);
-
   const isFittableShape = (shape: TLShape) =>
     (shape.type as string) === 'spec' ||
     (shape.type === 'embed' &&
@@ -530,34 +523,6 @@ export function SelectionToolbar({
         </ScButton>
 
         <div className="sc-sep-v" />
-
-        <ScButton
-          iconOnly
-          softActive
-          active={onlyShape.isLocked}
-          aria-label={onlyShape.isLocked ? 'Unlock' : 'Lock'}
-          tooltip={onlyShape.isLocked ? 'Unlock' : 'Lock'}
-          onClick={() => editor.toggleLock(selectedIds)}
-        >
-          {onlyShape.isLocked ? <LockIcon size={13} /> : <UnlockIcon size={13} />}
-        </ScButton>
-        <ScButton
-          iconOnly
-          aria-label="Duplicate"
-          tooltip="Duplicate"
-          onClick={() => runAction('duplicate')}
-        >
-          <CopyIcon size={13} />
-        </ScButton>
-        <ScButton
-          iconOnly
-          variant="danger"
-          aria-label="Delete"
-          tooltip="Delete"
-          onClick={() => runAction('delete')}
-        >
-          <TrashIcon size={13} />
-        </ScButton>
       </div>,
     );
   }
@@ -587,34 +552,6 @@ export function SelectionToolbar({
             {specProps.file}
           </span>
         )}
-        <div className="sc-sep-v" />
-        <ScButton
-          iconOnly
-          softActive
-          active={onlyShape.isLocked}
-          aria-label={onlyShape.isLocked ? 'Unlock' : 'Lock'}
-          tooltip={onlyShape.isLocked ? 'Unlock' : 'Lock'}
-          onClick={() => editor.toggleLock(selectedIds)}
-        >
-          {onlyShape.isLocked ? <LockIcon size={13} /> : <UnlockIcon size={13} />}
-        </ScButton>
-        <ScButton
-          iconOnly
-          aria-label="Duplicate"
-          tooltip="Duplicate"
-          onClick={() => runAction('duplicate')}
-        >
-          <CopyIcon size={13} />
-        </ScButton>
-        <ScButton
-          iconOnly
-          variant="danger"
-          aria-label="Delete"
-          tooltip="Delete"
-          onClick={() => runAction('delete')}
-        >
-          <TrashIcon size={13} />
-        </ScButton>
       </div>,
     );
   }
@@ -654,6 +591,21 @@ export function SelectionToolbar({
   const isTextCapableSelection = Boolean(
     richTextEditor || (onlyShape && (onlyShape.type === 'text' || onlyShape.type === 'note')),
   );
+
+  const hasStyleControls = Boolean(
+    colorStyle ||
+    fontStyle ||
+    sizeStyle ||
+    isTextCapableSelection ||
+    textAlignStyle ||
+    fillStyle ||
+    dashStyle ||
+    arrowKindStyle ||
+    (arrowStartStyle && arrowEndStyle) ||
+    splineStyle,
+  );
+
+  if (selectedShapes.length < 2 && !hasStyleControls) return null;
 
   const runRichTextOp = (
     command: 'toggleBold' | 'toggleItalic' | 'toggleCode' | 'toggleBulletList' | 'toggleHighlight',
@@ -757,7 +709,7 @@ export function SelectionToolbar({
             </ScDropdownMenuContent>
           </ScDropdownMenu>
 
-          <div className="sc-sep-v" />
+          {hasStyleControls && <div className="sc-sep-v" />}
         </>
       )}
 
@@ -1200,60 +1152,6 @@ export function SelectionToolbar({
           </ScPopoverContent>
         </ScPopover>
       )}
-
-      {/* Z-order menu */}
-      <ScDropdownMenu>
-        <ScDropdownMenuTrigger asChild>
-          <ScButton tooltip="Layer order">
-            <span>Order</span>
-            <ChevronDownIcon size={10} />
-          </ScButton>
-        </ScDropdownMenuTrigger>
-        <ScDropdownMenuContent side="top" align="center">
-          <ScDropdownMenuItem shortcut="]" onSelect={() => runAction('bring-to-front')}>
-            Bring to front
-          </ScDropdownMenuItem>
-          <ScDropdownMenuItem shortcut="⌥]" onSelect={() => runAction('bring-forward')}>
-            Bring forward
-          </ScDropdownMenuItem>
-          <ScDropdownMenuItem shortcut="⌥[" onSelect={() => runAction('send-backward')}>
-            Send backward
-          </ScDropdownMenuItem>
-          <ScDropdownMenuItem shortcut="[" onSelect={() => runAction('send-to-back')}>
-            Send to back
-          </ScDropdownMenuItem>
-        </ScDropdownMenuContent>
-      </ScDropdownMenu>
-
-      <div className="sc-sep-v" />
-
-      <ScButton
-        iconOnly
-        softActive
-        active={anyLocked}
-        aria-label={anyLocked ? 'Unlock' : 'Lock'}
-        tooltip={anyLocked ? 'Unlock' : 'Lock'}
-        onClick={() => editor.toggleLock(selectedIds)}
-      >
-        {anyLocked ? <LockIcon size={13} /> : <UnlockIcon size={13} />}
-      </ScButton>
-      <ScButton
-        iconOnly
-        aria-label="Duplicate"
-        tooltip="Duplicate"
-        onClick={() => runAction('duplicate')}
-      >
-        <CopyIcon size={13} />
-      </ScButton>
-      <ScButton
-        iconOnly
-        variant="danger"
-        aria-label="Delete"
-        tooltip="Delete"
-        onClick={() => runAction('delete')}
-      >
-        <TrashIcon size={13} />
-      </ScButton>
     </div>,
   );
 }

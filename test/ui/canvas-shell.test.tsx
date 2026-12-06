@@ -184,8 +184,38 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(model.onInsertStory).toHaveBeenCalledWith('pages-home--default');
   });
 
-  it('opens Comments right drawer and filters / resolves comments', () => {
-    const model = createMockModel();
+  it('opens Comments right drawer, searches, filters, sorts, and resolves comments', async () => {
+    const now = Date.now();
+    const model = createMockModel({
+      comments: [
+        {
+          id: 'thread:1',
+          resolved: false,
+          anchorLabel: 'Button — Primary',
+          messages: [
+            {
+              id: 'c1',
+              author: 'Agent',
+              isAgent: true,
+              text: 'Check contrast',
+              createdAt: now - 30_000,
+            },
+          ],
+        },
+        {
+          id: 'thread:2',
+          resolved: true,
+          messages: [
+            {
+              id: 'c2',
+              author: 'Alice',
+              text: 'Fixed spacing',
+              createdAt: now - 45 * 86_400_000,
+            },
+          ],
+        },
+      ],
+    });
     render(<CanvasShell model={model} portalContainer={document.body} />);
 
     // Open Comments drawer
@@ -195,15 +225,49 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getAllByText('Agent').length).toBeGreaterThan(0);
     expect(screen.queryByText('Fixed spacing')).toBeNull();
 
-    // Switch filter to Resolved
-    fireEvent.click(screen.getByText('Resolved'));
+    // Search filters comments and shows no-match empty state
+    const search = screen.getByLabelText('Search comments');
+    fireEvent.change(search, { target: { value: 'does-not-exist' } });
+    expect(screen.getByText('No matching comments.')).toBeTruthy();
+    fireEvent.change(search, { target: { value: '' } });
+
+    // Open Filter & sort menu -> Show resolved comments & sort by oldest
+    const filterBtn = screen.getByLabelText('Filter and sort comments');
+    fireEvent.pointerDown(filterBtn);
+    fireEvent.click(filterBtn);
+    fireEvent.click(await screen.findByText('Show resolved comments'));
     expect(screen.getByText('Fixed spacing')).toBeTruthy();
     fireEvent.click(screen.getByText('Reopen'));
     expect(model.onReopenComment).toHaveBeenCalledWith('thread:2');
 
+    fireEvent.pointerDown(filterBtn);
+    fireEvent.click(filterBtn);
+    fireEvent.click(await screen.findByText('Sort by oldest'));
+
     // Toggle comments drawer closed
     fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
     expect(screen.queryByLabelText('Comments')).toBeNull();
+  });
+
+  it('hides top-right comments toggle when bottom toolbarSlot is provided and supports controlled commentsOpen', () => {
+    const onCommentsOpenChange = vi.fn();
+    const model = createMockModel({
+      toolbarSlot: <div data-testid="bottom-toolbar">Toolbar</div>,
+    });
+    render(
+      <CanvasShell
+        model={model}
+        portalContainer={document.body}
+        commentsOpen={true}
+        onCommentsOpenChange={onCommentsOpenChange}
+      />,
+    );
+
+    expect(screen.queryByLabelText('Toggle comments drawer')).toBeNull();
+    expect(screen.getByLabelText('Comments')).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Close right drawer'));
+    expect(onCommentsOpenChange).toHaveBeenCalledWith(false);
   });
 
   it('renders isolation mode button, collaborator follow, and save error banner', () => {
@@ -440,7 +504,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByText('No story embeds or sections on this page yet.')).toBeTruthy();
   });
 
-  it('persists shell state and emits Storybook fullscreen channel event when available', () => {
+  it('persists shell state and emits Storybook fullscreen channel event when available', async () => {
     localStorage.setItem(
       'stories-canvas-shell-v1',
       JSON.stringify({ leftOpen: true, rightOpen: true }),
@@ -468,11 +532,12 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
     expect(emit).toHaveBeenCalledWith('stories-canvas/toggle-fullscreen');
 
-    // Empty comments states across filters
+    // Empty comments states with and without Show resolved comments
     expect(screen.getByText('No open comment threads on this page.')).toBeTruthy();
-    fireEvent.click(screen.getByText('Resolved'));
-    expect(screen.getByText('No resolved threads yet.')).toBeTruthy();
-    fireEvent.click(screen.getByText('All'));
+    const filterBtn = screen.getByLabelText('Filter and sort comments');
+    fireEvent.pointerDown(filterBtn);
+    fireEvent.click(filterBtn);
+    fireEvent.click(await screen.findByText('Show resolved comments'));
     expect(screen.getByText('No comments on this page yet.')).toBeTruthy();
 
     delete (window as unknown as { __STORYBOOK_ADDONS_CHANNEL__?: unknown })
@@ -491,13 +556,14 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       value: reqFs,
     });
 
+    const now = Date.now();
     const anchoredThread = {
       id: 'thread:anchored',
       resolved: false,
       anchorLabel: 'Button — Primary',
       messages: [
-        { id: 'm1', author: 'Alice', text: 'First msg' },
-        { id: 'm2', author: 'Bob', text: 'Reply msg' },
+        { id: 'm1', author: 'Alice', text: 'First msg', createdAt: now - 5 * 60_000 },
+        { id: 'm2', author: 'Bob', text: 'Reply msg', createdAt: now - 2 * 60_000 },
       ],
     };
 
@@ -507,15 +573,18 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
     const { rerender } = render(<CanvasShell model={model} portalContainer={document.body} />);
 
-    // Open Comments drawer: resolve, toggle hide pins, All filter, keyboard select, close drawer
+    // Open Comments drawer: resolve, keyboard select, Hide comments via ... menu, close drawer
     fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
     fireEvent.click(screen.getByText('Resolve'));
     expect(model.onResolveComment).toHaveBeenCalledWith('thread:anchored');
-    fireEvent.click(screen.getByText('All'));
     fireEvent.click(screen.getByText('First msg'));
     expect(model.onSelectComment).toHaveBeenCalledWith('thread:anchored');
     fireEvent.keyDown(screen.getByText('First msg').closest('[role="button"]')!, { key: 'Enter' });
-    fireEvent.click(screen.getByLabelText('Hide comment pins'));
+
+    const moreBtn = screen.getByLabelText('Comment options');
+    fireEvent.pointerDown(moreBtn);
+    fireEvent.click(moreBtn);
+    fireEvent.click(await screen.findByText('Hide comments'));
     expect(model.onToggleCommentsHidden).toHaveBeenCalledTimes(1);
 
     // Fullscreen button without Storybook channel falls back to requestFullscreen

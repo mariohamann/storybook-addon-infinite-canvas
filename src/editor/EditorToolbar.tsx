@@ -70,11 +70,15 @@ export function EditorToolbar({
   onAddStory,
   onAddSpec,
   placingSpec = false,
+  commentsOpen = false,
+  onToggleComments,
   openCommentCount,
 }: {
   onAddStory: () => void;
   onAddSpec: () => void;
   placingSpec?: boolean;
+  commentsOpen?: boolean;
+  onToggleComments?: () => void;
   openCommentCount: number;
 }) {
   const editor = useEditor();
@@ -392,12 +396,18 @@ export function EditorToolbar({
 
         <ScButton
           iconOnly
-          active={currentToolId === 'comment'}
+          active={currentToolId === 'comment' || commentsOpen}
           aria-label="Comment tool"
-          tooltip={openCommentCount > 0 ? `Comment (${openCommentCount} unread)` : 'Comment'}
+          tooltip={openCommentCount > 0 ? `Comments (${openCommentCount} open)` : 'Comments'}
           shortcut="C"
           style={{ position: 'relative' }}
-          onClick={() => selectTool('comment')}
+          onClick={() => {
+            if (onToggleComments) {
+              onToggleComments();
+            } else {
+              selectTool('comment');
+            }
+          }}
         >
           <TlIcon icon="comment" />
           {openCommentCount > 0 && currentToolId !== 'comment' && (

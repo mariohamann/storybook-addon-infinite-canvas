@@ -78,6 +78,8 @@ export function CanvasShell({
   model,
   portalContainer,
   requestStoriesTabSignal,
+  commentsOpen: controlledCommentsOpen,
+  onCommentsOpenChange,
   onInsetsChange,
   expandedTarget,
   expandedCollaborators,
@@ -88,6 +90,8 @@ export function CanvasShell({
   model: CanvasShellModel;
   portalContainer: HTMLElement | null;
   requestStoriesTabSignal?: number;
+  commentsOpen?: boolean;
+  onCommentsOpenChange?: (open: boolean) => void;
   onInsetsChange?: (insets: ViewportInsets) => void;
   expandedTarget?: ExpandedTarget | null;
   expandedCollaborators?: ShellCollaborator[];
@@ -98,7 +102,17 @@ export function CanvasShell({
   const [persisted, setPersisted] = useState<PersistedShellState>(() => loadShellState());
   const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
 
-  const { leftOpen, rightOpen } = persisted;
+  const { leftOpen } = persisted;
+  const rightOpen =
+    controlledCommentsOpen !== undefined ? controlledCommentsOpen : persisted.rightOpen;
+
+  const setRightOpen = (next: boolean) => {
+    if (onCommentsOpenChange) {
+      onCommentsOpenChange(next);
+    } else {
+      setPersisted((prev) => ({ ...prev, rightOpen: next }));
+    }
+  };
 
   useEffect(() => {
     const storyId = new URLSearchParams(window.location.search).get('id');
@@ -157,7 +171,7 @@ export function CanvasShell({
   );
 
   const toggleRightDrawer = () => {
-    setPersisted((prev) => ({ ...prev, rightOpen: !prev.rightOpen }));
+    setRightOpen(!rightOpen);
   };
 
   const topRightOffset = rightOpen ? 'calc(var(--sc-drawer-w) + 20px)' : '12px';
@@ -334,18 +348,20 @@ export function CanvasShell({
 
             <div className="sc-sep-v" />
 
-            <ScButton
-              softActive
-              active={rightOpen}
-              aria-label="Toggle comments drawer"
-              tooltip="Comments"
-              onClick={toggleRightDrawer}
-            >
-              <CommentIcon size={13} />
-              {openCommentCount > 0 && (
-                <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
-              )}
-            </ScButton>
+            {!model.toolbarSlot && (
+              <ScButton
+                softActive
+                active={rightOpen}
+                aria-label="Toggle comments drawer"
+                tooltip="Comments"
+                onClick={toggleRightDrawer}
+              >
+                <CommentIcon size={13} />
+                {openCommentCount > 0 && (
+                  <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
+                )}
+              </ScButton>
+            )}
 
             <ScButton
               iconOnly
@@ -368,12 +384,7 @@ export function CanvasShell({
           </div>
 
           {/* Expanded Comments Drawer */}
-          {rightOpen && (
-            <RightDrawer
-              model={model}
-              onClose={() => setPersisted((prev) => ({ ...prev, rightOpen: false }))}
-            />
-          )}
+          {rightOpen && <RightDrawer model={model} onClose={() => setRightOpen(false)} />}
 
           {/* Bottom floating collaboration toolbar (edit mode) */}
           {model.toolbarSlot && !expandedTarget && (

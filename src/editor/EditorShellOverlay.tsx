@@ -106,6 +106,7 @@ export function EditorShellOverlay({
   const [showAnnotations, setShowAnnotations] = useState(false);
   const [minimapVisible, setMinimapVisible] = useState(false);
   const [storiesTabSignal, setStoriesTabSignal] = useState(0);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const [specCollaborators, setSpecCollaborators] = useState<ShellCollaborator[]>([]);
   const [placingSpec, setPlacingSpec] = useState(false);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
@@ -435,6 +436,33 @@ export function EditorShellOverlay({
   const handleStartPlaceSpec = useCallback(() => {
     setPlacingSpec((prev) => !prev);
   }, []);
+
+  // FigJam behavior: activating the Comment tool (via toolbar or `C` shortcut) opens the Comments drawer.
+  useEffect(() => {
+    if (currentToolId === 'comment') {
+      setCommentsOpen(true);
+    }
+  }, [currentToolId]);
+
+  const handleToggleCommentsFromToolbar = useCallback(() => {
+    if (commentsOpen && currentToolId === 'comment') {
+      setCommentsOpen(false);
+      editor.setCurrentTool('select');
+    } else {
+      setCommentsOpen(true);
+      editor.setCurrentTool('comment');
+    }
+  }, [commentsOpen, currentToolId, editor]);
+
+  const handleCommentsOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      setCommentsOpen(nextOpen);
+      if (!nextOpen && editor.getCurrentToolId() === 'comment') {
+        editor.setCurrentTool('select');
+      }
+    },
+    [editor],
+  );
 
   // Track pointer position for one-time Spec and Sticky Note ghost previews
   useEffect(() => {
@@ -774,6 +802,8 @@ export function EditorShellOverlay({
         onAddStory={() => setStoriesTabSignal((n) => n + 1)}
         onAddSpec={handleStartPlaceSpec}
         placingSpec={placingSpec}
+        commentsOpen={commentsOpen}
+        onToggleComments={handleToggleCommentsFromToolbar}
         openCommentCount={openCommentCount}
       />
     ),
@@ -853,6 +883,8 @@ export function EditorShellOverlay({
         model={model}
         portalContainer={portalContainer}
         requestStoriesTabSignal={storiesTabSignal}
+        commentsOpen={commentsOpen}
+        onCommentsOpenChange={handleCommentsOpenChange}
         onInsetsChange={handleInsetsChange}
         expandedTarget={expandedTarget}
         expandedCollaborators={expandedTarget?.kind === 'spec' ? specCollaborators : collaborators}

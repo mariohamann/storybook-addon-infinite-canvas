@@ -975,7 +975,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
+  border-radius: 0 0 8px 8px;
   border: 1px solid var(--sc-border-strong);
   background: var(--sc-surface-elevated);
   color: var(--sc-text);
@@ -1000,7 +1000,7 @@
     0 6px 22px rgba(15, 23, 42, 0.08);
 }
 
-/* Constant screen-size floating header bar anchored flush above the card */
+/* Constant screen-size header bar connected seamlessly to the top of the card */
 .sc-card-frame-header {
   position: absolute;
   bottom: 100%;
@@ -1010,12 +1010,12 @@
   justify-content: space-between;
   gap: 6px;
   height: 28px;
-  margin-bottom: 4px;
+  margin-bottom: 0;
   padding: 0 4px 0 8px;
-  border-radius: 7px;
-  border: 1px solid var(--sc-border);
-  background: var(--sc-surface-elevated);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  border-radius: 8px 8px 0 0;
+  border: 1px solid var(--sc-border-strong);
+  border-bottom: 0;
+  background: var(--sc-surface);
   transform-origin: left bottom;
   user-select: none;
   pointer-events: auto;
@@ -1023,7 +1023,7 @@
   overflow: hidden;
   transition:
     border-color 120ms ease,
-    box-shadow 120ms ease;
+    background-color 120ms ease;
 }
 
 .sc-card-wrap:hover .sc-card-frame-header,
@@ -1134,7 +1134,15 @@
   border: 0;
 }
 
+.sc-card-iframe--paused {
+  content-visibility: hidden;
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
 .sc-iframe-placeholder {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: flex;

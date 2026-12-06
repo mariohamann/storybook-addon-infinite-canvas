@@ -196,13 +196,10 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
 
   useEffect(() => {
     if (visibility === 'near') setHasEntered(true);
-    else if (visibility === 'far') setHasEntered(false);
   }, [visibility]);
 
-  const shouldRenderIframe =
-    Boolean(embedUrl) &&
-    visibility !== 'low-zoom' &&
-    (visibility === 'near' || (visibility === 'warm' && hasEntered));
+  const isMounted = Boolean(embedUrl) && hasEntered;
+  const isPaused = visibility === 'low-zoom' || visibility === 'far';
 
   return (
     <HTMLContainer
@@ -276,23 +273,28 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
 
         <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
           <div className="sc-card-frame-body">
-            {shouldRenderIframe && embedUrl ? (
+            {isMounted && embedUrl && (
               <iframe
                 title={name}
                 src={embedUrl}
                 loading="lazy"
-                className="sc-card-iframe"
+                className={`sc-card-iframe${isPaused ? ' sc-card-iframe--paused' : ''}`}
                 style={{
                   pointerEvents: isEditing && !isInteractingCanvas ? 'auto' : 'none',
                 }}
               />
-            ) : (
+            )}
+            {(!isMounted || isPaused) && (
               <div className="sc-iframe-placeholder">
                 <BookmarkHollowIcon size={20} className="sc-icon-story" />
                 <span className="sc-iframe-placeholder-title">{name}</span>
                 <span className="sc-iframe-placeholder-meta">
                   {Math.round(shape.props.w)} × {Math.round(shape.props.h)}
-                  {visibility === 'low-zoom' ? ' · Zoom in to load' : ' · Loading when in view'}
+                  {visibility === 'low-zoom'
+                    ? ' · Paused (zoom in)'
+                    : isMounted
+                      ? ' · Paused off-screen'
+                      : ' · Loads when in view'}
                 </span>
               </div>
             )}

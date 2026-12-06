@@ -77,6 +77,7 @@ export function CanvasRoute() {
   const [showAnnotations, setShowAnnotations] = useState(false);
   const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null);
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  const [mountedFrameIds, setMountedFrameIds] = useState<Record<string, true>>({});
   const [specsTabSignal, setSpecsTabSignal] = useState(0);
   const insetsRef = useRef<ViewportInsets>({ left: 24, right: 24, top: 64, bottom: 24 });
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -150,6 +151,34 @@ export function CanvasRoute() {
   useEffect(() => {
     fitToPage(activePage);
   }, [activePage, fitToPage]);
+
+  // Lazily mark frames as mounted once they enter view so they never reload on subsequent pan/zoom.
+  useEffect(() => {
+    if (!activePage || camera.zoom < 0.22) return;
+    const rect = viewportRef.current?.getBoundingClientRect();
+    const toAdd: string[] = [];
+    for (const frame of activePage.frames) {
+      if (mountedFrameIds[frame.id]) continue;
+      const screenMinX = frame.x * camera.zoom + camera.x;
+      const screenMinY = frame.y * camera.zoom + camera.y;
+      const screenMaxX = (frame.x + frame.w) * camera.zoom + camera.x;
+      const screenMaxY = (frame.y + frame.h) * camera.zoom + camera.y;
+      const inView =
+        !rect ||
+        (screenMaxX >= -300 &&
+          screenMinX <= rect.width + 300 &&
+          screenMaxY >= -300 &&
+          screenMinY <= rect.height + 300);
+      if (inView) toAdd.push(frame.id);
+    }
+    if (toAdd.length) {
+      setMountedFrameIds((prev) => {
+        const next = { ...prev };
+        for (const id of toAdd) next[id] = true;
+        return next;
+      });
+    }
+  }, [activePage, camera, mountedFrameIds]);
 
   const shellComments: ShellCommentThread[] = useMemo(() => {
     if (!activePage) return [];
@@ -428,7 +457,8 @@ export function CanvasRoute() {
                 screenMinX <= rect.width + 300 &&
                 screenMaxY >= -300 &&
                 screenMinY <= rect.height + 300);
-            const showIframe = camera.zoom >= 0.22 && inView;
+            const isMounted = Boolean(mountedFrameIds[frame.id]);
+            const isPaused = camera.zoom < 0.22 || !inView;
             return (
               <div
                 key={frame.id}
@@ -496,14 +526,15 @@ export function CanvasRoute() {
                   </div>
                   <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
                     <div className="sc-card-frame-body">
-                      {showIframe ? (
+                      {isMounted && (
                         <iframe
                           title={label}
                           src={storyIframeSrc(frame.storyId)}
-                          className="sc-card-iframe"
+                          className={`sc-card-iframe${isPaused ? ' sc-card-iframe--paused' : ''}`}
                           loading="lazy"
                         />
-                      ) : (
+                      )}
+                      {(!isMounted || isPaused) && (
                         <div className="sc-iframe-placeholder">
                           <BookmarkHollowIcon size={20} className="sc-icon-story" />
                           <span className="sc-iframe-placeholder-title">{label}</span>

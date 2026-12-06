@@ -297,7 +297,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onCommit).toHaveBeenCalledWith(640);
   });
 
-  it('supports inline page rename, outline actions, section collapse, keyboard nav, and empty states', () => {
+  it('supports inline page rename, outline actions, section collapse, keyboard nav, and empty states', async () => {
     const model = createMockModel({
       outline: [
         {
@@ -363,6 +363,39 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.change(storySearch, { target: { value: 'Button' } });
     fireEvent.click(screen.getByRole('button', { name: /Primary/i }));
     expect(model.onInsertStory).toHaveBeenCalledWith('components-button--primary');
+
+    // Keyboard select on story row & Add to board button
+    const storyRow = screen.getByRole('button', { name: /Primary/i });
+    fireEvent.keyDown(storyRow, { key: 'Enter' });
+    expect(model.onInsertStory).toHaveBeenCalledTimes(2);
+
+    // Switch back to Board tab and test Page options menu (Rename, Duplicate, Move, Delete)
+    const boardTab = screen.getByRole('tab', { name: /Board/i });
+    fireEvent.mouseDown(boardTab);
+    fireEvent.click(boardTab);
+    const pageMenuBtn = screen.getByLabelText('Page options for Components');
+    fireEvent.pointerDown(pageMenuBtn);
+    fireEvent.click(pageMenuBtn);
+    const dupItem = await screen.findByText('Duplicate');
+    fireEvent.click(dupItem);
+    expect(model.onDuplicatePage).toHaveBeenCalledWith('page:2');
+
+    fireEvent.pointerDown(pageMenuBtn);
+    fireEvent.click(pageMenuBtn);
+    fireEvent.click(await screen.findByText('Move up'));
+    expect(model.onMovePage).toHaveBeenCalledWith('page:2', 'up');
+
+    fireEvent.pointerDown(pageMenuBtn);
+    fireEvent.click(pageMenuBtn);
+    fireEvent.click(await screen.findByText('Delete page'));
+    expect(model.onDeletePage).toHaveBeenCalledWith('page:2');
+
+    // Move down on first page
+    const firstPageMenuBtn = screen.getByLabelText('Page options for Pages');
+    fireEvent.pointerDown(firstPageMenuBtn);
+    fireEvent.click(firstPageMenuBtn);
+    fireEvent.click(await screen.findByText('Move down'));
+    expect(model.onMovePage).toHaveBeenCalledWith('page:1', 'down');
 
     // Collapse sidebar via header button
     fireEvent.click(screen.getByLabelText('Collapse sidebar'));
@@ -478,6 +511,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByText('Resolve'));
     expect(model.onResolveComment).toHaveBeenCalledWith('thread:anchored');
     fireEvent.click(screen.getByText('All'));
+    fireEvent.click(screen.getByText('First msg'));
     fireEvent.keyDown(screen.getByText('First msg').closest('[role="button"]')!, { key: 'Enter' });
     fireEvent.click(screen.getByLabelText('Hide comment pins'));
     expect(model.onToggleCommentsHidden).toHaveBeenCalledTimes(1);

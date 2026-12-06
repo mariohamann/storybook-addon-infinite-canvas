@@ -178,6 +178,32 @@ test('DocSyncServer broadcasts awareness states and cleans up on disconnect', as
   wsA.send(encoding.toUint8Array(enc));
   await received;
 
+  // Send a malformed packet to confirm server ignores it without crashing
+  wsA.send(new Uint8Array([0, 255, 255, 255]));
+
+  // A third client joining while awareness is populated receives initial awareness state
+  const docC = new Y.Doc();
+  const awarenessC = new awarenessProtocol.Awareness(docC);
+  const wsC = new WebSocket(url);
+  const initialAwareness = new Promise<void>((resolve) => {
+    wsC.on('message', (raw: Buffer) => {
+      const decoder = decoding.createDecoder(new Uint8Array(raw));
+      if (decoding.readVarUint(decoder) === 1) {
+        awarenessProtocol.applyAwarenessUpdate(
+          awarenessC,
+          decoding.readVarUint8Array(decoder),
+          wsC,
+        );
+        const states = [...awarenessC.getStates().values()] as { user?: { name?: string } }[];
+        if (states.some((s) => s.user?.name === 'Alice')) resolve();
+      }
+    });
+  });
+  await initialAwareness;
+  wsC.close();
+  awarenessC.destroy();
+  docC.destroy();
+
   const removed = new Promise<void>((resolve) => {
     awarenessB.on('change', () => {
       const states = [...awarenessB.getStates().values()] as { user?: { name?: string } }[];

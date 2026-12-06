@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { Plugin, ViteDevServer } from 'vite';
-import { stories, viteFinal } from '../src/preset.ts';
+import { managerEntries, stories, viteFinal } from '../src/preset.ts';
 
 test('preset registers collaboration and static-build plugins once, dedupes peers, and registers default story', async () => {
   const first = await viteFinal({ plugins: [] });
@@ -22,6 +22,10 @@ test('preset registers collaboration and static-build plugins once, dedupes peer
 
   const customOnly = stories(['../src/**/*.stories.tsx'], { defaultStory: false });
   assert.equal(customOnly.length, 1);
+
+  const managers = managerEntries(['./existing-manager.js']);
+  assert.equal(managers.length, 2);
+  assert.match(managers[1], /manager\.js$/);
 });
 
 test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {

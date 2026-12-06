@@ -85,6 +85,26 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       (await fetch(`${owner}/__canvas/specs/checkout-prd.md`, { method: 'DELETE' })).status,
       405,
     );
+    assert.equal(
+      (
+        await fetch(`${owner}/__canvas/specs/checkout-prd.md`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ markdown: 123 }),
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await fetch(`${owner}/__canvas/specs/checkout-prd.md`, {
+          method: 'PUT',
+          body: '{invalid-json',
+        })
+      ).status,
+      400,
+    );
+    assert.equal((await fetch(`${owner}/__canvas/status`, { method: 'POST' })).status, 405);
     const lockOwner = await readFile(`${boardPath}.lock`, 'utf8');
     const agent = createConnection(agentSocketPath(boardPath, lockOwner));
     const response = await new Promise<string>((resolve, reject) => {
@@ -98,6 +118,34 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       agent.on('error', reject);
     });
     assert.deepEqual(JSON.parse(response), { ok: true, result: [] });
+
+    // Agent socket rejects invalid JSON and oversized payloads gracefully
+    const badAgentResponse = await new Promise<string>((resolve, reject) => {
+      const sock = createConnection(agentSocketPath(boardPath, lockOwner));
+      let data = '';
+      sock.setEncoding('utf8');
+      sock.on('connect', () => sock.write('{invalid-json\n'));
+      sock.on('data', (chunk) => {
+        data += chunk;
+      });
+      sock.on('end', () => resolve(data));
+      sock.on('error', reject);
+    });
+    assert.equal(JSON.parse(badAgentResponse).ok, false);
+
+    const largeAgentResponse = await new Promise<string>((resolve, reject) => {
+      const sock = createConnection(agentSocketPath(boardPath, lockOwner));
+      let data = '';
+      sock.setEncoding('utf8');
+      sock.on('connect', () => sock.write(`${'x'.repeat(70 * 1024)}\n`));
+      sock.on('data', (chunk) => {
+        data += chunk;
+      });
+      sock.on('end', () => resolve(data));
+      sock.on('error', reject);
+    });
+    assert.equal(JSON.parse(largeAgentResponse).ok, false);
+    assert.match(JSON.parse(largeAgentResponse).error, /too large/i);
     const board = await fetch(`${owner}/__canvas/board`).then((result) => result.json());
     const frame = Object.values(board.document.store).find(
       (record: unknown) =>
@@ -110,6 +158,11 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     const run = promisify(execFile);
     const cli = fileURLToPath(new URL('../src/canvas-cli.ts', import.meta.url));
     const env = { ...process.env, CANVAS_BOARD_PATH: boardPath };
+    const helpOut = await run(process.execPath, [cli, 'help'], { env });
+    assert.match(helpOut.stdout, /Usage: stories-canvas/);
+    await assert.rejects(run(process.execPath, [cli, 'unknown-cmd'], { env }));
+    await run(process.execPath, [cli, 'pages'], { env });
+    await run(process.execPath, [cli, 'frames'], { env });
     await run(
       process.execPath,
       [cli, 'comment', frame.parentId, frame.id, '0.5', '0.5', 'Review the input'],

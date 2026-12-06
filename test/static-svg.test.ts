@@ -311,3 +311,165 @@ test('boardStoreToStaticData renders ellipse, diamond, text, arrow, point/region
   assert.equal(missing.missingBoard, true);
   assert.deepEqual(missing.pages, []);
 });
+
+test('boardStoreToStaticData renders triangle, draw, highlight, curved arrow, line, image, and rotated shapes', () => {
+  const schema = createCanvasTLSchema();
+  const page = PageRecordType.create({
+    id: PageRecordType.createId('rich'),
+    name: 'Rich',
+    index: 'a1' as IndexKey,
+  });
+  const triangle = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'geo',
+    parentId: page.id,
+    index: 'a1' as IndexKey,
+    x: 10,
+    y: 20,
+    rotation: 0.3,
+    props: {
+      geo: 'triangle',
+      w: 100,
+      h: 90,
+      color: 'orange',
+      fill: 'semi',
+      richText: toRichText('Tri'),
+    },
+  });
+  const drawShape = {
+    id: createShapeId(),
+    typeName: 'shape',
+    type: 'draw',
+    parentId: page.id,
+    index: 'a2',
+    x: 0,
+    y: 0,
+    rotation: 0,
+    opacity: 1,
+    isLocked: false,
+    meta: {},
+    props: {
+      color: 'violet',
+      size: 'm',
+      dash: 'draw',
+      segments: [
+        {
+          type: 'free',
+          points: [
+            { x: 0, y: 0 },
+            { x: 40, y: 20 },
+            { x: 80, y: 10 },
+          ],
+        },
+      ],
+    },
+  };
+  const highlightShape = {
+    id: createShapeId(),
+    typeName: 'shape',
+    type: 'highlight',
+    parentId: page.id,
+    index: 'a3',
+    x: 10,
+    y: 10,
+    rotation: 0,
+    opacity: 1,
+    isLocked: false,
+    meta: {},
+    props: {
+      color: 'yellow',
+      size: 'l',
+      segments: [
+        {
+          type: 'free',
+          points: [
+            { x: 0, y: 0 },
+            { x: 50, y: 0 },
+          ],
+        },
+      ],
+    },
+  };
+  const curvedArrow = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'arrow',
+    parentId: page.id,
+    index: 'a4' as IndexKey,
+    x: 0,
+    y: 200,
+    props: {
+      start: { x: 0, y: 0 },
+      end: { x: 160, y: 40 },
+      bend: 35,
+      color: 'blue',
+      arrowheadEnd: 'arrow',
+      richText: toRichText('Flow'),
+    },
+  });
+  const lineShape = {
+    id: createShapeId(),
+    typeName: 'shape',
+    type: 'line',
+    parentId: page.id,
+    index: 'a5',
+    x: 0,
+    y: 300,
+    rotation: 0,
+    opacity: 1,
+    isLocked: false,
+    meta: {},
+    props: {
+      color: 'black',
+      size: 's',
+      dash: 'solid',
+      points: {
+        a1: { id: 'a1', index: 'a1', x: 0, y: 0 },
+        a2: { id: 'a2', index: 'a2', x: 120, y: 30 },
+      },
+    },
+  };
+  const assetId = 'asset:img1';
+  const imageAsset = {
+    id: assetId,
+    typeName: 'asset',
+    type: 'image',
+    props: { src: 'data:image/png;base64,iVBORw0KGgo=' },
+  };
+  const imageShape = {
+    id: createShapeId(),
+    typeName: 'shape',
+    type: 'image',
+    parentId: page.id,
+    index: 'a6',
+    x: 200,
+    y: 200,
+    rotation: 0,
+    opacity: 1,
+    isLocked: false,
+    meta: {},
+    props: { w: 180, h: 120, assetId },
+  };
+
+  const store = Object.fromEntries(
+    [
+      DocumentRecordType.create({ id: TLDOCUMENT_ID }),
+      page,
+      triangle,
+      drawShape,
+      highlightShape,
+      curvedArrow,
+      lineShape,
+      imageAsset,
+      imageShape,
+    ].map((r) => [r.id, r]),
+  );
+
+  const result = boardStoreToStaticData(store);
+  const [staticPage] = result.pages;
+  assert.match(staticPage.svg, /rotate\(/);
+  assert.match(staticPage.svg, /<polygon /);
+  assert.match(staticPage.svg, /Q /);
+  assert.match(staticPage.svg, /Flow/);
+  assert.match(staticPage.svg, /<image href="data:image\/png;base64,iVBORw0KGgo="/);
+  assert.match(staticPage.svg, /M 0 0 L 120 30/);
+});

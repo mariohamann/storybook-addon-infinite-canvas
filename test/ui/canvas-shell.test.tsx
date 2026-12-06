@@ -270,27 +270,30 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onCommentsOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('renders isolation mode button, presence popover with Spotlight me, zoom pill, and save error banner', () => {
+  it('renders isolation mode button, presence popover with Spotlight me, zoom pill, and Offline error state', () => {
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
     const onToggleSpotlight = vi.fn();
     const onStopFollowing = vi.fn();
     const model = createMockModel({
-      status: { state: 'error', message: 'Could not save: disk full' },
       currentUser: { id: 'u1', name: 'Mario', color: '#7c3aed' },
       onToggleSpotlight,
       onStopFollowing,
     });
     const { rerender } = render(<CanvasShell model={model} portalContainer={document.body} />);
 
-    expect(screen.getByRole('status').textContent).toContain('Could not save: disk full');
     expect(screen.getByLabelText('Zoom controls')).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText('Open canvas in isolation mode'));
     expect(openSpy).toHaveBeenCalledTimes(1);
 
-    // Open Presence popover, search, follow collaborator, and toggle Spotlight me
+    // Open Presence popover, verify outside pointerdown closes it
     fireEvent.click(screen.getByLabelText('Presence and spotlight'));
     expect(screen.getByText('Mario (You)')).toBeTruthy();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText('Mario (You)')).toBeNull();
+
+    // Reopen, search, follow collaborator, and toggle Spotlight me
+    fireEvent.click(screen.getByLabelText('Presence and spotlight'));
     const findInput = screen.getByLabelText('Find someone');
     fireEvent.change(findInput, { target: { value: 'Nobody' } });
     expect(screen.getByText('No matching people.')).toBeTruthy();
@@ -301,6 +304,19 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Presence and spotlight'));
     fireEvent.click(screen.getByText('Spotlight me'));
     expect(onToggleSpotlight).toHaveBeenCalledTimes(1);
+
+    // Offline / error state replaces presence with Offline badge + status banner
+    rerender(
+      <CanvasShell
+        model={createMockModel({
+          status: { state: 'error', message: 'Could not save: disk full' },
+          currentUser: { id: 'u1', name: 'Mario', color: '#7c3aed' },
+        })}
+        portalContainer={document.body}
+      />,
+    );
+    expect(screen.getByText('Offline')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Could not save: disk full');
 
     // Spotlighting banner Stop button
     rerender(

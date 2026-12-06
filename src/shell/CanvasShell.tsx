@@ -133,6 +133,21 @@ export function CanvasShell({
   const [presenceOpen, setPresenceOpen] = useState(false);
   const [presenceQuery, setPresenceQuery] = useState('');
 
+  // Close Presence popover reliably even when clicking on tldraw's canvas (which stops pointerdown bubbling).
+  useEffect(() => {
+    if (!presenceOpen) return;
+    const onPointerDownCapture = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('.sc-presence-trigger') || target?.closest('.sc-presence-popover')) {
+        return;
+      }
+      setPresenceOpen(false);
+      setPresenceQuery('');
+    };
+    window.addEventListener('pointerdown', onPointerDownCapture, true);
+    return () => window.removeEventListener('pointerdown', onPointerDownCapture, true);
+  }, [presenceOpen]);
+
   const { leftOpen } = persisted;
   const rightOpen =
     controlledCommentsOpen !== undefined ? controlledCommentsOpen : persisted.rightOpen;
@@ -359,7 +374,14 @@ export function CanvasShell({
             onPointerDown={stopCanvasEvent}
             onWheel={stopCanvasEvent}
           >
-            {showPresence && (
+            {model.status.state === 'error' ? (
+              <>
+                <span className="sc-offline-badge" title={model.status.message}>
+                  Offline
+                </span>
+                <div className="sc-sep-v" />
+              </>
+            ) : showPresence ? (
               <>
                 <ScPopover
                   open={presenceOpen}
@@ -477,13 +499,7 @@ export function CanvasShell({
                 </ScPopover>
                 <div className="sc-sep-v" />
               </>
-            )}
-
-            <span
-              className={`sc-status-dot sc-status-dot--${model.status.state}`}
-              title={model.status.message}
-              style={{ margin: '0 4px' }}
-            />
+            ) : null}
 
             {!model.toolbarSlot && (
               <ScButton

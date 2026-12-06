@@ -390,6 +390,7 @@ const canvasComponents = {
   HelpMenu: null,
   ZoomMenu: null,
   SharePanel: null,
+  RichTextToolbar: null,
 };
 const canvasOverrides = [
   commentToolOverrides,

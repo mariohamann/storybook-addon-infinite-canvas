@@ -321,6 +321,31 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
 
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onAddCommentForShape = vi.fn();
+    const onReplyComment = vi.fn();
+    const storyModel = createMockModel({
+      comments: [
+        {
+          id: 'thread:frame1',
+          resolved: false,
+          anchorShapeId: 'shape:story1',
+          anchorLabel: 'Button — Primary',
+          messages: [
+            { id: 'm1', author: 'Agent', isAgent: true, text: 'Looks good' },
+            { id: 'm2', author: 'Alice', text: 'Agreed' },
+          ],
+        },
+        {
+          id: 'thread:frame2',
+          resolved: true,
+          anchorShapeId: 'shape:story1',
+          messages: [{ id: 'm3', author: 'Bob', text: 'Old note' }],
+        },
+      ],
+      onAddCommentForShape,
+      onReplyComment,
+    });
     const storyTarget: ExpandedTarget = {
       kind: 'story',
       id: 'shape:story1',
@@ -333,7 +358,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     };
     rerender(
       <CanvasShell
-        model={model}
+        model={storyModel}
         portalContainer={document.body}
         expandedTarget={storyTarget}
         onCloseExpanded={onClose}
@@ -342,7 +367,45 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     const iframe = screen.getByTitle('Button — Primary');
     expect(document.activeElement).toBe(iframe);
     fireEvent.load(iframe);
+
+    // Viewport popover: preset, custom W/H, and reset viewport
+    fireEvent.click(screen.getByLabelText('Change viewport'));
     fireEvent.click(screen.getByText('Tablet'));
+    fireEvent.click(screen.getByLabelText('Change viewport'));
+    fireEvent.click(screen.getByText('Custom'));
+    fireEvent.change(screen.getByLabelText('Custom width'), { target: { value: '600' } });
+    fireEvent.change(screen.getByLabelText('Custom height'), { target: { value: '700' } });
+    fireEvent.click(screen.getByText('Reset viewport'));
+
+    // Open in isolation mode
+    fireEvent.click(screen.getByLabelText('Open story in isolation mode'));
+    expect(openSpy).toHaveBeenCalledWith(
+      '/iframe.html?id=components-button--primary',
+      '_blank',
+      'noopener,noreferrer',
+    );
+
+    // Docked frame comments panel: view, reply, resolve/reopen, add new comment, close
+    fireEvent.click(screen.getByLabelText('Toggle frame comments'));
+    expect(screen.getByLabelText('Frame comments')).toBeTruthy();
+    expect(screen.getByText('Looks good')).toBeTruthy();
+    const replyInput = screen.getByLabelText('Reply to thread');
+    fireEvent.change(replyInput, { target: { value: 'Thanks!' } });
+    fireEvent.keyDown(replyInput, { key: 'Enter' });
+    expect(onReplyComment).toHaveBeenCalledWith('thread:frame1', 'Thanks!');
+
+    fireEvent.click(screen.getByText('Resolve'));
+    expect(storyModel.onResolveComment).toHaveBeenCalledWith('thread:frame1');
+    fireEvent.click(screen.getByText('Reopen'));
+    expect(storyModel.onReopenComment).toHaveBeenCalledWith('thread:frame2');
+
+    const composer = screen.getByLabelText('Add comment on frame');
+    fireEvent.change(composer, { target: { value: 'Check mobile padding' } });
+    fireEvent.keyDown(composer, { key: 'Enter' });
+    expect(onAddCommentForShape).toHaveBeenCalledWith('shape:story1', 'Check mobile padding');
+
+    fireEvent.click(screen.getByLabelText('Close frame comments'));
+    expect(screen.queryByLabelText('Frame comments')).toBeNull();
   });
 
   it('renders custom icons and primitive controls cleanly', () => {

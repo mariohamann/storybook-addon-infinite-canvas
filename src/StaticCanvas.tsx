@@ -187,6 +187,7 @@ export function CanvasRoute() {
       return {
         id: thread.id,
         resolved: thread.resolved,
+        anchorShapeId: thread.anchorShapeId,
         anchorStoryId: anchoredFrame?.storyId,
         anchorLabel: anchoredFrame
           ? story

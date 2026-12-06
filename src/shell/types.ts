@@ -37,6 +37,7 @@ export interface ShellCommentMessage {
 export interface ShellCommentThread {
   id: string;
   resolved: boolean;
+  anchorShapeId?: string;
   anchorLabel?: string;
   anchorStoryId?: string;
   messages: ShellCommentMessage[];
@@ -118,6 +119,8 @@ export interface CanvasShellModel {
   commentsHidden: boolean;
   onToggleCommentsHidden: () => void;
   onSelectComment: (threadId: string) => void;
+  onAddCommentForShape?: (shapeId: string, text: string) => void;
+  onReplyComment?: (threadId: string, text: string) => void;
   onResolveComment?: (threadId: string) => void;
   onReopenComment?: (threadId: string) => void;
 

@@ -1,16 +1,29 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  BrowserIcon,
   CheckIcon,
   ChevronLeftIcon,
+  CloseIcon,
   CommentIcon,
   CopyIcon,
   DocumentIcon,
-  ShareAltIcon,
+  GrowIcon,
+  MobileIcon,
+  PopOutIcon,
+  RefreshIcon,
+  TabletIcon,
 } from '@storybook/icons';
 import { markdownToHtml } from '../markdown.ts';
-import { ScButton, stopCanvasEvent } from '../ui/primitives.tsx';
-import { useViewportPresets } from '../viewport-presets.ts';
-import type { ShellCollaborator } from './types.ts';
+import {
+  ScButton,
+  ScNumberField,
+  ScPopover,
+  ScPopoverContent,
+  ScPopoverTrigger,
+  stopCanvasEvent,
+} from '../ui/primitives.tsx';
+import { useViewportPresets, type ViewportDeviceType } from '../viewport-presets.ts';
+import type { ShellCollaborator, ShellCommentThread } from './types.ts';
 
 export type ExpandedTarget =
   | {
@@ -32,14 +45,23 @@ export type ExpandedTarget =
       docId: string;
     };
 
+function ViewportDeviceIcon({ type }: { type: ViewportDeviceType }) {
+  if (type === 'mobile') return <MobileIcon size={13} />;
+  if (type === 'tablet') return <TabletIcon size={13} />;
+  return <BrowserIcon size={13} />;
+}
+
 export function ExpandedOverlay({
   target,
   pageName,
   mode,
   collaborators,
-  openCommentCount,
+  comments = [],
+  onAddComment,
+  onReplyComment,
+  onResolveComment,
+  onReopenComment,
   onClose,
-  onToggleComments,
   onTitleChange,
   specEditorSlot,
 }: {
@@ -47,14 +69,27 @@ export function ExpandedOverlay({
   pageName: string;
   mode: 'edit' | 'readonly';
   collaborators: ShellCollaborator[];
-  openCommentCount: number;
+  comments?: ShellCommentThread[];
+  onAddComment?: (shapeId: string, text: string) => void;
+  onReplyComment?: (threadId: string, text: string) => void;
+  onResolveComment?: (threadId: string) => void;
+  onReopenComment?: (threadId: string) => void;
   onClose: () => void;
-  onToggleComments: () => void;
   onTitleChange?: (nextTitle: string) => void;
   specEditorSlot?: ReactNode;
 }) {
   const viewportPresets = useViewportPresets();
   const [viewportMode, setViewportMode] = useState<string>('full');
+  const [customSize, setCustomSize] = useState<{ w: number; h: number }>(() =>
+    target.kind === 'story'
+      ? { w: Math.round(target.w), h: Math.round(target.h) }
+      : { w: 1280, h: 800 },
+  );
+  const [viewportOpen, setViewportOpen] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const [newCommentText, setNewCommentText] = useState('');
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -78,18 +113,46 @@ export function ExpandedOverlay({
     }
   }, [target.id, target.kind]);
 
-  const copyContent = () => {
-    const text =
-      target.kind === 'spec'
-        ? `# ${target.title}\n\n${target.markdown}`
-        : new URL(target.storyHref, window.location.href).href;
+  const frameComments = useMemo(
+    () => comments.filter((thread) => thread.anchorShapeId === target.id),
+    [comments, target.id],
+  );
+  const openFrameCommentCount = useMemo(
+    () => frameComments.filter((thread) => !thread.resolved).length,
+    [frameComments],
+  );
+
+  const copyMarkdown = () => {
+    if (target.kind !== 'spec') return;
+    const text = `# ${target.title}\n\n${target.markdown}`;
     void navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     });
   };
 
+  const openStoryInIsolation = () => {
+    if (target.kind !== 'story') return;
+    window.open(target.iframeSrc, '_blank', 'noopener,noreferrer');
+  };
+
+  const submitNewComment = () => {
+    const trimmed = newCommentText.trim();
+    if (!trimmed || !onAddComment) return;
+    onAddComment(target.id, trimmed);
+    setNewCommentText('');
+  };
+
+  const submitReply = (threadId: string) => {
+    const trimmed = (replyDrafts[threadId] ?? '').trim();
+    if (!trimmed || !onReplyComment) return;
+    onReplyComment(threadId, trimmed);
+    setReplyDrafts((prev) => ({ ...prev, [threadId]: '' }));
+  };
+
   const preset = viewportPresets.find((p) => p.id === viewportMode);
+  const activeDims =
+    viewportMode === 'custom' ? customSize : preset ? { w: preset.width, h: preset.height } : null;
 
   return (
     <div
@@ -125,30 +188,6 @@ export function ExpandedOverlay({
         </div>
 
         <div className="sc-expanded-actions">
-          {target.kind === 'story' && (
-            <div className="sc-expanded-viewports" role="group" aria-label="Preview size">
-              <ScButton
-                size="sm"
-                softActive
-                active={viewportMode === 'full'}
-                onClick={() => setViewportMode('full')}
-              >
-                Full
-              </ScButton>
-              {viewportPresets.map((p) => (
-                <ScButton
-                  key={p.id}
-                  size="sm"
-                  softActive
-                  active={viewportMode === p.id}
-                  onClick={() => setViewportMode(p.id)}
-                >
-                  {p.label}
-                </ScButton>
-              ))}
-            </div>
-          )}
-
           {collaborators.length > 0 && (
             <div style={{ display: 'inline-flex', alignItems: 'center', paddingLeft: 4 }}>
               {collaborators.slice(0, 5).map((person) => (
@@ -164,85 +203,318 @@ export function ExpandedOverlay({
             </div>
           )}
 
-          <ScButton size="sm" variant="subtle" onClick={copyContent}>
-            {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
-            <span>{copied ? 'Copied' : target.kind === 'spec' ? 'Copy MD' : 'Copy link'}</span>
-          </ScButton>
-
           {target.kind === 'story' && (
-            <a
-              className="sc-btn sc-btn--subtle sc-btn--sm"
-              href={target.storyHref}
-              target="_top"
-              rel="noreferrer"
-              style={{ textDecoration: 'none' }}
-            >
-              <ShareAltIcon size={13} />
-              <span>Storybook</span>
-            </a>
+            <>
+              <ScPopover
+                open={viewportOpen}
+                onOpenChange={(open) => {
+                  setViewportOpen(open);
+                  if (!open) setCustomOpen(false);
+                }}
+              >
+                <ScPopoverTrigger asChild>
+                  <ScButton
+                    iconOnly
+                    softActive
+                    active={viewportOpen || viewportMode !== 'full'}
+                    aria-label="Change viewport"
+                    tooltip={
+                      activeDims
+                        ? `Change viewport (${activeDims.w}×${activeDims.h})`
+                        : 'Change viewport (Full)'
+                    }
+                  >
+                    <GrowIcon size={14} />
+                  </ScButton>
+                </ScPopoverTrigger>
+                <ScPopoverContent align="end" style={{ padding: 4, minWidth: 210 }}>
+                  <button
+                    type="button"
+                    className="sc-menu-item"
+                    data-active={viewportMode === 'full' ? 'true' : undefined}
+                    onClick={() => {
+                      setViewportMode('full');
+                      setCustomOpen(false);
+                      setViewportOpen(false);
+                    }}
+                  >
+                    <RefreshIcon size={13} />
+                    <span>Reset viewport</span>
+                  </button>
+                  {viewportPresets.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="sc-menu-item"
+                      data-active={viewportMode === p.id ? 'true' : undefined}
+                      onClick={() => {
+                        setViewportMode(p.id);
+                        setCustomOpen(false);
+                        setViewportOpen(false);
+                      }}
+                    >
+                      <ViewportDeviceIcon type={p.type} />
+                      <span>{p.label}</span>
+                      <span className="sc-menu-shortcut">
+                        {p.width}×{p.height}
+                      </span>
+                    </button>
+                  ))}
+                  <div className="sc-menu-sep" />
+                  <button
+                    type="button"
+                    className="sc-menu-item"
+                    data-active={viewportMode === 'custom' ? 'true' : undefined}
+                    onClick={() => {
+                      setViewportMode('custom');
+                      setCustomOpen((prev) => !prev);
+                    }}
+                  >
+                    <GrowIcon size={13} />
+                    <span>Custom</span>
+                    <span className="sc-menu-shortcut">
+                      {customSize.w}×{customSize.h}
+                    </span>
+                  </button>
+                  {customOpen && (
+                    <div className="sc-viewport-custom-fields">
+                      <ScNumberField
+                        prefix="W"
+                        ariaLabel="Custom width"
+                        value={customSize.w}
+                        min={240}
+                        onCommit={(w) => {
+                          setViewportMode('custom');
+                          setCustomSize((prev) => ({ ...prev, w: Math.max(240, w) }));
+                        }}
+                      />
+                      <ScNumberField
+                        prefix="H"
+                        ariaLabel="Custom height"
+                        value={customSize.h}
+                        min={120}
+                        onCommit={(h) => {
+                          setViewportMode('custom');
+                          setCustomSize((prev) => ({ ...prev, h: Math.max(120, h) }));
+                        }}
+                      />
+                    </div>
+                  )}
+                </ScPopoverContent>
+              </ScPopover>
+
+              <ScButton
+                iconOnly
+                aria-label="Open story in isolation mode"
+                tooltip="Open in isolation mode (new tab)"
+                onClick={openStoryInIsolation}
+              >
+                <PopOutIcon size={14} />
+              </ScButton>
+            </>
           )}
 
-          <ScButton size="sm" variant="subtle" onClick={onToggleComments} tooltip="Comments">
-            <CommentIcon size={13} />
-            {openCommentCount > 0 && (
-              <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
+          {target.kind === 'spec' && (
+            <ScButton onClick={copyMarkdown} tooltip="Copy Markdown">
+              {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+              <span>{copied ? 'Copied' : 'Copy MD'}</span>
+            </ScButton>
+          )}
+
+          <ScButton
+            softActive
+            active={commentsOpen}
+            aria-label="Toggle frame comments"
+            tooltip="Comments on this frame"
+            onClick={() => setCommentsOpen((prev) => !prev)}
+          >
+            <CommentIcon size={14} />
+            {openFrameCommentCount > 0 && (
+              <span className="sc-badge sc-badge--accent">{openFrameCommentCount}</span>
             )}
           </ScButton>
         </div>
       </header>
 
-      <div className="sc-expanded-body">
-        {target.kind === 'spec' ? (
-          <div className="sc-expanded-spec-page">
-            {mode === 'edit' && onTitleChange ? (
-              <input
-                className="sc-expanded-spec-title-input"
-                value={target.title}
-                aria-label="Spec title"
-                placeholder="Untitled Spec"
-                onChange={(event) => onTitleChange(event.target.value)}
-              />
-            ) : (
-              <h1 className="sc-expanded-spec-title-static">{target.title}</h1>
-            )}
-            {mode === 'edit' && specEditorSlot ? (
-              specEditorSlot
-            ) : (
-              <div
-                className="sc-markdown-body sc-markdown-body--expanded"
-                dangerouslySetInnerHTML={{ __html: markdownToHtml(target.markdown) }}
-              />
-            )}
-          </div>
-        ) : (
-          <div className="sc-expanded-story-stage">
-            <iframe
-              ref={iframeRef}
-              title={target.title}
-              src={target.iframeSrc}
-              className="sc-expanded-story-iframe"
-              onLoad={() => {
-                iframeRef.current?.focus();
-                try {
-                  iframeRef.current?.contentWindow?.focus();
-                } catch {
-                  // Ignore cross-origin focus restrictions.
+      <div className="sc-expanded-main">
+        <div className="sc-expanded-body">
+          {target.kind === 'spec' ? (
+            <div className="sc-expanded-spec-page">
+              {mode === 'edit' && onTitleChange ? (
+                <input
+                  className="sc-expanded-spec-title-input"
+                  value={target.title}
+                  aria-label="Spec title"
+                  placeholder="Untitled Spec"
+                  onChange={(event) => onTitleChange(event.target.value)}
+                />
+              ) : (
+                <h1 className="sc-expanded-spec-title-static">{target.title}</h1>
+              )}
+              {mode === 'edit' && specEditorSlot ? (
+                specEditorSlot
+              ) : (
+                <div
+                  className="sc-markdown-body sc-markdown-body--expanded"
+                  dangerouslySetInnerHTML={{ __html: markdownToHtml(target.markdown) }}
+                />
+              )}
+            </div>
+          ) : (
+            <div className="sc-expanded-story-stage">
+              <iframe
+                ref={iframeRef}
+                title={target.title}
+                src={target.iframeSrc}
+                className="sc-expanded-story-iframe"
+                onLoad={() => {
+                  iframeRef.current?.focus();
+                  try {
+                    iframeRef.current?.contentWindow?.focus();
+                  } catch {
+                    // Ignore cross-origin focus restrictions.
+                  }
+                }}
+                style={
+                  activeDims
+                    ? {
+                        width: activeDims.w,
+                        height: activeDims.h,
+                        maxWidth: '100%',
+                        maxHeight: '100%',
+                        borderRadius: 10,
+                        boxShadow: 'var(--sc-shadow-popover)',
+                      }
+                    : { width: '100%', height: '100%' }
                 }
-              }}
-              style={
-                preset
-                  ? {
-                      width: preset.width,
-                      height: preset.height,
-                      maxWidth: '100%',
-                      maxHeight: '100%',
-                      borderRadius: 10,
-                      boxShadow: 'var(--sc-shadow-popover)',
+              />
+            </div>
+          )}
+        </div>
+
+        {commentsOpen && (
+          <aside className="sc-expanded-comments" aria-label="Frame comments">
+            <div className="sc-panel-header">
+              <div className="sc-panel-title-group">
+                <CommentIcon size={14} />
+                <span className="sc-panel-title">Comments</span>
+                {openFrameCommentCount > 0 && (
+                  <span className="sc-badge sc-badge--accent">{openFrameCommentCount}</span>
+                )}
+              </div>
+              <ScButton
+                iconOnly
+                size="sm"
+                aria-label="Close frame comments"
+                tooltip="Close"
+                onClick={() => setCommentsOpen(false)}
+              >
+                <CloseIcon size={13} />
+              </ScButton>
+            </div>
+
+            <div className="sc-panel-body" style={{ padding: 0, gap: 0 }}>
+              {frameComments.length === 0 ? (
+                <div className="sc-empty">
+                  No comments on this {target.kind === 'spec' ? 'spec' : 'story'} yet.
+                </div>
+              ) : (
+                <div className="sc-comments-list">
+                  {frameComments.map((thread) => (
+                    <div
+                      key={thread.id}
+                      className="sc-comment-card sc-comment-card--static"
+                      data-resolved={thread.resolved ? 'true' : undefined}
+                    >
+                      <div className="sc-comment-head">
+                        <span className="sc-comment-author">
+                          <span>{thread.messages[0]?.author ?? 'Reviewer'}</span>
+                          {thread.messages[0]?.isAgent && (
+                            <span className="sc-badge sc-badge--agent">Agent</span>
+                          )}
+                        </span>
+                        {mode === 'edit' && (
+                          <ScButton
+                            size="sm"
+                            onClick={() => {
+                              if (thread.resolved) {
+                                onReopenComment?.(thread.id);
+                              } else {
+                                onResolveComment?.(thread.id);
+                              }
+                            }}
+                          >
+                            {thread.resolved ? 'Reopen' : 'Resolve'}
+                          </ScButton>
+                        )}
+                      </div>
+                      {thread.messages.map((msg, msgIdx) => (
+                        <div key={msg.id} className={msgIdx > 0 ? 'sc-comment-reply-item' : ''}>
+                          {msgIdx > 0 && <div className="sc-comment-meta">{msg.author}</div>}
+                          <p className="sc-comment-body">{msg.text}</p>
+                        </div>
+                      ))}
+                      {mode === 'edit' && onReplyComment && !thread.resolved && (
+                        <div className="sc-comment-reply-row">
+                          <input
+                            type="text"
+                            className="sc-comment-reply-input"
+                            placeholder="Reply…"
+                            aria-label="Reply to thread"
+                            value={replyDrafts[thread.id] ?? ''}
+                            onChange={(event) =>
+                              setReplyDrafts((prev) => ({
+                                ...prev,
+                                [thread.id]: event.target.value,
+                              }))
+                            }
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') {
+                                event.preventDefault();
+                                submitReply(thread.id);
+                              }
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {mode === 'edit' && onAddComment && (
+              <div className="sc-expanded-comment-composer">
+                <textarea
+                  rows={2}
+                  className="sc-comment-composer-input"
+                  placeholder={`Add a comment on this ${target.kind === 'spec' ? 'spec' : 'frame'}…`}
+                  aria-label="Add comment on frame"
+                  value={newCommentText}
+                  onChange={(event) => setNewCommentText(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === 'Enter' &&
+                      (event.metaKey || event.ctrlKey || !event.shiftKey)
+                    ) {
+                      event.preventDefault();
+                      submitNewComment();
                     }
-                  : { width: '100%', height: '100%' }
-              }
-            />
-          </div>
+                  }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <ScButton
+                    size="sm"
+                    variant="primary"
+                    disabled={!newCommentText.trim()}
+                    onClick={submitNewComment}
+                  >
+                    Comment
+                  </ScButton>
+                </div>
+              </div>
+            )}
+          </aside>
         )}
       </div>
     </div>

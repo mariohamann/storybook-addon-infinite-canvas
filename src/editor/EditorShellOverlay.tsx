@@ -10,6 +10,8 @@ import {
   richTextToPlaintext,
 } from '@tldraw/commenting';
 import {
+  createComment,
+  createCommentThread,
   createShapeId,
   DefaultColorStyle,
   DefaultMinimap,
@@ -17,10 +19,12 @@ import {
   getIndexBetween,
   getUserPreferences,
   PageRecordType,
+  toRichText,
   useActions,
   useEditor,
   useValue,
   type TLPageId,
+  type TLRecord,
   type TLShape,
   type TLShapeId,
   type TLUserId,
@@ -249,9 +253,11 @@ export function EditorShellOverlay({
             text: richTextToPlaintext(c.body),
             createdAt: c.createdAt,
           }));
+        let anchorShapeId: string | undefined;
         let anchorLabel: string | undefined;
         let anchorStoryId: string | undefined;
         if (thread.anchor.type === 'shape') {
+          anchorShapeId = thread.anchor.shapeId;
           const shape = editor.getShape(thread.anchor.shapeId);
           if (shape?.type === 'embed' && isStoryEmbed(shape.props.url)) {
             anchorStoryId = getStoryIdFromUrl(shape.props.url) ?? undefined;
@@ -263,6 +269,7 @@ export function EditorShellOverlay({
         return {
           id: thread.id,
           resolved: Boolean(thread.resolved),
+          anchorShapeId,
           anchorLabel,
           anchorStoryId,
           messages: threadMessages,
@@ -769,6 +776,46 @@ export function EditorShellOverlay({
         openThreadId.set(editor, raw.id);
         focusThread(editor, raw);
       }
+    },
+    onAddCommentForShape: (shapeId, text) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const userId = getUserPreferences().id;
+      const existingForShape = getLiveCommentThreads(editor).filter(
+        (t) =>
+          t.pageId === activePageId && t.anchor.type === 'shape' && t.anchor.shapeId === shapeId,
+      ).length;
+      const thread = createCommentThread({
+        pageId: activePageId,
+        anchor: {
+          type: 'shape',
+          shapeId: shapeId as TLShapeId,
+          x: 0.94,
+          y: Math.min(0.88, 0.08 + existingForShape * 0.08),
+          isPrecise: false,
+        },
+        createdBy: userId,
+      });
+      const comment = createComment({
+        pageId: activePageId,
+        threadId: thread.id,
+        authorId: userId,
+        body: toRichText(trimmed),
+      });
+      editor.store.put([thread as unknown as TLRecord, comment as unknown as TLRecord]);
+    },
+    onReplyComment: (threadId, text) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
+      if (!raw) return;
+      const comment = createComment({
+        pageId: raw.pageId,
+        threadId: raw.id,
+        authorId: getUserPreferences().id,
+        body: toRichText(trimmed),
+      });
+      editor.store.put([comment as unknown as TLRecord]);
     },
     onResolveComment: (threadId) => {
       const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);

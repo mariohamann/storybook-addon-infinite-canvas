@@ -444,9 +444,12 @@ export function CanvasShell({
               pageName={activePage?.name ?? 'Board'}
               mode={model.mode}
               collaborators={expandedCollaborators ?? model.collaborators ?? []}
-              openCommentCount={openCommentCount}
+              comments={model.comments}
+              onAddComment={model.onAddCommentForShape}
+              onReplyComment={model.onReplyComment}
+              onResolveComment={model.onResolveComment}
+              onReopenComment={model.onReopenComment}
               onClose={onCloseExpanded}
-              onToggleComments={toggleRightDrawer}
               onTitleChange={onExpandedTitleChange}
               specEditorSlot={expandedSpecEditorSlot}
             />

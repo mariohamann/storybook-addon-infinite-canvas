@@ -1,0 +1,137 @@
+{
+  "name": "storybook-addon-stories-canvas",
+  "version": "0.1.0",
+  "description": "Arrange, annotate, and review live Storybook stories on a collaborative tldraw canvas with CLI, MCP, and agent skills.",
+  "author": "mariohamann",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mariohamann/storybook-addon-stories-canvas"
+  },
+  "homepage": "https://github.com/mariohamann/storybook-addon-stories-canvas#readme",
+  "bugs": {
+    "url": "https://github.com/mariohamann/storybook-addon-stories-canvas/issues"
+  },
+  "keywords": [
+    "storybook-addon",
+    "design",
+    "canvas",
+    "collaboration",
+    "review",
+    "tldraw",
+    "mcp",
+    "ai"
+  ],
+  "storybook": {
+    "displayName": "Stories Canvas",
+    "icon": "https://raw.githubusercontent.com/mariohamann/storybook-addon-stories-canvas/main/assets/icon.png",
+    "supportedFrameworks": [
+      "react"
+    ]
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "preset.js",
+    "skills",
+    "assets/icon.png",
+    "README.md",
+    "CONTRIBUTING.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./preset": {
+      "types": "./dist/preset.d.ts",
+      "default": "./dist/preset.js"
+    },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "default": "./dist/preview.js"
+    },
+    "./canvas": {
+      "types": "./dist/Canvas.d.ts",
+      "default": "./dist/Canvas.js"
+    },
+    "./vite": {
+      "types": "./dist/sync-plugin.d.ts",
+      "default": "./dist/sync-plugin.js"
+    },
+    "./room": {
+      "types": "./dist/sync-room.d.ts",
+      "default": "./dist/sync-room.js"
+    },
+    "./persistence": {
+      "types": "./dist/persistence.d.ts",
+      "default": "./dist/persistence.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "stories-canvas": "./dist/canvas-cli.js",
+    "stories-canvas-mcp": "./dist/canvas-mcp.js"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json && node -e \"import('node:fs').then(fs => { fs.chmodSync('dist/canvas-cli.js', 0o755); fs.chmodSync('dist/canvas-mcp.js', 0o755); })\"",
+    "dev": "tsc --project tsconfig.json --watch",
+    "prepack": "pnpm run build",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/comment-context.test.ts test/preset.test.ts test/static-svg.test.ts test/sync-plugin.test.ts test/sync-room.test.ts test/sync-snapshot.test.ts test/sync-socket.test.ts",
+    "storybook": "pnpm run build && storybook dev --host 127.0.0.1 --port 6006 --ci",
+    "build-storybook": "pnpm run build && storybook build --output-dir storybook-static",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "storybook": "^11.0.0",
+    "tldraw": "5.7.0",
+    "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "@storybook/icons": "2.2.0",
+    "@tldraw/commenting": "5.7.0",
+    "@tldraw/sync": "5.7.0",
+    "@tldraw/sync-core": "5.7.0",
+    "@tldraw/tlschema": "5.7.0",
+    "@tldraw/utils": "5.7.0",
+    "ws": "8.23.1",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@storybook/react-vite": "11.0.1",
+    "@tldraw/state": "5.7.0",
+    "@tldraw/store": "5.7.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/ws": "8.18.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.15.0",
+    "prettier": "3.10.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "storybook": "11.0.1",
+    "tldraw": "5.7.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1"
+  }
+}

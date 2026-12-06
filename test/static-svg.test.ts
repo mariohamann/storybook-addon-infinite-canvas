@@ -1,0 +1,111 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  commentSchemaRecords,
+  createComment,
+  createCommentThread,
+  createShapeId,
+  createTLSchema,
+  DocumentRecordType,
+  PageRecordType,
+  TLDOCUMENT_ID,
+  toRichText,
+  type TLRecord,
+} from '@tldraw/tlschema';
+import type { IndexKey } from '@tldraw/utils';
+import { boardStoreToStaticData } from '../src/static-svg.ts';
+
+test('boardStoreToStaticData renders annotations as SVG and preserves story iframes and comments', () => {
+  const schema = createTLSchema({ records: commentSchemaRecords });
+  const page = PageRecordType.create({
+    id: PageRecordType.createId('page'),
+    name: 'Pages',
+    index: 'a1' as IndexKey,
+  });
+  const embed = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'embed',
+    parentId: page.id,
+    index: 'a1' as IndexKey,
+    x: 100,
+    y: 50,
+    props: {
+      url: 'http://127.0.0.1:6006/iframe.html?id=components-button--primary&viewMode=story',
+      w: 800,
+      h: 600,
+    },
+  });
+  const rect = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'geo',
+    parentId: page.id,
+    index: 'a2' as IndexKey,
+    x: 960,
+    y: 100,
+    props: {
+      geo: 'rectangle',
+      w: 240,
+      h: 120,
+      color: 'blue',
+      fill: 'semi',
+      richText: toRichText('Callout box'),
+    },
+  });
+  const note = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'note',
+    parentId: page.id,
+    index: 'a3' as IndexKey,
+    x: 960,
+    y: 260,
+    props: {
+      color: 'yellow',
+      richText: toRichText('Check spacing'),
+    },
+  });
+  const thread = createCommentThread({
+    pageId: page.id,
+    anchor: { type: 'shape', shapeId: embed.id, x: 0.5, y: 0.25, isPrecise: true },
+    createdBy: 'canvas-agent',
+  });
+  const comment = createComment({
+    pageId: page.id,
+    threadId: thread.id,
+    authorId: 'canvas-agent',
+    body: toRichText('Looks good'),
+  });
+
+  const records: TLRecord[] = [
+    DocumentRecordType.create({ id: TLDOCUMENT_ID }),
+    page,
+    embed,
+    rect,
+    note,
+    thread as unknown as TLRecord,
+    comment as unknown as TLRecord,
+  ];
+  const store = Object.fromEntries(records.map((r) => [r.id, r]));
+
+  const result = boardStoreToStaticData(store);
+  assert.equal(result.pages.length, 1);
+  const [staticPage] = result.pages;
+  assert.equal(staticPage.name, 'Pages');
+  assert.equal(staticPage.frames.length, 1);
+  assert.deepEqual(staticPage.frames[0], {
+    id: embed.id,
+    storyId: 'components-button--primary',
+    x: 100,
+    y: 50,
+    w: 800,
+    h: 600,
+    rotation: 0,
+  });
+  assert.match(staticPage.svg, /<svg /);
+  assert.match(staticPage.svg, /Callout box/);
+  assert.match(staticPage.svg, /Check spacing/);
+  assert.equal(staticPage.comments.length, 1);
+  assert.equal(staticPage.comments[0].x, 500);
+  assert.equal(staticPage.comments[0].y, 200);
+  assert.equal(staticPage.comments[0].messages[0].author, 'Agent');
+  assert.equal(staticPage.comments[0].messages[0].text, 'Looks good');
+});

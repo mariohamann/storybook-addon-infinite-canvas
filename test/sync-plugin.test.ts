@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createConnection } from 'node:net';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import type { ViteDevServer } from 'vite';
+import { canvasCollaboration } from '../src/sync-plugin.ts';
+import { agentSocketPath } from '../src/agent-server.ts';
+
+test('only one Storybook server owns a board and snapshots are read-only', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'canvas-plugin-'));
+  const boardPath = join(directory, 'board.json');
+  const servers: ReturnType<typeof createServer>[] = [];
+
+  async function start() {
+    let middleware: (
+      request: IncomingMessage,
+      response: ServerResponse,
+      next: () => void,
+    ) => void = () => {};
+    const http = createServer((request, response) => {
+      if (request.url === '/index.json') {
+        response.end(
+          JSON.stringify({
+            entries: {
+              'pages-example--default': { type: 'story', title: 'Pages/Example', name: 'Default' },
+            },
+          }),
+        );
+        return;
+      }
+      middleware(request, response, () => response.end('other'));
+    });
+    servers.push(http);
+    const plugin = canvasCollaboration(boardPath);
+    assert.equal(typeof plugin.configureServer, 'function');
+    plugin.configureServer({
+      httpServer: null,
+      config: { server: { hmr: { server: http } }, logger: { error: () => {} } },
+      middlewares: {
+        use: (handler: typeof middleware) => {
+          middleware = handler;
+        },
+      },
+    } as unknown as ViteDevServer);
+    await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
+    const address = http.address();
+    assert.ok(address && typeof address !== 'string');
+    return `http://127.0.0.1:${address.port}`;
+  }
+
+  try {
+    const owner = await start();
+    const status = await fetch(`${owner}/__canvas/status`);
+    assert.equal(status.status, 200);
+    assert.equal((await status.json()).state, 'saved');
+    const lockOwner = await readFile(`${boardPath}.lock`, 'utf8');
+    const agent = createConnection(agentSocketPath(boardPath, lockOwner));
+    const response = await new Promise<string>((resolve, reject) => {
+      let data = '';
+      agent.setEncoding('utf8');
+      agent.on('connect', () => agent.write(`${JSON.stringify({ operation: 'comments.list' })}\n`));
+      agent.on('data', (chunk) => {
+        data += chunk;
+      });
+      agent.on('end', () => resolve(data));
+      agent.on('error', reject);
+    });
+    assert.deepEqual(JSON.parse(response), { ok: true, result: [] });
+    const board = await fetch(`${owner}/__canvas/board`).then((result) => result.json());
+    const frame = Object.values(board.document.store).find(
+      (record: unknown) =>
+        typeof record === 'object' &&
+        record !== null &&
+        'type' in record &&
+        record.type === 'embed',
+    ) as { id: string; parentId: string };
+    assert.ok(frame);
+    const run = promisify(execFile);
+    const cli = fileURLToPath(new URL('../src/canvas-cli.ts', import.meta.url));
+    const env = { ...process.env, CANVAS_BOARD_PATH: boardPath };
+    await run(
+      process.execPath,
+      [cli, 'comment', frame.parentId, frame.id, '0.5', '0.5', 'Review the input'],
+      { env },
+    );
+    const output = await run(process.execPath, [cli, 'comments'], { env });
+    const contexts = JSON.parse(output.stdout);
+    assert.equal(contexts.length, 1);
+    assert.equal(contexts[0].match.story.id, 'pages-example--default');
+    const client = new Client({ name: 'canvas-test', version: '1.0.0' });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [fileURLToPath(new URL('../src/canvas-mcp.ts', import.meta.url))],
+      env: { CANVAS_BOARD_PATH: boardPath, TMPDIR: join(directory, 'other-temp') },
+    });
+    try {
+      await client.connect(transport);
+      const { tools } = await client.listTools();
+      assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+        'canvas_comment',
+        'canvas_frame',
+        'canvas_list',
+      ]);
+      const result = await client.callTool({
+        name: 'canvas_list',
+        arguments: { view: 'comments' },
+      });
+      assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify(contexts) }]);
+      const reply = await client.callTool({
+        name: 'canvas_comment',
+        arguments: {
+          command: { operation: 'comment.reply', threadId: contexts[0].id, text: 'Follow-up' },
+        },
+      });
+      assert.notEqual(reply.isError, true);
+    } finally {
+      await transport.close();
+    }
+    const pages = await run(process.execPath, [cli, 'pages'], { env });
+    assert.ok(JSON.parse(pages.stdout).some((page: { id: string }) => page.id === frame.parentId));
+    await run(process.execPath, [cli, 'resolve', contexts[0].id], { env });
+    const updated = JSON.parse((await run(process.execPath, [cli, 'comments'], { env })).stdout);
+    assert.equal(updated[0].comments.length, 2);
+    assert.ok(updated[0].resolved);
+    await run(process.execPath, [cli, 'reopen', contexts[0].id], { env });
+    await run(
+      process.execPath,
+      [cli, 'insert', frame.parentId, 'pages-example--default', '1200', '0'],
+      { env },
+    );
+    const frames = JSON.parse((await run(process.execPath, [cli, 'frames'], { env })).stdout);
+    assert.equal(frames.length, 2);
+    await run(process.execPath, [cli, 'resize', frames[1].id, '1400', '100', '390', '844'], {
+      env,
+    });
+    const resized = JSON.parse((await run(process.execPath, [cli, 'frames'], { env })).stdout);
+    assert.equal(resized.find((item: { id: string }) => item.id === frames[1].id).width, 390);
+    assert.equal((await fetch(`${owner}/__canvas/board`, { method: 'PUT' })).status, 405);
+    const second = await start();
+    const denied = await fetch(`${second}/__canvas/status`);
+    assert.equal(denied.status, 503);
+    assert.match((await denied.json()).error, /Another Storybook server/);
+  } finally {
+    await Promise.all(
+      servers.map((server) => new Promise<void>((resolve) => server.close(() => resolve()))),
+    );
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    await rm(directory, { recursive: true, force: true });
+  }
+});

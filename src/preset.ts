@@ -1,0 +1,99 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { InlineConfig, PluginOption } from 'vite';
+import { canvasStaticBuild } from './static-plugin.ts';
+import { canvasCollaboration } from './sync-plugin.ts';
+
+export interface StoriesCanvasAddonOptions {
+  /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
+  boardPath?: string;
+  /** Additional story IDs to exclude from the Canvas story catalog and seeding. */
+  excludeStoryIds?: string[];
+  /**
+   * Register the built-in default Canvas story (`Workspace / Canvas / Board`) automatically.
+   * Set to `false` when placing `CanvasRoute` in your own story file.
+   * Defaults to `true`.
+   */
+  defaultStory?: boolean;
+}
+
+const currentDir = dirname(fileURLToPath(import.meta.url));
+const packageRoot = resolve(currentDir, '..');
+const defaultStoryEntry = resolve(currentDir, 'default-canvas.stories.js');
+const managerEntry = resolve(currentDir, 'manager.js');
+
+const dedupePackages = [
+  'react',
+  'react-dom',
+  'tldraw',
+  '@tldraw/commenting',
+  '@tldraw/sync',
+  '@tldraw/sync-core',
+  '@tldraw/tlschema',
+  '@tldraw/store',
+  '@tldraw/state',
+  '@tldraw/utils',
+  '@tldraw/validate',
+];
+
+function hasPlugin(plugins: PluginOption[] | undefined, name: string): boolean {
+  if (!plugins) return false;
+  for (const plugin of plugins) {
+    if (Array.isArray(plugin)) {
+      if (hasPlugin(plugin, name)) return true;
+    } else if (plugin && typeof plugin === 'object' && 'name' in plugin && plugin.name === name) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function managerEntries(entries: string[] = []): string[] {
+  return [...entries, managerEntry];
+}
+
+export function stories(
+  entries: unknown[] = [],
+  options: StoriesCanvasAddonOptions = {},
+): unknown[] {
+  if (options.defaultStory === false) return entries;
+  return [...entries, defaultStoryEntry];
+}
+
+export async function viteFinal(
+  config: InlineConfig,
+  options: StoriesCanvasAddonOptions = {},
+): Promise<InlineConfig> {
+  const configuredPath =
+    process.env.CANVAS_BOARD_PATH ?? options.boardPath ?? 'boards/stories-canvas.json';
+  const resolvedBoardPath = resolve(process.cwd(), configuredPath);
+  const existingDedupe = config.resolve?.dedupe ?? [];
+  const existingAllow = config.server?.fs?.allow ?? [process.cwd()];
+  const plugins: PluginOption[] = [...(config.plugins ?? [])];
+  if (!hasPlugin(plugins, 'stories-canvas-collaboration')) {
+    plugins.push(
+      canvasCollaboration({
+        boardPath: resolvedBoardPath,
+        excludeStoryIds: options.excludeStoryIds,
+      }),
+    );
+  }
+  if (!hasPlugin(plugins, 'stories-canvas-static-build')) {
+    plugins.push(canvasStaticBuild(resolvedBoardPath));
+  }
+  return {
+    ...config,
+    resolve: {
+      ...config.resolve,
+      dedupe: [...new Set([...existingDedupe, ...dedupePackages])],
+    },
+    server: {
+      ...config.server,
+      fs: {
+        ...config.server?.fs,
+        allow: [...new Set([...existingAllow, packageRoot])],
+      },
+    },
+    plugins,
+  };
+}

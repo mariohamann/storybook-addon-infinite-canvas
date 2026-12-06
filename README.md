@@ -1,0 +1,149 @@
+# Stories Canvas
+
+Storybook addon for arranging, annotating, and reviewing live Storybook stories on a collaborative [tldraw](https://tldraw.dev/) canvas—with a local JSON board, CLI, stdio MCP server, and installable agent skill.
+
+Place and resize interactive story frames, draw annotations, and discuss them in anchored comment threads. Browsers connected to the same local Storybook room share changes.
+
+## Requirements
+
+- Node 22.20+
+- React 19.2+
+- Storybook 11 with `@storybook/react-vite` (Vite 8)
+- `tldraw` 5.7.0
+
+## Install
+
+```sh
+pnpm add -D storybook-addon-stories-canvas tldraw@5.7.0
+```
+
+## Configure Storybook
+
+Register the addon in `.storybook/main.ts`. The preset wires the local collaboration room in dev mode, a static SVG + live-iframe viewer in `storybook build`, embedded pinch-zoom handling, and a default **Workspace → Canvas → Board** story with Controls/Actions/Docs panels hidden:
+
+```ts
+import type { StorybookConfig } from '@storybook/react-vite';
+
+const config: StorybookConfig = {
+  framework: '@storybook/react-vite',
+  stories: ['../src/**/*.stories.@(ts|tsx)'],
+  addons: ['storybook-addon-stories-canvas'],
+};
+
+export default config;
+```
+
+### Addon Options
+
+Configure the board path, excluded story IDs, or disable the built-in story directly in `.storybook/main.ts`:
+
+```ts
+addons: [
+  {
+    name: 'storybook-addon-stories-canvas',
+    options: {
+      boardPath: 'boards/stories-canvas.json', // overridden by CANVAS_BOARD_PATH
+      defaultStory: true, // set false when placing CanvasRoute in your own story
+      excludeStoryIds: [], // optional extra story IDs to omit from seeding
+    },
+  },
+],
+```
+
+You can also pass `{ boardPath, excludeStoryIds }` when using `canvasCollaboration(...)` directly in `viteFinal`.
+
+### Placing Canvas Anywhere in Storybook
+
+To place Canvas under your own sidebar location, set `defaultStory: false` in addon options and export a story using `CanvasRoute`, `canvasStoryParameters`, and `canvasStoryTags`:
+
+```tsx
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { CanvasRoute, canvasStoryParameters } from 'storybook-addon-stories-canvas/canvas';
+
+const meta = {
+  title: 'Overview/Canvas',
+  component: CanvasRoute,
+  tags: ['stories-canvas'],
+  parameters: canvasStoryParameters,
+} satisfies Meta<typeof CanvasRoute>;
+
+export default meta;
+export const Board: StoryObj<typeof meta> = {};
+```
+
+Tagging the story with `'stories-canvas'` automatically prevents Canvas from embedding itself regardless of its title or ID, and `canvasStoryParameters` disables the Controls, Actions, and Docs panels.
+
+Start Storybook on `127.0.0.1` and open your Canvas story. A new board is seeded from the story catalog. The JSON board stores the arrangement, drawings and comments; your story source files stay where they are.
+
+The default board is `boards/stories-canvas.json`. Paths are relative to the Storybook process's working directory, unless absolute. `CANVAS_BOARD_PATH` overrides `boardPath` and the default. For example:
+
+```sh
+CANVAS_BOARD_PATH="$PWD/boards/review.json" pnpm storybook
+```
+
+Only one Storybook server may own a board. Do not edit or replace the JSON while its room is running. Use a separate path for tests or parallel Storybook instances. A save error is shown on the canvas; on shutdown, a recovery snapshot is written alongside the board when possible.
+
+## Static Builds (`storybook build`)
+
+`storybook build` automatically replaces the tldraw editor with a lightweight static viewer—**zero tldraw runtime code is bundled into `storybook-static`**:
+
+- Non-embed annotations (shapes, drawings, arrows, lines, text, notes, frames) are captured from the board JSON as crisp SVG at build time.
+- Story embeds render as live Storybook `<iframe>`s at their exact board coordinates with labels.
+- Comment threads appear as clickable read-only pins.
+- A page selector bar and pan/zoom controls let reviewers switch between board pages (`Components`, `Pages`, `Flows`, `Comparisons`, etc.).
+
+## Typography
+
+Canvas UI and story labels inherit the font from your Storybook preview stylesheet. When the preview defines no custom font, Canvas inherits the Storybook manager font automatically.
+
+## MCP Server
+
+With Storybook running, the included stdio MCP server (`stories-canvas-mcp`) exposes `canvas_list`, `canvas_comment`, and `canvas_frame`.
+
+The MCP server is a separate process and does not read Storybook addon options. Set `CANVAS_BOARD_PATH` to the **absolute** path of the board used by Storybook, including when `boardPath` is configured there. Example `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "stories-canvas": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/node_modules/storybook-addon-stories-canvas/dist/canvas-mcp.js"],
+      "env": {
+        "CANVAS_BOARD_PATH": "${workspaceFolder}/boards/stories-canvas.json"
+      }
+    }
+  }
+}
+```
+
+## Agent Skill
+
+Install the included `stories-canvas` skill using the [Vercel Skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+# From GitHub
+pnpm dlx skills add mariohamann/storybook-addon-stories-canvas
+
+# Or directly from your installed package
+pnpm dlx skills add ./node_modules/storybook-addon-stories-canvas
+```
+
+## CLI
+
+```sh
+pnpm exec stories-canvas help
+pnpm exec stories-canvas pages
+pnpm exec stories-canvas frames
+pnpm exec stories-canvas comments
+```
+
+For a custom board, set `CANVAS_BOARD_PATH` to the same path used by Storybook. The CLI provides commands to insert or resize frames and add, reply to, resolve, or reopen comments; run `help` for arguments. MCP and CLI edits go through the running room and are attributed to `Agent`.
+
+## Limitations
+
+Canvas is a local development tool. Run Storybook on loopback: the collaboration server does not authenticate users. Static Storybook builds do not run the room. Keep sensitive data out of boards, and review the [tldraw license](https://tldraw.dev/community/license) before redistribution or deployment.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development, verification and release preparation.

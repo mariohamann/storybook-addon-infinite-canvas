@@ -32,6 +32,7 @@ import { ExpandedOverlay, type ExpandedTarget } from './ExpandedOverlay.tsx';
 import { LeftSidebar } from './LeftSidebar.tsx';
 import { PresencePopover, SpotlightStatusBanner } from './PresencePopover.tsx';
 import { RightDrawer } from './RightDrawer.tsx';
+import { StoryPickerDialog, type StoryPickerState } from './StoryPickerDialog.tsx';
 import type { CanvasShellModel, ShellCollaborator } from './types.ts';
 
 const SHELL_STORAGE_KEY = 'stories-canvas-shell-v1';
@@ -102,7 +103,7 @@ function loadShellState(): PersistedShellState {
 export function CanvasShell({
   model,
   portalContainer,
-  requestStoriesTabSignal,
+  storyPicker,
   commentsOpen: controlledCommentsOpen,
   onCommentsOpenChange,
   onInsetsChange,
@@ -114,7 +115,7 @@ export function CanvasShell({
 }: {
   model: CanvasShellModel;
   portalContainer: HTMLElement | null;
-  requestStoriesTabSignal?: number;
+  storyPicker?: StoryPickerState | null;
   commentsOpen?: boolean;
   onCommentsOpenChange?: (open: boolean) => void;
   onInsetsChange?: (insets: ViewportInsets) => void;
@@ -125,7 +126,6 @@ export function CanvasShell({
   expandedSpecEditorSlot?: ReactNode;
 }) {
   const [persisted, setPersisted] = useState<PersistedShellState>(() => loadShellState());
-  const [leftTab, setLeftTab] = useState<'board' | 'stories'>('board');
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() => readInitialFullscreen());
 
   const { leftOpen } = persisted;
@@ -180,12 +180,6 @@ export function CanvasShell({
   }, [persisted]);
 
   useEffect(() => {
-    if (!requestStoriesTabSignal) return;
-    setLeftTab('stories');
-    setPersisted((prev) => ({ ...prev, leftOpen: true }));
-  }, [requestStoriesTabSignal]);
-
-  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === '\\') {
         event.preventDefault();
@@ -225,12 +219,10 @@ export function CanvasShell({
     <ScPortalProvider value={portalContainer}>
       <ScTooltipProvider>
         <div className="sc-overlay">
-          {/* Top-left: either collapsed Figma UI3 pill or expanded LeftSidebar */}
+          {/* Top-left: either collapsed pill or expanded LeftSidebar */}
           {leftOpen ? (
             <LeftSidebar
               model={model}
-              activeTab={leftTab}
-              onTabChange={setLeftTab}
               onCollapse={() => setPersisted((prev) => ({ ...prev, leftOpen: false }))}
             />
           ) : (
@@ -462,6 +454,9 @@ export function CanvasShell({
               specEditorSlot={expandedSpecEditorSlot}
             />
           )}
+
+          {/* Story Picker Dialog (Insert or Change Story) */}
+          <StoryPickerDialog stories={model.stories} picker={storyPicker ?? null} />
 
           {/* Save / connection error banner */}
           {model.status.state === 'error' ? (

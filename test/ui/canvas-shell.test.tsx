@@ -166,22 +166,84 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onInsetsChange).toHaveBeenCalled();
   });
 
-  it('supports Stories catalog search, single insert, and 3x responsive trio', () => {
-    const model = createMockModel();
-    render(
-      <CanvasShell model={model} portalContainer={document.body} requestStoriesTabSignal={1} />,
+  it('opens StoryPickerDialog in insert and change modes with Storybook tree navigation', () => {
+    const onSelectStory = vi.fn();
+    const onInsertResponsiveTrio = vi.fn();
+    const onClose = vi.fn();
+    const model = createMockModel({
+      stories: [
+        {
+          id: 'components-inputs-button--primary',
+          title: 'Components/Inputs/Button',
+          name: 'Primary',
+        },
+        { id: 'pages-home--default', title: 'Pages/Home', name: 'Default' },
+        { id: 'overview--intro', title: 'Overview', name: 'Intro' },
+      ],
+    });
+    const { rerender } = render(
+      <CanvasShell
+        model={model}
+        portalContainer={document.body}
+        storyPicker={{
+          mode: 'insert',
+          onSelectStory,
+          onInsertResponsiveTrio,
+          onClose,
+        }}
+      />,
     );
 
+    expect(screen.getByText('Add story')).toBeTruthy();
+    expect(screen.getByText('Inputs')).toBeTruthy();
+    expect(screen.getByText('Intro')).toBeTruthy();
+
+    // Collapse & expand root and group nodes
+    fireEvent.click(screen.getByText('Components'));
+    expect(screen.queryByText('Primary')).toBeNull();
+    fireEvent.click(screen.getByText('Components'));
+    expect(screen.getByText('Primary')).toBeTruthy();
+
+    // Search filters tree and shows empty state on no match
     const search = screen.getByLabelText('Search stories');
+    fireEvent.change(search, { target: { value: 'does-not-exist' } });
+    expect(screen.getByText('No matching stories found.')).toBeTruthy();
+
     fireEvent.change(search, { target: { value: 'Home' } });
     expect(screen.getByText('Default')).toBeTruthy();
     expect(screen.queryByText('Primary')).toBeNull();
 
+    // Insert 3x trio and single story
     fireEvent.click(screen.getByText('3×'));
-    expect(model.onInsertResponsiveTrio).toHaveBeenCalledWith('pages-home--default');
+    expect(onInsertResponsiveTrio).toHaveBeenCalledWith('pages-home--default');
+    expect(onClose).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText('Default'));
-    expect(model.onInsertStory).toHaveBeenCalledWith('pages-home--default');
+    expect(onSelectStory).toHaveBeenCalledWith('pages-home--default');
+
+    // Keyboard select and + button
+    const row = screen.getByText('Default').closest('[role="button"]')!;
+    fireEvent.keyDown(row, { key: 'Enter' });
+    fireEvent.click(screen.getByLabelText('Add Default'));
+    expect(onSelectStory).toHaveBeenCalledTimes(3);
+
+    // Change mode: no 3x button, highlights current story
+    rerender(
+      <CanvasShell
+        model={model}
+        portalContainer={document.body}
+        storyPicker={{
+          mode: 'change',
+          currentStoryId: 'pages-home--default',
+          onSelectStory,
+          onClose,
+        }}
+      />,
+    );
+    expect(screen.getByText('Change story')).toBeTruthy();
+    expect(screen.queryByText('3×')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Close story picker'));
+    expect(onClose).toHaveBeenCalled();
   });
 
   it('opens Comments right drawer, searches, filters, sorts, and resolves comments', async () => {
@@ -541,26 +603,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Expand section'));
     expect(screen.getByText('Sticky note')).toBeTruthy();
 
-    // Open Stories tab and verify no-match empty state + insert button
-    const storiesTab = screen.getByRole('tab', { name: /Stories/i });
-    fireEvent.mouseDown(storiesTab);
-    fireEvent.click(storiesTab);
-    const storySearch = screen.getByLabelText('Search stories');
-    fireEvent.change(storySearch, { target: { value: 'does-not-exist' } });
-    expect(screen.getByText('No matching stories found.')).toBeTruthy();
-    fireEvent.change(storySearch, { target: { value: 'Button' } });
-    fireEvent.click(screen.getByRole('button', { name: /Primary/i }));
-    expect(model.onInsertStory).toHaveBeenCalledWith('components-button--primary');
-
-    // Keyboard select on story row & Add to board button
-    const storyRow = screen.getByRole('button', { name: /Primary/i });
-    fireEvent.keyDown(storyRow, { key: 'Enter' });
-    expect(model.onInsertStory).toHaveBeenCalledTimes(2);
-
-    // Switch back to Board tab and test Page options menu (Rename, Duplicate, Move, Delete)
-    const boardTab = screen.getByRole('tab', { name: /Board/i });
-    fireEvent.mouseDown(boardTab);
-    fireEvent.click(boardTab);
+    // Test Page options menu (Rename, Duplicate, Move, Delete)
     const pageMenuBtn = screen.getByLabelText('Page options for Components');
     fireEvent.pointerDown(pageMenuBtn);
     fireEvent.click(pageMenuBtn);
@@ -626,9 +669,9 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       <CanvasShell
         model={createMockModel({ mode: 'readonly', outline: [], stories: [] })}
         portalContainer={document.body}
-        requestStoriesTabSignal={1}
       />,
     );
+    fireEvent.click(screen.getByLabelText('Expand sidebar'));
     expect(screen.getByText('No story embeds or sections on this page yet.')).toBeTruthy();
   });
 

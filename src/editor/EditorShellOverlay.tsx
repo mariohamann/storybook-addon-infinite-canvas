@@ -29,6 +29,7 @@ import {
 import { slugifySpecFile } from '../markdown.ts';
 import { CanvasShell } from '../shell/CanvasShell.tsx';
 import type { ExpandedTarget } from '../shell/ExpandedOverlay.tsx';
+import type { StoryPickerState } from '../shell/StoryPickerDialog.tsx';
 import type {
   CanvasShellModel,
   ShellCollaborator,
@@ -63,7 +64,8 @@ export interface EditorShellOverlayProps {
   storyUrl: (storyId: string) => string;
   storyManagerHref: (storyId: string) => string;
   storyDisplayName: (story: ShellStoryCatalogEntry) => string;
-  onOpenStoryPicker: (shapeId?: TLShapeId) => void;
+  pickerRequest: { mode: 'insert' | 'change'; shapeId?: TLShapeId } | null;
+  onRequestPicker: (next: { mode: 'insert' | 'change'; shapeId?: TLShapeId } | null) => void;
   expandedShapeId: TLShapeId | null;
   onExpandShape: (shapeId: TLShapeId | null) => void;
 }
@@ -100,7 +102,8 @@ export function EditorShellOverlay({
   storyUrl,
   storyManagerHref,
   storyDisplayName,
-  onOpenStoryPicker,
+  pickerRequest,
+  onRequestPicker,
   expandedShapeId,
   onExpandShape,
 }: EditorShellOverlayProps) {
@@ -108,7 +111,6 @@ export function EditorShellOverlay({
   const actions = useActions();
   const [showAnnotations, setShowAnnotations] = useState(false);
   const [minimapVisible, setMinimapVisible] = useState(false);
-  const [storiesTabSignal, setStoriesTabSignal] = useState(0);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [specCollaborators, setSpecCollaborators] = useState<ShellCollaborator[]>([]);
   const [placingSpec, setPlacingSpec] = useState(false);
@@ -739,7 +741,8 @@ export function EditorShellOverlay({
         props: { w, h },
       });
     },
-    onChangeSelectedStory: (shapeId) => onOpenStoryPicker(shapeId as TLShapeId),
+    onChangeSelectedStory: (shapeId) =>
+      onRequestPicker({ mode: 'change', shapeId: shapeId as TLShapeId }),
     onToggleLockSelectedStory: (shapeId) => editor.toggleLock([shapeId as TLShapeId]),
 
     zoomPercent,
@@ -843,7 +846,7 @@ export function EditorShellOverlay({
 
     mainMenuTrigger: (
       <EditorMainMenu
-        onOpenStories={() => setStoriesTabSignal((n) => n + 1)}
+        onOpenStories={() => onRequestPicker({ mode: 'insert' })}
         onAddSpec={handleStartPlaceSpec}
         onWrapInSection={handleWrapInSection}
         onToggleMinimap={() => setMinimapVisible((prev) => !prev)}
@@ -856,7 +859,7 @@ export function EditorShellOverlay({
     ),
     toolbarSlot: (
       <EditorToolbar
-        onAddStory={() => setStoriesTabSignal((n) => n + 1)}
+        onAddStory={() => onRequestPicker({ mode: 'insert' })}
         onAddSpec={handleStartPlaceSpec}
         placingSpec={placingSpec}
         commentsOpen={commentsOpen}
@@ -869,12 +872,44 @@ export function EditorShellOverlay({
         isStoryEmbed={isStoryEmbed}
         getStoryDisplayName={resolveStoryLabel}
         getStoryHref={resolveStoryHref}
-        onChangeStory={(shapeId) => onOpenStoryPicker(shapeId)}
+        onChangeStory={(shapeId) => onRequestPicker({ mode: 'change', shapeId })}
         onExpandShape={(shapeId) => onExpandShape(shapeId)}
         onWrapInSection={handleWrapInSection}
       />
     ),
   };
+
+  const storyPicker: StoryPickerState | null = pickerRequest
+    ? pickerRequest.mode === 'change' && pickerRequest.shapeId
+      ? (() => {
+          const shape = editor.getShape(pickerRequest.shapeId);
+          const currentStoryId =
+            shape?.type === 'embed' && isStoryEmbed(shape.props.url)
+              ? (getStoryIdFromUrl(shape.props.url) ?? undefined)
+              : undefined;
+          return {
+            mode: 'change' as const,
+            currentStoryId,
+            onSelectStory: (nextStoryId: string) => {
+              const target = editor.getShape(pickerRequest.shapeId!);
+              if (target?.type !== 'embed' || !isStoryEmbed(target.props.url)) return;
+              editor.markHistoryStoppingPoint('change story');
+              editor.updateShape({
+                id: target.id,
+                type: 'embed',
+                props: { url: storyUrl(nextStoryId) },
+              });
+            },
+            onClose: () => onRequestPicker(null),
+          };
+        })()
+      : {
+          mode: 'insert' as const,
+          onSelectStory: handleInsertStory,
+          onInsertResponsiveTrio: handleInsertResponsiveTrio,
+          onClose: () => onRequestPicker(null),
+        }
+    : null;
 
   const expandedTarget: ExpandedTarget | null = useValue(
     'expanded target',
@@ -920,7 +955,7 @@ export function EditorShellOverlay({
       <CanvasShell
         model={model}
         portalContainer={portalContainer}
-        requestStoriesTabSignal={storiesTabSignal}
+        storyPicker={storyPicker}
         commentsOpen={commentsOpen}
         onCommentsOpenChange={handleCommentsOpenChange}
         onInsetsChange={handleInsetsChange}

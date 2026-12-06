@@ -16,21 +16,8 @@ import {
   loadSnapshot,
   Rectangle2d,
   Tldraw,
-  TldrawUiButton,
-  TldrawUiButtonLabel,
-  TldrawUiDialogBody,
-  TldrawUiDialogCloseButton,
-  TldrawUiDialogFooter,
-  TldrawUiDialogHeader,
-  TldrawUiDialogTitle,
   TldrawUiMenuGroup,
   TldrawUiMenuItem,
-  TldrawUiSelect,
-  TldrawUiSelectContent,
-  TldrawUiSelectItem,
-  TldrawUiSelectTrigger,
-  TldrawUiSelectValue,
-  useDialogs,
   useEditor,
   useValue,
   type Editor,
@@ -38,7 +25,6 @@ import {
   type TLEmbedShape,
   type TLEmbedDefinition,
   type TLShapeId,
-  type TLUiDialogProps,
 } from 'tldraw';
 import 'tldraw/tldraw.css';
 import '@tldraw/commenting/commenting.css';
@@ -72,11 +58,15 @@ const localStorybookOrigins = new Set([
 const storybookHosts = [...new Set([storybookHost, '127.0.0.1:6006', 'localhost:6006'])];
 const sessionStorageKey = 'stories-canvas-session-v1';
 
+type PickerRequest = { mode: 'insert' | 'change'; shapeId?: TLShapeId } | null;
+
 interface CanvasOverlayContextValue {
   stories: StoryEntry[];
   portalContainer: HTMLElement | null;
   status: { state: 'connected' | 'saving' | 'error'; message: string };
   themeMode: CanvasColorMode;
+  pickerRequest: PickerRequest;
+  onRequestPicker: (next: PickerRequest) => void;
   expandedShapeId: TLShapeId | null;
   onExpandShape: (shapeId: TLShapeId | null) => void;
 }
@@ -86,6 +76,8 @@ const CanvasOverlayContext = createContext<CanvasOverlayContextValue>({
   portalContainer: null,
   status: { state: 'connected', message: 'Connected' },
   themeMode: 'light',
+  pickerRequest: null,
+  onRequestPicker: () => {},
   expandedShapeId: null,
   onExpandShape: () => {},
 });
@@ -101,9 +93,16 @@ function isStoryEmbedUrl(url: string): boolean {
 }
 
 function CanvasInFront() {
-  const { stories, portalContainer, status, themeMode, expandedShapeId, onExpandShape } =
-    useContext(CanvasOverlayContext);
-  const { addDialog } = useDialogs();
+  const {
+    stories,
+    portalContainer,
+    status,
+    themeMode,
+    pickerRequest,
+    onRequestPicker,
+    expandedShapeId,
+    onExpandShape,
+  } = useContext(CanvasOverlayContext);
   const user = getUserPreferences();
   return (
     <>
@@ -126,11 +125,8 @@ function CanvasInFront() {
         storyUrl={storyUrl}
         storyManagerHref={storyManagerHref}
         storyDisplayName={storyDisplayName}
-        onOpenStoryPicker={(shapeId) =>
-          addDialog({
-            component: (props) => <StoryPicker {...props} shapeId={shapeId} />,
-          })
-        }
+        pickerRequest={pickerRequest}
+        onRequestPicker={onRequestPicker}
         expandedShapeId={expandedShapeId}
         onExpandShape={onExpandShape}
       />
@@ -330,7 +326,7 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
 
 function CanvasContextMenu() {
   const editor = useEditor();
-  const { addDialog } = useDialogs();
+  const { onRequestPicker } = useContext(CanvasOverlayContext);
   const hasStorySelection = useValue(
     'selected story embed',
     () =>
@@ -358,10 +354,7 @@ function CanvasContextMenu() {
             onSelect={() => {
               const shape = editor.getOnlySelectedShape();
               if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) return;
-              addDialog({
-                component: (props) => <StoryPicker {...props} shapeId={shape.id} />,
-                onClose: () => window.requestAnimationFrame(() => editor.getContainer().focus()),
-              });
+              onRequestPicker({ mode: 'change', shapeId: shape.id });
             }}
           />
         </TldrawUiMenuGroup>
@@ -485,89 +478,6 @@ function storyDisplayName(story: StoryEntry) {
   return `${title.split('/').join(' · ')} — ${story.name}`;
 }
 
-function StoryPicker({ onClose, shapeId }: TLUiDialogProps & { shapeId?: TLShapeId }) {
-  const { stories } = useContext(CanvasOverlayContext);
-  const editor = useEditor();
-  const defaultStory = stories[0]?.id ?? '';
-  const [selectedStory, setSelectedStory] = useState(() => {
-    const shape = shapeId ? editor.getShape(shapeId) : undefined;
-    if (shape?.type === 'embed' && storybookEmbed.toEmbedUrl(shape.props.url)) {
-      const id = new URL(shape.props.url).searchParams.get('id');
-      if (stories.some((story) => story.id === id)) return id ?? defaultStory;
-    }
-    return defaultStory;
-  });
-  const selected = stories.find((story) => story.id === selectedStory);
-
-  function applyStory() {
-    if (!selected) return;
-    if (shapeId) {
-      const shape = editor.getShape(shapeId);
-      if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) return;
-      editor.markHistoryStoppingPoint('change story');
-      editor.updateShape({ id: shape.id, type: 'embed', props: { url: storyUrl(selectedStory) } });
-      onClose();
-      return;
-    }
-    const existing = editor.getCurrentPageShapes();
-    const x = existing.length
-      ? Math.max(...existing.map((shape) => shape.x + ('w' in shape.props ? shape.props.w : 0))) +
-        80
-      : 0;
-    editor.createShape({
-      type: 'embed',
-      x,
-      y: 0,
-      props: { url: storyUrl(selectedStory), w: 1100, h: 760 },
-    });
-    editor.zoomToFit({ animation: { duration: 250 } });
-    onClose();
-  }
-
-  return (
-    <>
-      <TldrawUiDialogHeader>
-        <TldrawUiDialogTitle>{shapeId ? 'Change story' : 'Add story'}</TldrawUiDialogTitle>
-        <TldrawUiDialogCloseButton />
-      </TldrawUiDialogHeader>
-      <TldrawUiDialogBody className="canvas-story-picker-body">
-        <label className="canvas-story-picker-label" htmlFor="canvas-story-picker-trigger">
-          Story
-        </label>
-        <TldrawUiSelect
-          id="canvas-story-picker"
-          value={selectedStory}
-          onValueChange={setSelectedStory}
-        >
-          <TldrawUiSelectTrigger
-            ref={(element) => {
-              element?.setAttribute('aria-label', 'Story');
-              element?.setAttribute('id', 'canvas-story-picker-trigger');
-            }}
-          >
-            <TldrawUiSelectValue>
-              {selected ? storyDisplayName(selected) : 'Select a story'}
-            </TldrawUiSelectValue>
-          </TldrawUiSelectTrigger>
-          <TldrawUiSelectContent className="canvas-story-options">
-            {stories.map((story) => (
-              <TldrawUiSelectItem key={story.id} value={story.id} label={storyDisplayName(story)} />
-            ))}
-          </TldrawUiSelectContent>
-        </TldrawUiSelect>
-      </TldrawUiDialogBody>
-      <TldrawUiDialogFooter className="canvas-story-picker-footer">
-        <TldrawUiButton type="normal" onClick={onClose}>
-          <TldrawUiButtonLabel>Cancel</TldrawUiButtonLabel>
-        </TldrawUiButton>
-        <TldrawUiButton type="primary" disabled={!selected} onClick={applyStory}>
-          <TldrawUiButtonLabel>{shapeId ? 'Update frame' : 'Add to canvas'}</TldrawUiButtonLabel>
-        </TldrawUiButton>
-      </TldrawUiDialogFooter>
-    </>
-  );
-}
-
 export function CanvasRoute() {
   const [stories, setStories] = useState<StoryEntry[]>([]);
   const [session, setSession] = useState<CanvasSession | null>(null);
@@ -658,6 +568,7 @@ function CanvasWorkspace({
 }) {
   const theme = useCanvasTheme();
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
+  const [pickerRequest, setPickerRequest] = useState<PickerRequest>(null);
   const [expandedShapeId, setExpandedShapeId] = useState<TLShapeId | null>(null);
   const [editorReady, setEditorReady] = useState(false);
   const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
@@ -767,6 +678,8 @@ function CanvasWorkspace({
             portalContainer,
             status,
             themeMode: theme.mode,
+            pickerRequest,
+            onRequestPicker: setPickerRequest,
             expandedShapeId,
             onExpandShape: setExpandedShapeId,
           }}
@@ -852,7 +765,9 @@ function CanvasWorkspace({
         .canvas-root .canvas-story-picker-footer {
           display: flex;
           flex-direction: row;
-          width: 100%;
+          wipickerRequest,
+            onRequestPicker: setPickerRequest,
+            dth: 100%;
           justify-content: flex-end;
           gap: 8px;
           padding: 12px 16px 16px;

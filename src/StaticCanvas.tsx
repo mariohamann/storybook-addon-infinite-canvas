@@ -470,58 +470,54 @@ export function CanvasRoute() {
                 }}
               >
                 <div className="sc-card-wrap">
-                  <div
-                    className="sc-card-frame-header"
-                    data-selected={isSelected ? 'true' : undefined}
-                    style={{
-                      width: frame.w * camera.zoom,
-                      transform: `scale(${1 / camera.zoom})`,
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="sc-card-frame-title"
-                      title={`${label} — double-click to expand`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setSelectedFrameId(frame.id);
-                      }}
-                      onDoubleClick={(event) => {
-                        event.stopPropagation();
-                        setExpandedItemId(frame.id);
-                      }}
+                  <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
+                    <div
+                      className="sc-card-frame-header"
+                      data-selected={isSelected ? 'true' : undefined}
                     >
-                      <BookmarkHollowIcon size={12} className="sc-icon-story" />
-                      <span>{label}</span>
-                    </button>
-                    <div className="sc-card-frame-actions">
-                      <a
-                        className="sc-card-action-btn sc-card-action-btn--secondary"
-                        href={storyManagerHref(frame.storyId)}
-                        target="_top"
-                        rel="noreferrer"
-                        title="Open in Storybook"
-                        aria-label={`Open ${label} in Storybook`}
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <ShareAltIcon size={12} />
-                      </a>
                       <button
                         type="button"
-                        className="sc-card-action-btn"
-                        title="Expand story"
-                        aria-label={`Expand ${label}`}
+                        className="sc-card-frame-title"
+                        title={`${label} — double-click to expand`}
                         onClick={(event) => {
                           event.stopPropagation();
                           setSelectedFrameId(frame.id);
+                        }}
+                        onDoubleClick={(event) => {
+                          event.stopPropagation();
                           setExpandedItemId(frame.id);
                         }}
                       >
-                        <ExpandIcon size={12} />
+                        <BookmarkHollowIcon size={12} className="sc-icon-story" />
+                        <span>{label}</span>
                       </button>
+                      <div className="sc-card-frame-actions">
+                        <a
+                          className="sc-card-action-btn sc-card-action-btn--secondary"
+                          href={storyManagerHref(frame.storyId)}
+                          target="_top"
+                          rel="noreferrer"
+                          title="Open in Storybook"
+                          aria-label={`Open ${label} in Storybook`}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <ShareAltIcon size={12} />
+                        </a>
+                        <button
+                          type="button"
+                          className="sc-card-action-btn"
+                          title="Expand story"
+                          aria-label={`Expand ${label}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setSelectedFrameId(frame.id);
+                            setExpandedItemId(frame.id);
+                          }}
+                        >
+                          <ExpandIcon size={12} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
                     <div className="sc-card-frame-body">
                       {isMounted && (
                         <iframe
@@ -561,46 +557,40 @@ export function CanvasRoute() {
             >
               <div className="sc-card-wrap">
                 <div
-                  className="sc-card-frame-header"
-                  style={{
-                    width: spec.w * camera.zoom,
-                    transform: `scale(${1 / camera.zoom})`,
-                  }}
-                >
-                  <button
-                    type="button"
-                    className="sc-card-frame-title"
-                    title={spec.title}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setExpandedItemId(spec.id);
-                    }}
-                  >
-                    <DocumentIcon size={13} className="sc-card-frame-icon" />
-                    <span>{spec.title}</span>
-                  </button>
-                  <div className="sc-card-frame-actions">
-                    <button
-                      type="button"
-                      className="sc-card-action-btn"
-                      title="Expand spec"
-                      aria-label={`Expand ${spec.title}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setExpandedItemId(spec.id);
-                      }}
-                    >
-                      <ExpandIcon size={12} />
-                    </button>
-                  </div>
-                </div>
-                <div
                   className="sc-card-frame"
                   onDoubleClick={(event) => {
                     event.stopPropagation();
                     setExpandedItemId(spec.id);
                   }}
                 >
+                  <div className="sc-card-frame-header">
+                    <button
+                      type="button"
+                      className="sc-card-frame-title"
+                      title={spec.title}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setExpandedItemId(spec.id);
+                      }}
+                    >
+                      <DocumentIcon size={13} className="sc-card-frame-icon" />
+                      <span>{spec.title}</span>
+                    </button>
+                    <div className="sc-card-frame-actions">
+                      <button
+                        type="button"
+                        className="sc-card-action-btn"
+                        title="Expand spec"
+                        aria-label={`Expand ${spec.title}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setExpandedItemId(spec.id);
+                        }}
+                      >
+                        <ExpandIcon size={12} />
+                      </button>
+                    </div>
+                  </div>
                   <div className="sc-card-frame-body sc-card-frame-body--spec">
                     <h2 className="sc-spec-card-h1">{spec.title}</h2>
                     <div

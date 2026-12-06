@@ -182,6 +182,8 @@ function measureFittedHeight(
   const selector = `[data-sc-shape-id="${escapeAttrValue(shape.id)}"]`;
 
   if ((shape.type as string) === 'spec') {
+    const header = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-header`);
+    const headerH = header?.offsetHeight ?? 30;
     const body = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-body--spec`);
     if (body) {
       const style = window.getComputedStyle(body);
@@ -191,16 +193,16 @@ function measureFittedHeight(
         const el = child as HTMLElement;
         maxBottom = Math.max(maxBottom, el.offsetTop + el.offsetHeight);
       }
-      const measured = Math.max(maxBottom + padBottom, body.scrollHeight);
+      const measured = Math.max(maxBottom + padBottom, body.scrollHeight) + headerH;
       if (measured > 0) {
-        return Math.max(160, Math.min(2400, Math.ceil(measured) + 2));
+        return Math.max(180, Math.min(2400, Math.ceil(measured) + 2));
       }
     }
     const specProps = shape.props as { markdown?: string };
     const lines = (specProps.markdown ?? '').split('\n');
     return Math.max(
       260,
-      Math.min(1400, 110 + lines.reduce((sum, l) => sum + (l.startsWith('#') ? 38 : 26), 0)),
+      Math.min(1400, 140 + lines.reduce((sum, l) => sum + (l.startsWith('#') ? 38 : 26), 0)),
     );
   }
 
@@ -209,6 +211,8 @@ function measureFittedHeight(
     typeof shape.props.url === 'string' &&
     isStoryEmbed(shape.props.url)
   ) {
+    const header = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-header`);
+    const headerH = header?.offsetHeight ?? 30;
     const iframe = document.querySelector<HTMLIFrameElement>(`${selector} iframe`);
     if (!iframe) return null;
     try {
@@ -219,7 +223,7 @@ function measureFittedHeight(
       if (!root) return null;
       const bodyStyle = win.getComputedStyle(doc.body);
       const padBottom = Number.parseFloat(bodyStyle.paddingBottom) || 0;
-      const frameH = iframe.clientHeight || shape.props.h;
+      const frameH = iframe.clientHeight || Math.max(0, shape.props.h - headerH);
       const docScrollH = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
       let measured = 0;
       if (docScrollH > frameH + 2) {
@@ -241,7 +245,7 @@ function measureFittedHeight(
         }
       }
       if (measured > 0) {
-        return Math.max(120, Math.min(2400, Math.ceil(measured) + 2));
+        return Math.max(150, Math.min(2400, Math.ceil(measured + headerH) + 2));
       }
     } catch {
       return null;
@@ -296,12 +300,16 @@ export function SelectionToolbar({
     };
   }, [richTextEditor]);
 
-  // Close any open toolbar popover reliably when clicking anywhere outside on the canvas.
+  // Close any open toolbar popover/dropdown reliably when clicking anywhere outside on the canvas.
   useEffect(() => {
     if (!openPopover) return;
     const onOutside = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest('.sc-selection-anchor') || target?.closest('.sc-popover-content')) {
+      if (
+        target?.closest('.sc-selection-anchor') ||
+        target?.closest('.sc-popover-content') ||
+        target?.closest('.sc-menu-content')
+      ) {
         return;
       }
       setOpenPopover(null);
@@ -319,21 +327,13 @@ export function SelectionToolbar({
       const bounds = editor.getSelectionRotatedScreenBounds();
       if (!bounds) return null;
       const vp = editor.getViewportScreenBounds();
-      const only = editor.getOnlySelectedShape();
-      const hasConnectedHeader =
-        only &&
-        ((only.type as string) === 'spec' ||
-          (only.type === 'embed' &&
-            typeof only.props.url === 'string' &&
-            isStoryEmbed(only.props.url)));
-      const headerAllowance = hasConnectedHeader ? 32 : 0;
       const rawLeft = bounds.x + bounds.w / 2;
-      const rawTop = bounds.y - headerAllowance - 12;
+      const rawTop = bounds.y - 12;
       const left = Math.min(vp.width - 140, Math.max(140, rawLeft));
       const top = Math.min(vp.height - 96, Math.max(58, rawTop));
       return { left, top };
     },
-    [editor, isStoryEmbed],
+    [editor],
   );
 
   if (selectedShapes.length === 0 || !anchor) return null;
@@ -658,9 +658,16 @@ export function SelectionToolbar({
             <span>Section</span>
           </ScButton>
 
-          <ScDropdownMenu>
+          <ScDropdownMenu
+            open={openPopover === 'tidy'}
+            onOpenChange={(open) => setOpenPopover(open ? 'tidy' : null)}
+          >
             <ScDropdownMenuTrigger asChild>
-              <ScButton tooltip="Align, distribute, and stack">
+              <ScButton
+                softActive
+                active={openPopover === 'tidy'}
+                tooltip="Align, distribute, and stack"
+              >
                 <span>Tidy up</span>
                 <ChevronDownIcon size={10} />
               </ScButton>
@@ -778,9 +785,17 @@ export function SelectionToolbar({
 
       {/* FigJam-style Font dropdown (Aa ▾) */}
       {fontStyle && (
-        <ScDropdownMenu>
+        <ScDropdownMenu
+          open={openPopover === 'font'}
+          onOpenChange={(open) => setOpenPopover(open ? 'font' : null)}
+        >
           <ScDropdownMenuTrigger asChild>
-            <ScButton aria-label="Font" tooltip={`Font: ${currentFont.label}`}>
+            <ScButton
+              softActive
+              active={openPopover === 'font'}
+              aria-label="Font"
+              tooltip={`Font: ${currentFont.label}`}
+            >
               <span style={{ fontFamily: currentFont.fontFamily, fontSize: 13 }}>Aa</span>
               <ChevronDownIcon size={9} />
             </ScButton>
@@ -805,9 +820,17 @@ export function SelectionToolbar({
       {/* Size selector: FigJam-style label dropdown for text, or tldraw icon pill for shapes/strokes */}
       {sizeStyle &&
         (fontStyle ? (
-          <ScDropdownMenu>
+          <ScDropdownMenu
+            open={openPopover === 'text-size'}
+            onOpenChange={(open) => setOpenPopover(open ? 'text-size' : null)}
+          >
             <ScDropdownMenuTrigger asChild>
-              <ScButton aria-label="Text size" tooltip="Size">
+              <ScButton
+                softActive
+                active={openPopover === 'text-size'}
+                aria-label="Text size"
+                tooltip="Size"
+              >
                 <span>{currentSize.label}</span>
                 <ChevronDownIcon size={9} />
               </ScButton>
@@ -1065,9 +1088,18 @@ export function SelectionToolbar({
       )}
 
       {arrowStartStyle && arrowEndStyle && (
-        <ScDropdownMenu>
+        <ScDropdownMenu
+          open={openPopover === 'arrowheads'}
+          onOpenChange={(open) => setOpenPopover(open ? 'arrowheads' : null)}
+        >
           <ScDropdownMenuTrigger asChild>
-            <ScButton iconOnly aria-label="Arrowheads" tooltip="Arrowheads">
+            <ScButton
+              iconOnly
+              softActive
+              active={openPopover === 'arrowheads'}
+              aria-label="Arrowheads"
+              tooltip="Arrowheads"
+            >
               <TlIcon icon="arrowhead-arrow" />
             </ScButton>
           </ScDropdownMenuTrigger>

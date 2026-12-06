@@ -32,82 +32,53 @@ export function SpecCardView({
 }) {
   const html = markdownToHtml(markdown || '');
   const displayTitle = title || 'Untitled Spec';
-  const headerStyle =
-    zoom !== undefined
-      ? {
-          width: `${zoom * w}px`,
-          transform: `scale(${1 / zoom})`,
-        }
-      : {
-          width: `calc(var(--tl-zoom) * ${w}px)`,
-          transform: 'scale(var(--tl-scale))',
-        };
+  void w;
+  void zoom;
 
   return (
     <div className="sc-card-wrap" data-sc-shape-id={shapeId}>
-      <div
-        className="sc-card-frame-header"
-        data-selected={selected ? 'true' : undefined}
-        style={{
-          ...headerStyle,
-          pointerEvents: interactive ? 'auto' : 'none',
-        }}
-        onPointerDown={
-          interactive
-            ? (event) => {
-                event.stopPropagation();
-                onSelect?.();
-              }
-            : undefined
-        }
-        onDoubleClick={
-          interactive
-            ? (event) => {
-                event.stopPropagation();
-                onExpand?.();
-              }
-            : undefined
-        }
-      >
-        <button
-          type="button"
-          className="sc-card-frame-title"
-          title={displayTitle}
-          onClick={
+      <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
+        <div
+          className="sc-card-frame-header"
+          data-selected={selected ? 'true' : undefined}
+          onDoubleClick={
             interactive
               ? (event) => {
                   event.stopPropagation();
-                  onSelect?.();
+                  onExpand?.();
                 }
               : undefined
           }
         >
-          <DocumentIcon size={13} className="sc-card-frame-icon" />
-          <span>{displayTitle}</span>
-        </button>
-        <div className="sc-card-frame-actions">
-          <button
-            type="button"
-            className="sc-card-action-btn"
-            title="Expand & edit spec"
-            aria-label={`Expand ${displayTitle}`}
-            onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
-            onClick={
-              interactive
-                ? (event) => {
-                    event.stopPropagation();
-                    onSelect?.();
-                    onExpand?.();
-                  }
-                : undefined
-            }
+          <div className="sc-card-frame-title" title={displayTitle}>
+            <DocumentIcon size={13} className="sc-card-frame-icon" />
+            <span>{displayTitle}</span>
+          </div>
+          <div
+            className="sc-card-frame-actions"
+            style={{ pointerEvents: interactive ? 'auto' : 'none' }}
           >
-            <ExpandIcon size={12} />
-          </button>
+            <button
+              type="button"
+              className="sc-card-action-btn"
+              title="Expand & edit spec"
+              aria-label={`Expand ${displayTitle}`}
+              onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
+              onClick={
+                interactive
+                  ? (event) => {
+                      event.stopPropagation();
+                      onSelect?.();
+                      onExpand?.();
+                    }
+                  : undefined
+              }
+            >
+              <ExpandIcon size={12} />
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
         <div className="sc-card-frame-body sc-card-frame-body--spec">
           <h2 className="sc-spec-card-h1">{displayTitle}</h2>
           {html ? (

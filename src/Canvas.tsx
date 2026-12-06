@@ -206,71 +206,55 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
         width: shape.props.w,
         height: shape.props.h,
         pointerEvents: 'all',
-        overflow: 'visible',
+        overflow: 'hidden',
       }}
     >
       <div className="sc-card-wrap" data-sc-shape-id={shape.id}>
-        <div
-          className="sc-card-frame-header"
-          data-selected={isSelected ? 'true' : undefined}
-          style={{
-            width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
-            transform: 'scale(var(--tl-scale))',
-          }}
-          onPointerDown={(event) => {
-            event.stopPropagation();
-            editor.select(shape.id);
-          }}
-        >
-          <button
-            type="button"
-            className="sc-card-frame-title"
-            title={name}
-            onClick={(event) => {
-              event.stopPropagation();
-              editor.select(shape.id);
-            }}
+        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
+          <div
+            className="sc-card-frame-header"
+            data-selected={isSelected ? 'true' : undefined}
             onDoubleClick={(event) => {
               event.stopPropagation();
               onExpandShape(shape.id);
             }}
           >
-            <BookmarkHollowIcon size={12} className="sc-icon-story" />
-            <span>{name}</span>
-          </button>
-          <div className="sc-card-frame-actions">
-            {storyId && (
-              <a
-                className="sc-card-action-btn sc-card-action-btn--secondary"
-                href={storyManagerHref(storyId)}
-                target="_top"
-                rel="noreferrer"
-                title="Open in Storybook"
-                aria-label={`Open ${name} in Storybook`}
+            <div className="sc-card-frame-title" title={name}>
+              <BookmarkHollowIcon size={12} className="sc-icon-story" />
+              <span>{name}</span>
+            </div>
+            <div className="sc-card-frame-actions">
+              {storyId && (
+                <a
+                  className="sc-card-action-btn sc-card-action-btn--secondary"
+                  href={storyManagerHref(storyId)}
+                  target="_top"
+                  rel="noreferrer"
+                  title="Open in Storybook"
+                  aria-label={`Open ${name} in Storybook`}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <ShareAltIcon size={12} />
+                </a>
+              )}
+              <button
+                type="button"
+                className="sc-card-action-btn"
+                title="Expand story"
+                aria-label={`Expand ${name}`}
                 onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  editor.select(shape.id);
+                  onExpandShape(shape.id);
+                }}
               >
-                <ShareAltIcon size={12} />
-              </a>
-            )}
-            <button
-              type="button"
-              className="sc-card-action-btn"
-              title="Expand story"
-              aria-label={`Expand ${name}`}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={(event) => {
-                event.stopPropagation();
-                editor.select(shape.id);
-                onExpandShape(shape.id);
-              }}
-            >
-              <ExpandIcon size={12} />
-            </button>
+                <ExpandIcon size={12} />
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
           <div className="sc-card-frame-body">
             {isMounted && embedUrl && (
               <iframe

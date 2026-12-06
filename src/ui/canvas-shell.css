@@ -1396,7 +1396,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 0 0 8px 8px;
+  border-radius: 8px;
   border: 1px solid var(--sc-border-strong);
   background: var(--sc-surface-elevated);
   color: var(--sc-text);
@@ -1421,54 +1421,43 @@
     0 6px 22px rgba(15, 23, 42, 0.08);
 }
 
-/* Constant screen-size header bar connected seamlessly to the top of the card */
+/* Integrated header bar inside the shape's geometry so connectors & selection include it */
 .sc-card-frame-header {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  height: 28px;
-  margin-bottom: 0;
-  padding: 0 4px 0 8px;
-  border-radius: 8px 8px 0 0;
-  border: 1px solid var(--sc-border-strong);
-  border-bottom: 0;
-  background: var(--sc-surface);
-  transform-origin: left bottom;
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0 5px 0 9px;
+  border-bottom: 1px solid var(--sc-border);
+  background: var(--sc-bar-bg);
   user-select: none;
-  pointer-events: auto;
   container-type: inline-size;
   overflow: hidden;
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.sc-card-wrap:hover .sc-card-frame-header,
-.sc-card-frame-header[data-selected='true'] {
-  border-color: var(--sc-accent);
+  transition: background-color 120ms ease;
 }
 
 .sc-card-frame-title {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
   flex: 1;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--sc-accent);
+  color: var(--sc-text);
   font-family: var(--sc-font-sans);
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sc-card-frame[data-selected='true'] .sc-card-frame-title {
+  color: var(--sc-accent);
 }
 
 .sc-card-frame-title > span {

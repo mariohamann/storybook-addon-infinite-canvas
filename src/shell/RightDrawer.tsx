@@ -12,12 +12,6 @@ import {
 } from '../ui/primitives.tsx';
 import type { CanvasShellModel, ShellCommentThread } from './types.ts';
 
-export const VIEWPORT_PRESETS = [
-  { id: 'mobile', label: 'Mobile', width: 390, height: 844 },
-  { id: 'tablet', label: 'Tablet', width: 768, height: 1024 },
-  { id: 'desktop', label: 'Desktop', width: 1280, height: 800 },
-] as const;
-
 const AVATAR_PALETTE = ['#e04f33', '#006deb', '#0d9488', '#7c3aed', '#d97706', '#db2777'];
 
 function avatarColorFor(name: string): string {

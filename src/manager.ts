@@ -8,6 +8,7 @@ import {
   type ManagerStoryState,
 } from './manager-layout.ts';
 import { THEME_EVENT, THEME_REQUEST_EVENT, type StorybookThemePayload } from './theme-bridge.ts';
+import { VIEWPORTS_EVENT, VIEWPORTS_REQUEST_EVENT } from './viewport-presets.ts';
 
 const ADDON_ID = 'stories-canvas';
 const discoveredCanvasIds = new Set<string>();
@@ -55,9 +56,20 @@ addons.register(ADDON_ID, (api) => {
   const broadcastTheme = () => {
     api.emit(THEME_EVENT, readActiveManagerTheme());
   };
-  api.on(STORY_RENDERED, broadcastTheme);
-  api.on(SET_GLOBALS, broadcastTheme);
+  const broadcastViewports = () => {
+    const withParam = api as unknown as { getCurrentParameter?: <T>(key: string) => T | undefined };
+    api.emit(VIEWPORTS_EVENT, withParam.getCurrentParameter?.('viewport'));
+  };
+  api.on(STORY_RENDERED, () => {
+    broadcastTheme();
+    broadcastViewports();
+  });
+  api.on(SET_GLOBALS, () => {
+    broadcastTheme();
+    broadcastViewports();
+  });
   api.on(THEME_REQUEST_EVENT, broadcastTheme);
+  api.on(VIEWPORTS_REQUEST_EVENT, broadcastViewports);
   api.on(CANVAS_ACTIVE_EVENT, (payload?: { storyId?: string }) => {
     if (payload?.storyId && !discoveredCanvasIds.has(payload.storyId)) {
       discoveredCanvasIds.add(payload.storyId);

@@ -15,6 +15,12 @@ import type { ExpandedTarget } from '../../src/shell/ExpandedOverlay.tsx';
 import type { CanvasShellModel } from '../../src/shell/types.ts';
 import { THEME_EVENT, useCanvasTheme } from '../../src/theme-bridge.ts';
 import {
+  DEFAULT_VIEWPORT_PRESETS,
+  parseStorybookViewportParameter,
+  useViewportPresets,
+  VIEWPORTS_EVENT,
+} from '../../src/viewport-presets.ts';
+import {
   ExpandIcon,
   ExternalLinkIcon,
   FitToContentIcon,
@@ -653,6 +659,68 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       listener?.({ base: 'dark', colorSecondary: '#ff00aa' });
     });
     expect(screen.getByTestId('probe').textContent).toBe('dark:#ff00aa');
+
+    delete (window as unknown as { __STORYBOOK_ADDONS_CHANNEL__?: unknown })
+      .__STORYBOOK_ADDONS_CHANNEL__;
+  });
+
+  it('parses Storybook viewport parameters and subscribes to channel updates', () => {
+    expect(parseStorybookViewportParameter(undefined)).toEqual(DEFAULT_VIEWPORT_PRESETS);
+    expect(parseStorybookViewportParameter({})).toEqual(DEFAULT_VIEWPORT_PRESETS);
+
+    const parsedOptions = parseStorybookViewportParameter({
+      options: {
+        phone: { name: 'Phone', styles: { width: '375px', height: '667px' }, type: 'mobile' },
+        ipad: { name: 'iPad', styles: { width: 768, height: 1024 } },
+        wide: { name: 'Wide', styles: () => ({ width: '1440px', height: '900px' }) },
+        invalid: { name: 'Bad', styles: { width: '100%', height: '100%' } },
+      },
+    });
+    expect(parsedOptions).toEqual([
+      { id: 'phone', label: 'Phone', width: 375, height: 667, type: 'mobile' },
+      { id: 'ipad', label: 'iPad', width: 768, height: 1024, type: 'tablet' },
+      { id: 'wide', label: 'Wide', width: 1440, height: 900, type: 'desktop' },
+    ]);
+
+    const parsedLegacy = parseStorybookViewportParameter({
+      viewports: {
+        custom: { styles: { width: '400px', height: '700px' } },
+      },
+    });
+    expect(parsedLegacy).toEqual([
+      { id: 'custom', label: 'custom', width: 400, height: 700, type: 'mobile' },
+    ]);
+
+    let listener: ((payload: unknown) => void) | undefined;
+    const emit = vi.fn();
+    const channel = {
+      on: vi.fn((event: string, fn: (payload: unknown) => void) => {
+        if (event === VIEWPORTS_EVENT) listener = fn;
+      }),
+      off: vi.fn(),
+      emit,
+    };
+    (
+      window as unknown as { __STORYBOOK_ADDONS_CHANNEL__?: typeof channel }
+    ).__STORYBOOK_ADDONS_CHANNEL__ = channel;
+
+    function ViewportProbe() {
+      const presets = useViewportPresets();
+      return <div data-testid="vp-probe">{presets.map((p) => p.label).join(',')}</div>;
+    }
+
+    render(<ViewportProbe />);
+    expect(screen.getByTestId('vp-probe').textContent).toBe(
+      'Small mobile,Large mobile,Tablet,Desktop',
+    );
+    act(() => {
+      listener?.({
+        options: {
+          compact: { name: 'Compact', styles: { width: '360px', height: '640px' }, type: 'mobile' },
+        },
+      });
+    });
+    expect(screen.getByTestId('vp-probe').textContent).toBe('Compact');
 
     delete (window as unknown as { __STORYBOOK_ADDONS_CHANNEL__?: unknown })
       .__STORYBOOK_ADDONS_CHANNEL__;

@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react';
 import {
   BookmarkHollowIcon,
+  BrowserIcon,
   ChevronDownIcon,
   CopyIcon,
   FolderIcon,
+  GrowIcon,
   LockIcon,
+  MobileIcon,
   ShareAltIcon,
+  TabletIcon,
   TrashIcon,
   UnlockIcon,
 } from '@storybook/icons';
@@ -26,8 +30,8 @@ import {
   type TLShape,
   type TLShapeId,
 } from 'tldraw';
-import { VIEWPORT_PRESETS } from '../shell/RightDrawer.tsx';
 import { ExpandIcon, FitToContentIcon } from '../ui/icons.tsx';
+import { useViewportPresets, type ViewportDeviceType } from '../viewport-presets.ts';
 import {
   ScButton,
   ScDropdownMenu,
@@ -145,6 +149,12 @@ function measureFittedHeight(
   return null;
 }
 
+function ViewportPresetIcon({ type }: { type: ViewportDeviceType }) {
+  if (type === 'mobile') return <MobileIcon size={13} />;
+  if (type === 'tablet') return <TabletIcon size={13} />;
+  return <BrowserIcon size={13} />;
+}
+
 export function SelectionToolbar({
   isStoryEmbed,
   getStoryDisplayName,
@@ -162,6 +172,7 @@ export function SelectionToolbar({
 }) {
   const editor = useEditor();
   const actions = useActions();
+  const viewportPresets = useViewportPresets();
 
   const selectedShapes = useValue('selected shapes', () => editor.getSelectedShapes(), [editor]);
   const sharedStyles = useValue('shared styles', () => editor.getSharedStyles(), [editor]);
@@ -266,16 +277,17 @@ export function SelectionToolbar({
 
         <ScDropdownMenu>
           <ScDropdownMenuTrigger asChild>
-            <ScButton tooltip="Resize viewport">
-              <span style={{ fontFamily: 'var(--sc-font-mono)', fontSize: 11 }}>
-                {Math.round(w)}×{Math.round(h)}
-              </span>
-              <ChevronDownIcon size={10} />
+            <ScButton
+              iconOnly
+              aria-label="Change viewport"
+              tooltip={`Change viewport (${Math.round(w)}×${Math.round(h)})`}
+            >
+              <GrowIcon size={14} />
             </ScButton>
           </ScDropdownMenuTrigger>
           <ScDropdownMenuContent align="center">
             <ScDropdownMenuLabel>Viewport presets</ScDropdownMenuLabel>
-            {VIEWPORT_PRESETS.map((preset) => (
+            {viewportPresets.map((preset) => (
               <ScDropdownMenuItem
                 key={preset.id}
                 shortcut={`${preset.width}×${preset.height}`}
@@ -288,7 +300,8 @@ export function SelectionToolbar({
                   });
                 }}
               >
-                {preset.label}
+                <ViewportPresetIcon type={preset.type} />
+                <span>{preset.label}</span>
               </ScDropdownMenuItem>
             ))}
           </ScDropdownMenuContent>

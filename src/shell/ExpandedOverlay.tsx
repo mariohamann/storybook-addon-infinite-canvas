@@ -3,7 +3,7 @@ import { CheckIcon, ChevronLeftIcon, CommentIcon, CopyIcon } from '@storybook/ic
 import { markdownToHtml } from '../markdown.ts';
 import { ExternalLinkIcon, SpecDocIcon } from '../ui/icons.tsx';
 import { ScButton, stopCanvasEvent } from '../ui/primitives.tsx';
-import { VIEWPORT_PRESETS } from './RightDrawer.tsx';
+import { useViewportPresets } from '../viewport-presets.ts';
 import type { ShellCollaborator } from './types.ts';
 
 export type ExpandedTarget =
@@ -47,9 +47,8 @@ export function ExpandedOverlay({
   onTitleChange?: (nextTitle: string) => void;
   specEditorSlot?: ReactNode;
 }) {
-  const [viewportMode, setViewportMode] = useState<'full' | 'mobile' | 'tablet' | 'desktop'>(
-    'full',
-  );
+  const viewportPresets = useViewportPresets();
+  const [viewportMode, setViewportMode] = useState<string>('full');
   const [copied, setCopied] = useState(false);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -84,7 +83,7 @@ export function ExpandedOverlay({
     });
   };
 
-  const preset = VIEWPORT_PRESETS.find((p) => p.id === viewportMode);
+  const preset = viewportPresets.find((p) => p.id === viewportMode);
 
   return (
     <div
@@ -130,7 +129,7 @@ export function ExpandedOverlay({
               >
                 Full
               </ScButton>
-              {VIEWPORT_PRESETS.map((p) => (
+              {viewportPresets.map((p) => (
                 <ScButton
                   key={p.id}
                   size="sm"

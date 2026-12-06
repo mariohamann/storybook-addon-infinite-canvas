@@ -7,7 +7,12 @@ export default defineConfig({
     globals: false,
     coverage: {
       provider: 'v8',
-      include: ['src/shell/**/*.tsx', 'src/ui/**/*.tsx', 'src/theme-bridge.ts'],
+      include: [
+        'src/shell/**/*.tsx',
+        'src/ui/**/*.tsx',
+        'src/theme-bridge.ts',
+        'src/viewport-presets.ts',
+      ],
       exclude: ['src/**/*.d.ts'],
       reporter: ['text', 'json-summary', 'lcov'],
       reportsDirectory: 'coverage/ui',

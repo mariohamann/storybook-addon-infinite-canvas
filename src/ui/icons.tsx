@@ -72,3 +72,12 @@ export function ReloadIcon(props: IconProps) {
     </BaseIcon>
   );
 }
+
+export function FitToContentIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <rect x="3.25" y="2" width="9.5" height="12" rx="2" />
+      <path d="M6.25 9.25 8 11l1.75-1.75" />
+    </BaseIcon>
+  );
+}

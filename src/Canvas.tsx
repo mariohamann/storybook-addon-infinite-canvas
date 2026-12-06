@@ -210,7 +210,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
         overflow: 'visible',
       }}
     >
-      <div className="sc-card-wrap">
+      <div className="sc-card-wrap" data-sc-shape-id={shape.id}>
         <div
           className="sc-card-frame-header"
           data-selected={isSelected ? 'true' : undefined}

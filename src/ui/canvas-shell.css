@@ -1398,6 +1398,7 @@
 }
 
 .sc-card-frame-body--spec {
+  position: relative;
   padding: 24px 28px;
   background: var(--sc-surface-elevated);
 }

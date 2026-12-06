@@ -418,12 +418,7 @@ export function EditorToolbar({
         <div className="sc-sep-v" />
 
         {/* Group 4: Storybook Story, Media, Undo/Redo */}
-        <ScButton
-          variant="subtle"
-          aria-label="Add story"
-          tooltip="Add Storybook story"
-          onClick={onAddStory}
-        >
+        <ScButton aria-label="Add story" tooltip="Add Storybook story" onClick={onAddStory}>
           <span style={{ color: 'var(--sc-accent)', display: 'inline-flex' }}>
             <StorybookIcon size={14} />
           </span>

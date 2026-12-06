@@ -10,6 +10,7 @@ export const DEFAULT_SPEC_MARKDOWN =
 export const ExpandSpecContext = createContext<(shapeId: TLSpecShape['id']) => void>(() => {});
 
 export function SpecCardView({
+  shapeId,
   title,
   markdown,
   w,
@@ -19,6 +20,7 @@ export function SpecCardView({
   onSelect,
   onExpand,
 }: {
+  shapeId?: string;
   title: string;
   markdown: string;
   w: number;
@@ -42,7 +44,7 @@ export function SpecCardView({
         };
 
   return (
-    <div className="sc-card-wrap">
+    <div className="sc-card-wrap" data-sc-shape-id={shapeId}>
       <div
         className="sc-card-frame-header"
         data-selected={selected ? 'true' : undefined}
@@ -138,6 +140,7 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
       }}
     >
       <SpecCardView
+        shapeId={shape.id}
         title={shape.props.title}
         markdown={shape.props.markdown}
         w={shape.props.w}

@@ -22,10 +22,11 @@ import {
   useActions,
   useEditor,
   useValue,
+  type TLShape,
   type TLShapeId,
 } from 'tldraw';
 import { VIEWPORT_PRESETS } from '../shell/RightDrawer.tsx';
-import { ExpandIcon } from '../ui/icons.tsx';
+import { ExpandIcon, FitToContentIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -62,6 +63,86 @@ const SIZE_OPTIONS = ['s', 'm', 'l', 'xl'] as const;
 const FONT_OPTIONS = ['sans', 'draw', 'serif', 'mono'] as const;
 const ALIGN_OPTIONS = ['start', 'middle', 'end'] as const;
 const ARROWHEAD_OPTIONS = ['none', 'arrow', 'triangle', 'dot', 'diamond', 'bar'] as const;
+
+function escapeAttrValue(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function measureFittedHeight(
+  shape: TLShape,
+  isStoryEmbed: (url: string) => boolean,
+): number | null {
+  const selector = `[data-sc-shape-id="${escapeAttrValue(shape.id)}"]`;
+
+  if ((shape.type as string) === 'spec') {
+    const body = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-body--spec`);
+    if (body) {
+      const style = window.getComputedStyle(body);
+      const padBottom = Number.parseFloat(style.paddingBottom) || 24;
+      let maxBottom = 0;
+      for (const child of Array.from(body.children)) {
+        const el = child as HTMLElement;
+        maxBottom = Math.max(maxBottom, el.offsetTop + el.offsetHeight);
+      }
+      const measured = Math.max(maxBottom + padBottom, body.scrollHeight);
+      if (measured > 0) {
+        return Math.max(160, Math.min(2400, Math.ceil(measured) + 2));
+      }
+    }
+    const specProps = shape.props as { markdown?: string };
+    const lines = (specProps.markdown ?? '').split('\n');
+    return Math.max(
+      260,
+      Math.min(1400, 110 + lines.reduce((sum, l) => sum + (l.startsWith('#') ? 38 : 26), 0)),
+    );
+  }
+
+  if (
+    shape.type === 'embed' &&
+    typeof shape.props.url === 'string' &&
+    isStoryEmbed(shape.props.url)
+  ) {
+    const iframe = document.querySelector<HTMLIFrameElement>(`${selector} iframe`);
+    if (!iframe) return null;
+    try {
+      const doc = iframe.contentDocument;
+      const win = doc?.defaultView;
+      if (!doc || !win) return null;
+      const root = doc.getElementById('storybook-root') ?? doc.body;
+      if (!root) return null;
+      const bodyStyle = win.getComputedStyle(doc.body);
+      const padBottom = Number.parseFloat(bodyStyle.paddingBottom) || 0;
+      const frameH = iframe.clientHeight || shape.props.h;
+      const docScrollH = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      let measured = 0;
+      if (docScrollH > frameH + 2) {
+        measured = docScrollH;
+      } else {
+        const rootRect = root.getBoundingClientRect();
+        measured = Math.max(root.scrollHeight, rootRect.bottom) + padBottom;
+        if (measured >= frameH - 2 && root.children.length > 0) {
+          let maxChildBottom = 0;
+          for (const child of Array.from(root.children)) {
+            const rect = child.getBoundingClientRect();
+            if (rect.height > 0) {
+              maxChildBottom = Math.max(maxChildBottom, rect.bottom);
+            }
+          }
+          if (maxChildBottom > 0) {
+            measured = maxChildBottom + padBottom;
+          }
+        }
+      }
+      if (measured > 0) {
+        return Math.max(120, Math.min(2400, Math.ceil(measured) + 2));
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  return null;
+}
 
 export function SelectionToolbar({
   isStoryEmbed,
@@ -134,6 +215,31 @@ export function SelectionToolbar({
   const anyLocked = selectedShapes.some((shape) => shape.isLocked);
   const selectedIds = selectedShapes.map((shape) => shape.id);
 
+  const isFittableShape = (shape: TLShape) =>
+    (shape.type as string) === 'spec' ||
+    (shape.type === 'embed' &&
+      typeof shape.props.url === 'string' &&
+      isStoryEmbed(shape.props.url));
+
+  const fittableShapes = selectedShapes.filter(isFittableShape);
+
+  const fitShapesToContent = (shapes: TLShape[]) => {
+    const updates: Parameters<typeof editor.updateShapes>[0] = [];
+    for (const shape of shapes) {
+      const nextH = measureFittedHeight(shape, isStoryEmbed);
+      if (nextH !== null) {
+        updates.push({
+          id: shape.id,
+          type: shape.type,
+          props: { h: nextH } as never,
+        });
+      }
+    }
+    if (updates.length === 0) return;
+    editor.markHistoryStoppingPoint('fit to content');
+    editor.updateShapes(updates);
+  };
+
   const runAction = (id: string) => {
     actions[id]?.onSelect('quick-actions');
   };
@@ -146,11 +252,7 @@ export function SelectionToolbar({
 
     return wrapAnchored(
       <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Story frame actions">
-        <ScButton
-          variant="subtle"
-          tooltip="Change story"
-          onClick={() => onChangeStory(onlyShape.id)}
-        >
+        <ScButton tooltip="Change story" onClick={() => onChangeStory(onlyShape.id)}>
           <span style={{ maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {displayName}
           </span>
@@ -188,6 +290,14 @@ export function SelectionToolbar({
           </ScDropdownMenuContent>
         </ScDropdownMenu>
 
+        <ScButton
+          tooltip="Resize frame height to fit story content"
+          onClick={() => fitShapesToContent([onlyShape])}
+        >
+          <FitToContentIcon size={14} />
+          <span>Fit to content</span>
+        </ScButton>
+
         <a
           className="sc-btn sc-btn--icon"
           href={getStoryHref(url)}
@@ -199,11 +309,7 @@ export function SelectionToolbar({
           <ShareAltIcon size={13} />
         </a>
 
-        <ScButton
-          variant="subtle"
-          tooltip="Expand story full-screen"
-          onClick={() => onExpandShape(onlyShape.id)}
-        >
+        <ScButton tooltip="Expand story full-screen" onClick={() => onExpandShape(onlyShape.id)}>
           <ExpandIcon size={13} />
           <span>Expand</span>
         </ScButton>
@@ -243,23 +349,14 @@ export function SelectionToolbar({
 
   if (onlyShape && (onlyShape.type as string) === 'spec') {
     const specProps = onlyShape.props as { title?: string; file?: string; markdown?: string };
-    const fitSpecToContent = () => {
-      const lines = (specProps.markdown ?? '').split('\n');
-      const estimatedHeight = Math.max(
-        260,
-        Math.min(1400, 110 + lines.reduce((sum, l) => sum + (l.startsWith('#') ? 38 : 26), 0)),
-      );
-      editor.markHistoryStoppingPoint('fit spec to content');
-      editor.updateShape({
-        id: onlyShape.id,
-        type: 'spec' as 'embed',
-        props: { h: estimatedHeight } as never,
-      });
-    };
 
     return wrapAnchored(
       <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Spec document actions">
-        <ScButton variant="subtle" onClick={fitSpecToContent} tooltip="Resize card to fit content">
+        <ScButton
+          onClick={() => fitShapesToContent([onlyShape])}
+          tooltip="Resize card to fit content"
+        >
+          <FitToContentIcon size={14} />
           <span>Fit to content</span>
         </ScButton>
         <ScButton
@@ -325,14 +422,20 @@ export function SelectionToolbar({
 
   return wrapAnchored(
     <div className="sc-pill sc-pill--dark" role="toolbar" aria-label="Selection actions">
-      {/* Multi-selection Tidy Up & Wrap in Section */}
+      {/* Multi-selection Fit to content, Wrap in Section & Tidy Up */}
       {selectedShapes.length >= 2 && (
         <>
-          <ScButton
-            variant="subtle"
-            tooltip="Wrap selection in a Section"
-            onClick={onWrapInSection}
-          >
+          {fittableShapes.length > 0 && (
+            <ScButton
+              tooltip="Resize selected cards to fit content"
+              onClick={() => fitShapesToContent(fittableShapes)}
+            >
+              <FitToContentIcon size={14} />
+              <span>Fit to content</span>
+            </ScButton>
+          )}
+
+          <ScButton tooltip="Wrap selection in a Section" onClick={onWrapInSection}>
             <FolderIcon size={13} />
             <span>Section</span>
           </ScButton>

@@ -17,6 +17,7 @@ import { THEME_EVENT, useCanvasTheme } from '../../src/theme-bridge.ts';
 import {
   ExpandIcon,
   ExternalLinkIcon,
+  FitToContentIcon,
   FullscreenIcon,
   ReloadIcon,
   SpecDocIcon,
@@ -346,6 +347,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       <div>
         <SpecDocIcon />
         <ExpandIcon />
+        <FitToContentIcon />
         <FullscreenIcon />
         <ExternalLinkIcon />
         <ReloadIcon />

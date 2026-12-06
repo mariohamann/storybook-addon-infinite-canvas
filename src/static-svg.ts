@@ -5,6 +5,7 @@ import type {
   StaticBoardPage,
   StaticBounds,
   StaticCommentThread,
+  StaticOutlineItem,
   StaticStoryFrame,
 } from './static-types.ts';
 
@@ -536,15 +537,107 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
         })
         .filter((msg) => msg.text.trim().length > 0);
       if (!messages.length) continue;
+      const anchor = thread.anchor as AnyRecord | undefined;
+      const anchorShapeId =
+        anchor?.type === 'shape' && typeof anchor.shapeId === 'string' ? anchor.shapeId : undefined;
       pageComments.push({
         id: String(thread.id),
         x: point.x,
         y: point.y,
-        resolved: Boolean(thread.resolved),
+        resolved: Boolean(thread.resolved || thread.resolvedAt),
+        anchorShapeId,
         messages,
       });
       includeBounds(point.x - 20, point.y - 20, point.x + 20, point.y + 20);
     }
+
+    const worldByShapeId = new Map(
+      pageShapes.map((entry) => [String(entry.shape.id), entry.world]),
+    );
+    const childrenByParent = new Map<string, AnyRecord[]>();
+    for (const { shape } of pageShapes) {
+      const parentId = String(shape.parentId ?? pageId);
+      const list = childrenByParent.get(parentId) ?? [];
+      list.push(shape);
+      childrenByParent.set(parentId, list);
+    }
+
+    const buildOutline = (parentId: string): StaticOutlineItem[] => {
+      const list = childrenByParent.get(parentId) ?? [];
+      const items: StaticOutlineItem[] = [];
+      for (const shape of list) {
+        const id = String(shape.id);
+        const world = worldByShapeId.get(id);
+        if (!world) continue;
+        const props = (
+          shape.props && typeof shape.props === 'object' ? shape.props : {}
+        ) as AnyRecord;
+        if (shape.type === 'frame') {
+          const w = typeof props.w === 'number' ? props.w : 400;
+          const h = typeof props.h === 'number' ? props.h : 300;
+          const label =
+            typeof props.name === 'string' && props.name.trim() ? props.name.trim() : 'Section';
+          items.push({
+            id,
+            kind: 'section',
+            label,
+            x: world.x,
+            y: world.y,
+            w,
+            h,
+            children: buildOutline(id),
+          });
+        } else if (shape.type === 'embed') {
+          const urlText = typeof props.url === 'string' ? props.url : '';
+          try {
+            const parsed = new URL(urlText);
+            const storyId = parsed.searchParams.get('id');
+            if (parsed.pathname === '/iframe.html' && storyId && /^[a-z0-9-]+$/.test(storyId)) {
+              const w = typeof props.w === 'number' ? props.w : 1100;
+              const h = typeof props.h === 'number' ? props.h : 760;
+              items.push({
+                id,
+                kind: 'story',
+                label: storyId,
+                storyId,
+                x: world.x,
+                y: world.y,
+                w,
+                h,
+              });
+            }
+          } catch {
+            // Skip non-Storybook embeds.
+          }
+        } else {
+          const text = extractShapeText(props).replace(/\s+/g, ' ').trim();
+          const w = typeof props.w === 'number' ? props.w : 200;
+          const h =
+            typeof props.h === 'number'
+              ? props.h
+              : shape.type === 'note'
+                ? 200 + (typeof props.growY === 'number' ? props.growY : 0)
+                : 120;
+          items.push({
+            id,
+            kind: shape.type === 'note' ? 'note' : 'annotation',
+            label:
+              text.slice(0, 48) ||
+              String(shape.type ?? 'Shape')
+                .charAt(0)
+                .toUpperCase() + String(shape.type ?? 'Shape').slice(1),
+            x: world.x,
+            y: world.y,
+            w,
+            h,
+            children: shape.type === 'group' ? buildOutline(id) : undefined,
+          });
+        }
+      }
+      return items;
+    };
+
+    const outline = buildOutline(pageId);
 
     const bounds: StaticBounds = Number.isFinite(minX)
       ? {
@@ -566,6 +659,7 @@ export function boardStoreToStaticData(store: Record<string, unknown>): StaticBo
       bounds,
       svg,
       frames,
+      outline,
       comments: pageComments,
     };
   });

@@ -27,7 +27,20 @@ export interface StaticCommentThread {
   x: number;
   y: number;
   resolved: boolean;
+  anchorShapeId?: string;
   messages: StaticCommentMessage[];
+}
+
+export interface StaticOutlineItem {
+  id: string;
+  kind: 'section' | 'story' | 'note' | 'annotation';
+  label: string;
+  storyId?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  children?: StaticOutlineItem[];
 }
 
 export interface StaticBoardPage {
@@ -37,6 +50,7 @@ export interface StaticBoardPage {
   bounds: StaticBounds;
   svg: string;
   frames: StaticStoryFrame[];
+  outline: StaticOutlineItem[];
   comments: StaticCommentThread[];
 }
 

@@ -2,7 +2,9 @@
 
 Storybook addon for arranging, annotating, and reviewing live Storybook stories on a collaborative [tldraw](https://tldraw.dev/) canvas—with a local JSON board, CLI, stdio MCP server, and installable agent skill.
 
-Place and resize interactive story frames, draw annotations, and discuss them in anchored comment threads. Browsers connected to the same local Storybook room share changes.
+Place and resize interactive story frames, organize them in sections, draw annotations, and discuss them in anchored comment threads. Browsers connected to the same local Storybook room share changes.
+
+The canvas opens with floating navigation and collaboration controls (press `⌘\` / `Ctrl+\` to toggle the Pages/Outline/Stories sidebar and Review & Specs drawer), and inherits Storybook's active theme tokens and typography automatically.
 
 ## Requirements
 

@@ -1,0 +1,570 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  commentsHidden,
+  focusThread,
+  getLiveComments,
+  getLiveCommentThreads,
+  openThreadId,
+  reopenThread,
+  resolveThread,
+  richTextToPlaintext,
+} from '@tldraw/commenting';
+import {
+  createShapeId,
+  DefaultMinimap,
+  getIndexBetween,
+  getUserPreferences,
+  PageRecordType,
+  useActions,
+  useEditor,
+  useValue,
+  type TLPageId,
+  type TLShape,
+  type TLShapeId,
+  type TLUserId,
+} from 'tldraw';
+import { CanvasShell } from '../shell/CanvasShell.tsx';
+import type {
+  CanvasShellModel,
+  ShellCommentThread,
+  ShellOutlineItem,
+  ShellPageItem,
+  ShellSelectedStorySpec,
+  ShellStoryCatalogEntry,
+} from '../shell/types.ts';
+import type { CanvasColorMode } from '../theme-bridge.ts';
+import { EditorMainMenu } from './EditorMainMenu.tsx';
+import { EditorToolbar } from './EditorToolbar.tsx';
+import { SelectionToolbar } from './SelectionToolbar.tsx';
+
+export interface EditorShellOverlayProps {
+  stories: ShellStoryCatalogEntry[];
+  portalContainer: HTMLElement | null;
+  status: { state: 'connected' | 'saving' | 'error'; message: string };
+  themeMode: CanvasColorMode;
+  isStoryEmbed: (url: string) => boolean;
+  storyUrl: (storyId: string) => string;
+  storyManagerHref: (storyId: string) => string;
+  storyDisplayName: (story: ShellStoryCatalogEntry) => string;
+  onOpenStoryPicker: (shapeId?: TLShapeId) => void;
+}
+
+function getStoryIdFromUrl(url: string): string | null {
+  try {
+    return new URL(url).searchParams.get('id');
+  } catch {
+    return null;
+  }
+}
+
+function getShapeTextPreview(shape: TLShape): string {
+  const props = shape.props as Record<string, unknown>;
+  if (typeof props.name === 'string' && props.name.trim()) return props.name.trim();
+  if (props.richText && typeof props.richText === 'object') {
+    const plain = richTextToPlaintext(props.richText as Parameters<typeof richTextToPlaintext>[0])
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (plain) return plain.slice(0, 48);
+  }
+  if (typeof props.text === 'string' && props.text.trim()) {
+    return props.text.replace(/\s+/g, ' ').trim().slice(0, 48);
+  }
+  return shape.type.charAt(0).toUpperCase() + shape.type.slice(1);
+}
+
+export function EditorShellOverlay({
+  stories,
+  portalContainer,
+  status,
+  themeMode,
+  isStoryEmbed,
+  storyUrl,
+  storyManagerHref,
+  storyDisplayName,
+  onOpenStoryPicker,
+}: EditorShellOverlayProps) {
+  const editor = useEditor();
+  const actions = useActions();
+  const [showAnnotations, setShowAnnotations] = useState(false);
+  const [minimapVisible, setMinimapVisible] = useState(false);
+  const [storiesTabSignal, setStoriesTabSignal] = useState(0);
+  const [specsTabSignal, setSpecsTabSignal] = useState(0);
+
+  // Sync Storybook's resolved theme mode into tldraw when colorScheme is 'system' or matches previous mode.
+  useEffect(() => {
+    const current = editor.user.getUserPreferences().colorScheme;
+    if (!current || current === 'system' || current !== themeMode) {
+      editor.user.updateUserPreferences({ colorScheme: themeMode });
+    }
+  }, [editor, themeMode]);
+
+  const storyMap = new Map(stories.map((story) => [story.id, story]));
+
+  const resolveStoryLabel = useCallback(
+    (url: string) => {
+      const id = getStoryIdFromUrl(url);
+      const story = id ? storyMap.get(id) : undefined;
+      return story ? storyDisplayName(story) : (id ?? 'Story');
+    },
+    [storyDisplayName, storyMap],
+  );
+
+  const resolveStoryHref = useCallback(
+    (url: string) => {
+      const id = getStoryIdFromUrl(url);
+      return id ? storyManagerHref(id) : url;
+    },
+    [storyManagerHref],
+  );
+
+  const activePageId = useValue('active page', () => editor.getCurrentPageId(), [editor]);
+  const zoomPercent = useValue('zoom', () => editor.getZoomLevel() * 100, [editor]);
+  const gridMode = useValue('grid', () => editor.getInstanceState().isGridMode, [editor]);
+  const snapMode = useValue('snap', () => editor.user.getIsSnapMode(), [editor]);
+  const followingUserId = useValue(
+    'following user',
+    () => editor.getInstanceState().followingUserId,
+    [editor],
+  );
+
+  const collaborators = useValue(
+    'collaborators',
+    () =>
+      editor.getCollaborators().map((presence) => ({
+        id: presence.userId,
+        name: presence.userName || 'Collaborator',
+        color: presence.color || '#006DEB',
+        following: followingUserId === presence.userId,
+      })),
+    [editor, followingUserId],
+  );
+
+  const pages: ShellPageItem[] = useValue(
+    'shell pages',
+    () => {
+      const allThreads = getLiveCommentThreads(editor);
+      return editor.getPages().map((page) => {
+        const shapeIds = [...editor.getPageShapeIds(page.id)];
+        let frameCount = 0;
+        for (const id of shapeIds) {
+          const shape = editor.getShape(id);
+          if (shape?.type === 'embed' && isStoryEmbed(shape.props.url)) frameCount += 1;
+        }
+        const commentCount = allThreads.filter(
+          (thread) => thread.pageId === page.id && !thread.resolved,
+        ).length;
+        return {
+          id: page.id,
+          name: page.name,
+          frameCount,
+          commentCount,
+        };
+      });
+    },
+    [editor, isStoryEmbed],
+  );
+
+  const hiddenComments = useValue('comments hidden', () => commentsHidden.get(editor), [editor]);
+  const currentOpenThreadId = useValue('open thread id', () => openThreadId.get(editor), [editor]);
+
+  const pageThreads: ShellCommentThread[] = useValue(
+    'page comments',
+    () => {
+      const user = getUserPreferences();
+      const threads = getLiveCommentThreads(editor).filter(
+        (thread) => thread.pageId === activePageId,
+      );
+      const allComments = getLiveComments(editor);
+      return threads.map((thread) => {
+        const threadMessages = allComments
+          .filter((c) => c.threadId === thread.id)
+          .sort((a, b) => a.createdAt - b.createdAt)
+          .map((c) => ({
+            id: c.id,
+            author:
+              c.authorId === 'canvas-agent'
+                ? 'Agent'
+                : c.authorId === user.id
+                  ? user.name || 'You'
+                  : c.authorId,
+            isAgent: c.authorId === 'canvas-agent',
+            text: richTextToPlaintext(c.body),
+            createdAt: c.createdAt,
+          }));
+        let anchorLabel: string | undefined;
+        let anchorStoryId: string | undefined;
+        if (thread.anchor.type === 'shape') {
+          const shape = editor.getShape(thread.anchor.shapeId);
+          if (shape?.type === 'embed' && isStoryEmbed(shape.props.url)) {
+            anchorStoryId = getStoryIdFromUrl(shape.props.url) ?? undefined;
+            anchorLabel = resolveStoryLabel(shape.props.url);
+          } else if (shape) {
+            anchorLabel = getShapeTextPreview(shape);
+          }
+        }
+        return {
+          id: thread.id,
+          resolved: Boolean(thread.resolved),
+          anchorLabel,
+          anchorStoryId,
+          messages: threadMessages,
+        };
+      });
+    },
+    [editor, activePageId, isStoryEmbed, resolveStoryLabel],
+  );
+
+  const outline: ShellOutlineItem[] = useValue(
+    'board outline',
+    () => {
+      const selectedSet = new Set(editor.getSelectedShapeIds());
+      const buildChildren = (parentId: TLPageId | TLShapeId): ShellOutlineItem[] => {
+        const ids = editor.getSortedChildIdsForParent(parentId);
+        const items: ShellOutlineItem[] = [];
+        for (const id of ids) {
+          const shape = editor.getShape(id);
+          if (!shape) continue;
+          if (shape.type === 'frame') {
+            const name =
+              typeof shape.props.name === 'string' && shape.props.name.trim()
+                ? shape.props.name.trim()
+                : 'Section';
+            items.push({
+              id: shape.id,
+              kind: 'section',
+              label: name,
+              selected: selectedSet.has(shape.id),
+              locked: shape.isLocked,
+              children: buildChildren(shape.id),
+            });
+          } else if (shape.type === 'embed' && isStoryEmbed(shape.props.url)) {
+            const storyId = getStoryIdFromUrl(shape.props.url) ?? undefined;
+            items.push({
+              id: shape.id,
+              kind: 'story',
+              label: resolveStoryLabel(shape.props.url),
+              meta: `${Math.round(shape.props.w)}×${Math.round(shape.props.h)}`,
+              storyId,
+              selected: selectedSet.has(shape.id),
+              locked: shape.isLocked,
+            });
+          } else if (showAnnotations) {
+            items.push({
+              id: shape.id,
+              kind: shape.type === 'note' ? 'note' : 'annotation',
+              label: getShapeTextPreview(shape),
+              selected: selectedSet.has(shape.id),
+              locked: shape.isLocked,
+              children: shape.type === 'group' ? buildChildren(shape.id) : undefined,
+            });
+          }
+        }
+        return items;
+      };
+      return buildChildren(activePageId);
+    },
+    [editor, activePageId, showAnnotations, isStoryEmbed, resolveStoryLabel],
+  );
+
+  const selectedStory: ShellSelectedStorySpec | null = useValue(
+    'selected story spec',
+    () => {
+      const shape = editor.getOnlySelectedShape();
+      if (!shape || shape.type !== 'embed' || !isStoryEmbed(shape.props.url)) return null;
+      const storyId = getStoryIdFromUrl(shape.props.url);
+      if (!storyId) return null;
+      const entry = storyMap.get(storyId);
+      const displayName = entry ? storyDisplayName(entry) : storyId;
+      const anchoredComments = pageThreads.filter(
+        (thread) =>
+          thread.anchorStoryId === storyId ||
+          getLiveCommentThreads(editor).some(
+            (raw) =>
+              raw.id === thread.id &&
+              raw.anchor.type === 'shape' &&
+              raw.anchor.shapeId === shape.id,
+          ),
+      );
+      return {
+        shapeId: shape.id,
+        storyId,
+        title: entry?.title ?? storyId,
+        name: entry?.name ?? storyId,
+        displayName,
+        w: shape.props.w,
+        h: shape.props.h,
+        x: shape.x,
+        y: shape.y,
+        locked: shape.isLocked,
+        storyHref: storyManagerHref(storyId),
+        anchoredComments,
+      };
+    },
+    [editor, isStoryEmbed, pageThreads, storyDisplayName, storyManagerHref, storyMap],
+  );
+
+  const nextInsertionPoint = useCallback(() => {
+    const existing = editor.getCurrentPageShapes();
+    if (!existing.length) return { x: 0, y: 0 };
+    const rightEdge = Math.max(
+      ...existing.map((shape) => {
+        const bounds = editor.getShapePageBounds(shape.id);
+        return bounds ? bounds.maxX : shape.x;
+      }),
+    );
+    return { x: rightEdge + 80, y: 0 };
+  }, [editor]);
+
+  const handleInsertStory = useCallback(
+    (storyId: string) => {
+      const { x, y } = nextInsertionPoint();
+      const id = createShapeId();
+      editor.markHistoryStoppingPoint('insert story');
+      editor.createShape({
+        id,
+        type: 'embed',
+        x,
+        y,
+        props: { url: storyUrl(storyId), w: 1100, h: 760 },
+      });
+      editor.select(id);
+      editor.zoomToSelection({ animation: { duration: 220 } });
+    },
+    [editor, nextInsertionPoint, storyUrl],
+  );
+
+  const handleInsertResponsiveTrio = useCallback(
+    (storyId: string) => {
+      const { x, y } = nextInsertionPoint();
+      const entry = storyMap.get(storyId);
+      const sectionName = entry ? storyDisplayName(entry) : storyId;
+      const pad = 48;
+      const gap = 40;
+      const presets = [
+        { w: 390, h: 844 },
+        { w: 768, h: 1024 },
+        { w: 1280, h: 800 },
+      ];
+      const totalW = presets.reduce((sum, p) => sum + p.w, 0) + gap * 2 + pad * 2;
+      const maxH = Math.max(...presets.map((p) => p.h)) + pad * 2;
+      const frameId = createShapeId();
+
+      editor.markHistoryStoppingPoint('insert responsive trio');
+      editor.createShape({
+        id: frameId,
+        type: 'frame',
+        x,
+        y,
+        props: { name: sectionName, w: totalW, h: maxH },
+      });
+      let cursorX = pad;
+      for (const preset of presets) {
+        editor.createShape({
+          id: createShapeId(),
+          type: 'embed',
+          parentId: frameId,
+          x: cursorX,
+          y: pad,
+          props: { url: storyUrl(storyId), w: preset.w, h: preset.h },
+        });
+        cursorX += preset.w + gap;
+      }
+      editor.select(frameId);
+      editor.zoomToSelection({ animation: { duration: 240 } });
+    },
+    [editor, nextInsertionPoint, storyDisplayName, storyMap, storyUrl],
+  );
+
+  const handleWrapInSection = useCallback(() => {
+    const selectedIds = editor.getSelectedShapeIds();
+    if (!selectedIds.length) return;
+    const bounds = editor.getSelectionPageBounds();
+    if (!bounds) return;
+    const pad = 40;
+    const frameId = createShapeId();
+    editor.markHistoryStoppingPoint('wrap in section');
+    editor.createShape({
+      id: frameId,
+      type: 'frame',
+      x: bounds.minX - pad,
+      y: bounds.minY - pad,
+      props: {
+        name: 'Section',
+        w: bounds.width + pad * 2,
+        h: bounds.height + pad * 2,
+      },
+    });
+    editor.reparentShapes(selectedIds, frameId);
+    editor.select(frameId);
+  }, [editor]);
+
+  const handleCreatePage = useCallback(() => {
+    const currentPages = editor.getPages();
+    const id = PageRecordType.createId();
+    editor.markHistoryStoppingPoint('create page');
+    editor.createPage({ name: `Page ${currentPages.length + 1}`, id });
+    editor.setCurrentPage(id);
+  }, [editor]);
+
+  const handleMovePage = useCallback(
+    (pageId: string, direction: 'up' | 'down') => {
+      const list = editor.getPages();
+      const idx = list.findIndex((p) => p.id === pageId);
+      if (idx < 0) return;
+      const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= list.length) return;
+      const below = direction === 'up' ? list[targetIdx - 1]?.index : list[targetIdx]?.index;
+      const above = direction === 'up' ? list[targetIdx]?.index : list[targetIdx + 1]?.index;
+      const nextIndex = getIndexBetween(below, above);
+      editor.markHistoryStoppingPoint('reorder page');
+      editor.updatePage({ id: pageId as TLPageId, index: nextIndex });
+    },
+    [editor],
+  );
+
+  const openCommentCount = pageThreads.filter((t) => !t.resolved).length;
+
+  const model: CanvasShellModel = {
+    mode: 'edit',
+    boardTitle: 'Stories Canvas',
+    pages,
+    activePageId,
+    onSelectPage: (pageId) => editor.setCurrentPage(pageId as TLPageId),
+    onCreatePage: handleCreatePage,
+    onRenamePage: (pageId, name) => editor.renamePage(pageId as TLPageId, name),
+    onDuplicatePage: (pageId) => editor.duplicatePage(pageId as TLPageId),
+    onDeletePage: (pageId) => editor.deletePage(pageId as TLPageId),
+    onMovePage: handleMovePage,
+
+    outline,
+    showAnnotationsInOutline: showAnnotations,
+    onToggleAnnotationsInOutline: () => setShowAnnotations((prev) => !prev),
+    onFocusOutlineItem: (item) => {
+      const shapeId = item.id as TLShapeId;
+      editor.select(shapeId);
+      editor.zoomToSelection({ animation: { duration: 220 } });
+    },
+    onToggleLockItem: (id) => editor.toggleLock([id as TLShapeId]),
+    onDeleteOutlineItem: (id) => editor.deleteShapes([id as TLShapeId]),
+
+    stories,
+    onInsertStory: handleInsertStory,
+    onInsertResponsiveTrio: handleInsertResponsiveTrio,
+
+    selectedStory,
+    onResizeSelectedStory: (w, h) => {
+      if (!selectedStory) return;
+      editor.markHistoryStoppingPoint('resize story');
+      editor.updateShape({
+        id: selectedStory.shapeId as TLShapeId,
+        type: 'embed',
+        props: { w, h },
+      });
+    },
+    onChangeSelectedStory: (shapeId) => onOpenStoryPicker(shapeId as TLShapeId),
+    onToggleLockSelectedStory: (shapeId) => editor.toggleLock([shapeId as TLShapeId]),
+
+    zoomPercent,
+    onZoomIn: () =>
+      editor.zoomIn(editor.getViewportScreenCenter(), { animation: { duration: 180 } }),
+    onZoomOut: () =>
+      editor.zoomOut(editor.getViewportScreenCenter(), { animation: { duration: 180 } }),
+    onZoom100: () =>
+      editor.resetZoom(editor.getViewportScreenCenter(), { animation: { duration: 180 } }),
+    onZoomFit: () => editor.zoomToFit({ animation: { duration: 220 } }),
+    onZoomSelection: () => editor.zoomToSelection({ animation: { duration: 220 } }),
+    minimapVisible,
+    onToggleMinimap: () => setMinimapVisible((prev) => !prev),
+
+    comments: pageThreads,
+    activeCommentId: currentOpenThreadId,
+    commentsHidden: hiddenComments,
+    onToggleCommentsHidden: () => commentsHidden.set(editor, !hiddenComments),
+    onSelectComment: (threadId) => {
+      const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
+      if (raw) {
+        if (commentsHidden.get(editor)) commentsHidden.set(editor, false);
+        openThreadId.set(editor, raw.id);
+        focusThread(editor, raw);
+      }
+    },
+    onResolveComment: (threadId) => {
+      const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
+      if (raw) resolveThread(editor, raw, getUserPreferences().id);
+    },
+    onReopenComment: (threadId) => {
+      const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
+      if (raw) reopenThread(editor, raw);
+    },
+
+    status,
+    collaborators,
+    onFollowCollaborator: (userId) => {
+      if (followingUserId === userId) {
+        editor.stopFollowingUser();
+      } else {
+        editor.startFollowingUser(userId as TLUserId);
+      }
+    },
+
+    onExportPng: () => actions['export-all-as-png']?.onSelect('menu'),
+    onExportSvg: () => actions['export-all-as-svg']?.onSelect('menu'),
+    gridMode,
+    onToggleGrid: () => actions['toggle-grid']?.onSelect('menu'),
+    snapMode,
+    onToggleSnap: () => actions['toggle-snap-mode']?.onSelect('menu'),
+
+    mainMenuTrigger: (
+      <EditorMainMenu
+        onOpenStories={() => setStoriesTabSignal((n) => n + 1)}
+        onWrapInSection={handleWrapInSection}
+        onToggleMinimap={() => setMinimapVisible((prev) => !prev)}
+        minimapVisible={minimapVisible}
+      />
+    ),
+    toolbarSlot: (
+      <EditorToolbar
+        onAddStory={() => setStoriesTabSignal((n) => n + 1)}
+        openCommentCount={openCommentCount}
+      />
+    ),
+    selectionBarSlot: (
+      <SelectionToolbar
+        isStoryEmbed={isStoryEmbed}
+        getStoryDisplayName={resolveStoryLabel}
+        getStoryHref={resolveStoryHref}
+        onChangeStory={(shapeId) => onOpenStoryPicker(shapeId)}
+        onOpenSpecs={() => setSpecsTabSignal((n) => n + 1)}
+        onWrapInSection={handleWrapInSection}
+      />
+    ),
+  };
+
+  return (
+    <>
+      <CanvasShell
+        model={model}
+        portalContainer={portalContainer}
+        requestStoriesTabSignal={storiesTabSignal}
+        requestSpecsTabSignal={specsTabSignal}
+      />
+      {minimapVisible && (
+        <div
+          className="sc-interactive"
+          style={{
+            position: 'fixed',
+            right: 12,
+            bottom: 12,
+            zIndex: 355,
+            borderRadius: 'var(--sc-radius-md)',
+            overflow: 'hidden',
+            boxShadow: 'var(--sc-shadow-pill)',
+            background: 'var(--sc-surface-elevated)',
+          }}
+        >
+          <DefaultMinimap />
+        </div>
+      )}
+    </>
+  );
+}

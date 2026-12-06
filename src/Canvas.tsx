@@ -1,24 +1,16 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { CanvasComments, commentTools, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
-import { StorybookIcon } from '@storybook/icons';
 import {
-  AssetToolbarItem,
   commentSchemaRecords,
-  CommentToolbarItem,
   DEFAULT_EMBED_DEFINITIONS,
   DefaultContextMenu,
   DefaultContextMenuContent,
-  DefaultQuickActions,
-  DefaultToolbar,
   EmbedShapeUtil,
   getUserPreferences,
   inlineBase64AssetStore,
   loadSnapshot,
-  HandToolbarItem,
-  SelectToolbarItem,
   Tldraw,
-  ToolbarItem,
   TldrawUiButton,
   TldrawUiButtonLabel,
   TldrawUiDialogBody,
@@ -27,7 +19,6 @@ import {
   TldrawUiDialogHeader,
   TldrawUiDialogTitle,
   TldrawUiMenuGroup,
-  TldrawUiMenuActionItem,
   TldrawUiMenuItem,
   TldrawUiSelect,
   TldrawUiSelectContent,
@@ -36,7 +27,6 @@ import {
   TldrawUiSelectValue,
   useDialogs,
   useEditor,
-  useReadonly,
   useValue,
   type Editor,
   type TLEditorSnapshot,
@@ -47,9 +37,11 @@ import {
 } from 'tldraw';
 import 'tldraw/tldraw.css';
 import '@tldraw/commenting/commenting.css';
-import { resolveCanvasFontFamily } from './font.ts';
+import './ui/canvas-shell.css';
+import { EditorShellOverlay } from './editor/EditorShellOverlay.tsx';
 import { preventBrowserPinch } from './pinch.ts';
 import { isEmbeddableStory } from './story-catalog.ts';
+import { themeTokensToStyle, useCanvasTheme, type CanvasColorMode } from './theme-bridge.ts';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
 
 type StoryEntry = { id: string; title: string; name: string };
@@ -74,26 +66,67 @@ const localStorybookOrigins = new Set([
 const storybookHosts = [...new Set([storybookHost, '127.0.0.1:6006', 'localhost:6006'])];
 const sessionStorageKey = 'stories-canvas-session-v1';
 
-function Comments() {
+interface CanvasOverlayContextValue {
+  stories: StoryEntry[];
+  portalContainer: HTMLElement | null;
+  status: { state: 'connected' | 'saving' | 'error'; message: string };
+  themeMode: CanvasColorMode;
+}
+
+const CanvasOverlayContext = createContext<CanvasOverlayContextValue>({
+  stories: [],
+  portalContainer: null,
+  status: { state: 'connected', message: 'Connected' },
+  themeMode: 'light',
+});
+
+function storyManagerHref(storyId: string) {
+  const url = new URL('/', storybookOrigin);
+  url.searchParams.set('path', `/story/${storyId}`);
+  return url.href;
+}
+
+function isStoryEmbedUrl(url: string): boolean {
+  return Boolean(storybookEmbed.toEmbedUrl(url));
+}
+
+function CanvasInFront() {
+  const { stories, portalContainer, status, themeMode } = useContext(CanvasOverlayContext);
+  const { addDialog } = useDialogs();
   const user = getUserPreferences();
   return (
-    <CanvasComments
-      currentUserId={user.id}
-      resolveAuthor={(id) =>
-        id === 'canvas-agent'
-          ? { name: 'Agent', color: '#0B41CD' }
-          : id === user.id
-            ? { name: user.name || 'Local reviewer', color: user.color ?? undefined }
-            : undefined
-      }
-    />
+    <>
+      <CanvasComments
+        currentUserId={user.id}
+        resolveAuthor={(id) =>
+          id === 'canvas-agent'
+            ? { name: 'Agent', color: '#0B41CD' }
+            : id === user.id
+              ? { name: user.name || 'Local reviewer', color: user.color ?? undefined }
+              : undefined
+        }
+      />
+      <EditorShellOverlay
+        stories={stories}
+        portalContainer={portalContainer}
+        status={status}
+        themeMode={themeMode}
+        isStoryEmbed={isStoryEmbedUrl}
+        storyUrl={storyUrl}
+        storyManagerHref={storyManagerHref}
+        storyDisplayName={storyDisplayName}
+        onOpenStoryPicker={(shapeId) =>
+          addDialog({
+            component: (props) => <StoryPicker {...props} shapeId={shapeId} />,
+          })
+        }
+      />
+    </>
   );
 }
 
-const StoryCatalogContext = createContext<StoryEntry[]>([]);
-
 function StoryLabel({ shape }: { shape: TLEmbedShape }) {
-  const stories = useContext(StoryCatalogContext);
+  const { stories } = useContext(CanvasOverlayContext);
   if (!storybookEmbed.toEmbedUrl(shape.props.url)) return null;
   const id = new URL(shape.props.url).searchParams.get('id');
   const story = stories.find((entry) => entry.id === id);
@@ -120,83 +153,6 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
       </>
     );
   }
-}
-
-function DrawingToolbar() {
-  const { addDialog } = useDialogs();
-  const editor = useEditor();
-  return (
-    <DefaultToolbar>
-      <SelectToolbarItem />
-      <HandToolbarItem />
-      <CommentToolbarItem />
-      <TldrawUiMenuItem
-        id="add-story"
-        icon={
-          <div className="storybook-tool-icon">
-            <StorybookIcon size={20} />
-          </div>
-        }
-        label="tool.add-story"
-        onSelect={() => {
-          const trigger = editor
-            .getContainer()
-            .querySelector<HTMLButtonElement>('[data-testid="tools.add-story"]');
-          addDialog({
-            component: StoryPicker,
-            onClose: () => window.requestAnimationFrame(() => trigger?.focus()),
-          });
-        }}
-      />
-      {['draw', 'eraser', 'arrow', 'text', 'note'].map((tool) => (
-        <ToolbarItem key={tool} tool={tool} />
-      ))}
-      <AssetToolbarItem />
-      {[
-        'rectangle',
-        'ellipse',
-        'triangle',
-        'diamond',
-        'hexagon',
-        'oval',
-        'rhombus',
-        'star',
-        'cloud',
-        'heart',
-        'x-box',
-        'check-box',
-        'arrow-left',
-        'arrow-up',
-        'arrow-down',
-        'arrow-right',
-        'line',
-        'highlight',
-        'laser',
-        'frame',
-      ].map((tool) => (
-        <ToolbarItem key={tool} tool={tool} />
-      ))}
-    </DefaultToolbar>
-  );
-}
-
-function CanvasQuickActions() {
-  const editor = useEditor();
-  const isReadonly = useReadonly();
-  const showActions = useValue(
-    'show quick actions',
-    () => !isReadonly || editor.isInAny('select', 'hand', 'zoom'),
-    [editor, isReadonly],
-  );
-  if (!showActions) return null;
-  return (
-    <DefaultQuickActions>
-      <TldrawUiMenuActionItem actionId="undo" />
-      <TldrawUiMenuActionItem actionId="redo" />
-      <TldrawUiMenuActionItem actionId="delete" />
-      <TldrawUiMenuActionItem actionId="duplicate" />
-    </DefaultQuickActions>
-  );
 }
 
 function CanvasContextMenu() {
@@ -264,10 +220,18 @@ function CanvasContextMenu() {
 }
 
 const canvasComponents = {
-  InFrontOfTheCanvas: Comments,
-  Toolbar: DrawingToolbar,
-  QuickActions: CanvasQuickActions,
+  InFrontOfTheCanvas: CanvasInFront,
   ContextMenu: CanvasContextMenu,
+  MainMenu: null,
+  PageMenu: null,
+  NavigationPanel: null,
+  StylePanel: null,
+  Toolbar: null,
+  QuickActions: null,
+  ActionsMenu: null,
+  HelpMenu: null,
+  ZoomMenu: null,
+  SharePanel: null,
 };
 const canvasOverrides = [
   commentToolOverrides,
@@ -342,7 +306,7 @@ function storyDisplayName(story: StoryEntry) {
 }
 
 function StoryPicker({ onClose, shapeId }: TLUiDialogProps & { shapeId?: TLShapeId }) {
-  const stories = useContext(StoryCatalogContext);
+  const { stories } = useContext(CanvasOverlayContext);
   const editor = useEditor();
   const defaultStory = stories[0]?.id ?? '';
   const [selectedStory, setSelectedStory] = useState(() => {
@@ -429,7 +393,7 @@ export function CanvasRoute() {
   const [session, setSession] = useState<CanvasSession | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
-  const [canvasFont] = useState<string | undefined>(() => resolveCanvasFontFamily());
+  const theme = useCanvasTheme();
 
   useEffect(() => preventBrowserPinch(window.document), []);
 
@@ -483,9 +447,10 @@ export function CanvasRoute() {
   if (error)
     return (
       <main
-        className="canvas-error"
+        className="sc-shell canvas-error"
+        data-theme={theme.mode}
         role="alert"
-        style={canvasFont ? { fontFamily: canvasFont } : undefined}
+        style={themeTokensToStyle(theme)}
       >
         {error}
       </main>
@@ -493,27 +458,29 @@ export function CanvasRoute() {
   if (!ready)
     return (
       <main
-        className="canvas-loading"
+        className="sc-shell canvas-loading"
+        data-theme={theme.mode}
         role="status"
-        style={canvasFont ? { fontFamily: canvasFont } : undefined}
+        style={themeTokensToStyle(theme)}
       >
         Loading canvas and stories…
       </main>
     );
-  return <CanvasWorkspace stories={stories} session={session} canvasFont={canvasFont} />;
+  return <CanvasWorkspace stories={stories} session={session} />;
 }
 
 function CanvasWorkspace({
   stories,
   session,
-  canvasFont,
 }: {
   stories: StoryEntry[];
   session: CanvasSession | null;
-  canvasFont: string | undefined;
 }) {
+  const theme = useCanvasTheme();
+  const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [editorReady, setEditorReady] = useState(false);
-  const [saveState, setSaveState] = useState('Connecting');
+  const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
+  const [saveMessage, setSaveMessage] = useState('Connecting');
   const editorRef = useRef<Editor | null>(null);
   const socketUrl = new URL('/__canvas/sync', storybookOrigin);
   socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -554,7 +521,8 @@ function CanvasWorkspace({
       try {
         localStorage.setItem(sessionStorageKey, JSON.stringify(editor.getSnapshot().session));
       } catch {
-        setSaveState('Could not save your canvas view');
+        setSaveState('error');
+        setSaveMessage('Could not save your canvas view');
       }
     };
     const unsubscribeSession = editor.store.listen(saveSession, {
@@ -575,12 +543,17 @@ function CanvasWorkspace({
         const status = (await response.json()) as { state?: string; error?: string };
         if (!response.ok || status.state === 'error')
           throw new Error(status.error || 'Could not save the Canvas board.');
-        if (active) setSaveState(status.state === 'saving' ? 'Saving' : 'Connected');
+        if (active) {
+          setSaveState(status.state === 'saving' ? 'saving' : 'connected');
+          setSaveMessage(status.state === 'saving' ? 'Saving' : 'Connected');
+        }
       } catch (reason) {
-        if (active)
-          setSaveState(
+        if (active) {
+          setSaveState('error');
+          setSaveMessage(
             `Could not save: ${reason instanceof Error ? reason.message : 'Connection failed'}`,
           );
+        }
       }
     }
     void checkStatus();
@@ -591,24 +564,23 @@ function CanvasWorkspace({
     };
   }, []);
 
-  const statusText =
+  const status: { state: 'connected' | 'saving' | 'error'; message: string } =
     store.status === 'error'
-      ? `Could not connect: ${store.error.message}`
+      ? { state: 'error', message: `Could not connect: ${store.error.message}` }
       : store.status === 'synced-remote' && store.connectionStatus === 'offline'
-        ? 'Could not connect: Canvas is offline.'
-        : saveState;
+        ? { state: 'error', message: 'Could not connect: Canvas is offline.' }
+        : { state: saveState, message: saveMessage };
+
   return (
     <div
-      className="canvas-root sb-unstyled"
-      style={canvasFont ? { fontFamily: canvasFont } : undefined}
+      ref={setPortalContainer}
+      className="canvas-root sc-shell sb-unstyled"
+      data-theme={theme.mode}
+      style={themeTokensToStyle(theme)}
     >
-      <span
-        className={statusText.startsWith('Could not') ? 'canvas-save-error' : 'sr-only'}
-        role="status"
+      <CanvasOverlayContext.Provider
+        value={{ stories, portalContainer, status, themeMode: theme.mode }}
       >
-        {statusText}
-      </span>
-      <StoryCatalogContext.Provider value={stories}>
         <Tldraw
           store={store}
           shapeUtils={embedShapeUtils}
@@ -618,7 +590,7 @@ function CanvasWorkspace({
           options={{ zoomToFitPadding: 220 }}
           onMount={onMount}
         />
-      </StoryCatalogContext.Provider>
+      </CanvasOverlayContext.Provider>
       <style>{`
         html,
         body,

@@ -106,6 +106,60 @@ test('boardStoreToStaticData renders annotations as SVG and preserves story ifra
   assert.equal(staticPage.comments.length, 1);
   assert.equal(staticPage.comments[0].x, 500);
   assert.equal(staticPage.comments[0].y, 200);
+  assert.equal(staticPage.comments[0].anchorShapeId, embed.id);
   assert.equal(staticPage.comments[0].messages[0].author, 'Agent');
   assert.equal(staticPage.comments[0].messages[0].text, 'Looks good');
+  assert.equal(staticPage.outline.length, 3);
+  assert.equal(staticPage.outline[0].kind, 'story');
+  assert.equal(staticPage.outline[0].storyId, 'components-button--primary');
+  assert.equal(staticPage.outline[1].kind, 'annotation');
+  assert.equal(staticPage.outline[2].kind, 'note');
+  assert.equal(staticPage.outline[2].label, 'Check spacing');
+});
+
+test('boardStoreToStaticData nests story embeds inside section frames in outline', () => {
+  const schema = createTLSchema({ records: commentSchemaRecords });
+  const page = PageRecordType.create({
+    id: PageRecordType.createId('page'),
+    name: 'Flows',
+    index: 'a1' as IndexKey,
+  });
+  const section = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'frame',
+    parentId: page.id,
+    index: 'a1' as IndexKey,
+    x: 20,
+    y: 30,
+    props: { name: 'Checkout flow', w: 1200, h: 900 },
+  });
+  const embed = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'embed',
+    parentId: section.id,
+    index: 'a1' as IndexKey,
+    x: 40,
+    y: 50,
+    props: {
+      url: 'http://127.0.0.1:6006/iframe.html?id=pages-checkout--default&viewMode=story',
+      w: 390,
+      h: 844,
+    },
+  });
+  const records: TLRecord[] = [
+    DocumentRecordType.create({ id: TLDOCUMENT_ID }),
+    page,
+    section,
+    embed,
+  ];
+  const store = Object.fromEntries(records.map((r) => [r.id, r]));
+  const result = boardStoreToStaticData(store);
+  const [staticPage] = result.pages;
+  assert.equal(staticPage.outline.length, 1);
+  assert.equal(staticPage.outline[0].kind, 'section');
+  assert.equal(staticPage.outline[0].label, 'Checkout flow');
+  assert.equal(staticPage.outline[0].children?.length, 1);
+  assert.equal(staticPage.outline[0].children?.[0].storyId, 'pages-checkout--default');
+  assert.equal(staticPage.outline[0].children?.[0].x, 60);
+  assert.equal(staticPage.outline[0].children?.[0].y, 80);
 });

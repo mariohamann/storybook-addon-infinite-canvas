@@ -1,0 +1,280 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import test from 'node:test';
+import {
+  commentSchemaRecords,
+  createTLSchema,
+  DocumentRecordType,
+  PageRecordType,
+  TLDOCUMENT_ID,
+} from '@tldraw/tlschema';
+import type { IndexKey } from '@tldraw/utils';
+import { resolveCanvasFontFamily, STORYBOOK_FALLBACK_FONT } from '../src/font.ts';
+import { markdownToHtml, slugifySpecFile, tiptapJsonToMarkdown } from '../src/markdown.ts';
+import { preventBrowserPinch } from '../src/pinch.ts';
+import { canvasStaticBuild } from '../src/static-plugin.ts';
+import { isEmbeddableStory } from '../src/story-catalog.ts';
+import { detectPreferredColorMode } from '../src/theme-bridge.ts';
+
+test('markdownToHtml handles headings, lists, quotes, rules, code blocks, links, and escapes HTML', () => {
+  const input = [
+    '# Title with <script>alert(1)</script>',
+    '## Sub **bold** *italic* ~~strike~~ `code` [link](https://example.com)',
+    '> Quoted note',
+    '---',
+    '- Bullet one',
+    '- Bullet two',
+    '1. First',
+    '2. Second',
+    '- [ ] Todo item',
+    '- [x] Done item',
+    '```',
+    'const x = 1 < 2;',
+    '```',
+  ].join('\n');
+
+  const html = markdownToHtml(input);
+  assert.match(html, /<h1>Title with &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/h1>/);
+  assert.match(html, /<strong>bold<\/strong>/);
+  assert.match(html, /<em>italic<\/em>/);
+  assert.match(html, /<s>strike<\/s>/);
+  assert.match(html, /<code>code<\/code>/);
+  assert.match(html, /<a href="https:\/\/example\.com"/);
+  assert.match(html, /<blockquote><p>Quoted note<\/p><\/blockquote>/);
+  assert.match(html, /<hr \/>/);
+  assert.match(html, /<ul><li><p>Bullet one<\/p><\/li><li><p>Bullet two<\/p><\/li><\/ul>/);
+  assert.match(html, /<ol><li><p>First<\/p><\/li><li><p>Second<\/p><\/li><\/ol>/);
+  assert.match(html, /data-checked="false"/);
+  assert.match(html, /data-checked="true"/);
+  assert.match(html, /<pre><code>const x = 1 &lt; 2;<\/code><\/pre>/);
+
+  // Unclosed code fence still closes cleanly
+  assert.match(markdownToHtml('```\nunclosed'), /<pre><code>unclosed<\/code><\/pre>/);
+});
+
+test('tiptapJsonToMarkdown serializes all supported block and inline nodes', () => {
+  assert.equal(tiptapJsonToMarkdown(null), '');
+  const md = tiptapJsonToMarkdown({
+    type: 'doc',
+    content: [
+      { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'PRD' }] },
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Bold', marks: [{ type: 'bold' }] },
+          { type: 'text', text: ' ' },
+          { type: 'text', text: 'Italic', marks: [{ type: 'italic' }] },
+          { type: 'text', text: ' ' },
+          { type: 'text', text: 'Strike', marks: [{ type: 'strike' }] },
+          { type: 'text', text: ' ' },
+          { type: 'text', text: 'Code', marks: [{ type: 'code' }] },
+          { type: 'text', text: ' ' },
+          {
+            type: 'text',
+            text: 'Docs',
+            marks: [{ type: 'link', attrs: { href: 'https://storybook.js.org' } }],
+          },
+        ],
+      },
+      {
+        type: 'blockquote',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Note' }] }],
+      },
+      { type: 'codeBlock', content: [{ type: 'text', text: 'const a = 1;' }] },
+      { type: 'horizontalRule' },
+      {
+        type: 'bulletList',
+        content: [
+          {
+            type: 'listItem',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A' }] }],
+          },
+        ],
+      },
+      {
+        type: 'orderedList',
+        content: [
+          {
+            type: 'listItem',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'B' }] }],
+          },
+        ],
+      },
+    ],
+  });
+  assert.match(md, /^# PRD/);
+  assert.match(
+    md,
+    /\*\*Bold\*\* \*Italic\* ~~Strike~~ `Code` \[Docs\]\(https:\/\/storybook\.js\.org\)/,
+  );
+  assert.match(md, /> Note/);
+  assert.match(md, /```\nconst a = 1;\n```/);
+  assert.match(md, /---/);
+  assert.match(md, /- A/);
+  assert.match(md, /1\. B/);
+});
+
+test('slugifySpecFile produces safe deterministic markdown filenames', () => {
+  assert.equal(
+    slugifySpecFile('Checkout: Bundled Delivery!', 'shape_12345678'),
+    'checkout-bundled-delivery-12345678.md',
+  );
+  assert.equal(slugifySpecFile('   ', '!!!'), 'spec-doc.md');
+});
+
+test('isEmbeddableStory excludes docs, built-in canvas IDs, stories-canvas tags, and custom exclusions', () => {
+  assert.equal(isEmbeddableStory(['components-btn--primary', { type: 'story' }]), true);
+  assert.equal(isEmbeddableStory(['components-btn--docs', { type: 'docs' }]), false);
+  assert.equal(isEmbeddableStory(['workspace-canvas--board', { type: 'story' }]), false);
+  assert.equal(
+    isEmbeddableStory(['overview-canvas--board', { type: 'story', tags: ['stories-canvas'] }]),
+    false,
+  );
+  assert.equal(
+    isEmbeddableStory(['hidden--story', { type: 'story' }], new Set(['hidden--story'])),
+    false,
+  );
+});
+
+test('preventBrowserPinch blocks ctrl+wheel, multi-touch, and Safari gesture events and cleans up', () => {
+  const listeners = new Map<string, Set<(event: unknown) => void>>();
+  const fakeDoc = {
+    addEventListener(type: string, fn: (event: unknown) => void) {
+      const set = listeners.get(type) ?? new Set();
+      set.add(fn);
+      listeners.set(type, set);
+    },
+    removeEventListener(type: string, fn: (event: unknown) => void) {
+      listeners.get(type)?.delete(fn);
+    },
+  } as unknown as Document;
+
+  const cleanup = preventBrowserPinch(fakeDoc);
+  const fire = (type: string, payload: Record<string, unknown>) => {
+    let prevented = false;
+    const event = { ...payload, preventDefault: () => (prevented = true) };
+    for (const fn of listeners.get(type) ?? []) fn(event);
+    return prevented;
+  };
+
+  assert.equal(fire('wheel', { ctrlKey: true }), true);
+  assert.equal(fire('wheel', { ctrlKey: false }), false);
+  assert.equal(fire('touchmove', { touches: [{}, {}] }), true);
+  assert.equal(fire('touchmove', { touches: [{}] }), false);
+  assert.equal(fire('gesturestart', {}), true);
+  assert.equal(fire('gesturechange', {}), true);
+
+  cleanup();
+  assert.equal(fire('wheel', { ctrlKey: true }), false);
+  assert.equal(fire('gesturestart', {}), false);
+});
+
+test('canvasStaticBuild resolves virtual module and swaps Canvas imports to StaticCanvas', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'stories-canvas-plugin-'));
+  try {
+    const boardPath = join(dir, 'board.json');
+    const schema = createTLSchema({ records: commentSchemaRecords });
+    const page = PageRecordType.create({
+      id: PageRecordType.createId('p1'),
+      name: 'Pages',
+      index: 'a1' as IndexKey,
+    });
+    writeFileSync(
+      boardPath,
+      JSON.stringify({
+        formatVersion: 1,
+        document: {
+          schema: schema.serialize(),
+          store: {
+            [TLDOCUMENT_ID]: DocumentRecordType.create({ id: TLDOCUMENT_ID }),
+            [page.id]: page,
+          },
+        },
+      }),
+      'utf8',
+    );
+
+    const plugin = canvasStaticBuild(boardPath);
+    const resolveId = plugin.resolveId as (source: string, importer?: string) => string | null;
+    const load = plugin.load as (id: string) => string | null;
+
+    const virtualId = resolveId('virtual:stories-canvas-static-data');
+    assert.equal(virtualId, '\0virtual:stories-canvas-static-data');
+    assert.match(resolveId('storybook-addon-stories-canvas/canvas') ?? '', /StaticCanvas\.js$/);
+    assert.match(
+      resolveId('./Canvas.tsx', resolve(process.cwd(), 'src/default-canvas.stories.tsx')) ?? '',
+      /StaticCanvas\.js$/,
+    );
+    assert.equal(resolveId('./other.ts', '/tmp/foo.ts'), null);
+
+    const loaded = load(virtualId!);
+    assert.ok(loaded);
+    assert.match(loaded, /export default /);
+    assert.match(loaded, /"name":"Pages"/);
+    assert.equal(load('other-id'), null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('resolveCanvasFontFamily and detectPreferredColorMode handle browser/parent fallbacks', () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  try {
+    const mockBody = {};
+    const mockParentBody = {};
+    Object.defineProperty(globalThis, 'document', {
+      configurable: true,
+      value: { body: mockBody },
+    });
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {
+        getComputedStyle: (el: unknown) =>
+          el === mockBody
+            ? { fontFamily: 'Times New Roman' }
+            : { fontFamily: '"Inter", sans-serif', backgroundColor: 'rgb(27, 28, 29)' },
+        parent: {
+          document: { body: mockParentBody },
+          getComputedStyle: () => ({
+            fontFamily: '"Inter", sans-serif',
+            backgroundColor: 'rgb(27, 28, 29)',
+          }),
+        },
+        matchMedia: () => ({ matches: false }),
+      },
+    });
+
+    assert.equal(resolveCanvasFontFamily(), '"Inter", sans-serif');
+    assert.equal(detectPreferredColorMode(), 'dark');
+
+    // When preview defines its own custom font, resolveCanvasFontFamily returns undefined (inherit directly).
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {
+        getComputedStyle: () => ({ fontFamily: '"Geist", sans-serif' }),
+        parent: null,
+        matchMedia: () => ({ matches: false }),
+      },
+    });
+    assert.equal(resolveCanvasFontFamily(), undefined);
+    assert.equal(detectPreferredColorMode(), 'light');
+
+    // When both preview and parent use default serif, fall back to Storybook font stack.
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {
+        getComputedStyle: () => ({ fontFamily: 'serif' }),
+        parent: null,
+        matchMedia: () => ({ matches: true }),
+      },
+    });
+    assert.equal(resolveCanvasFontFamily(), STORYBOOK_FALLBACK_FONT);
+    assert.equal(detectPreferredColorMode(), 'dark');
+  } finally {
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: prevWindow });
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: prevDocument });
+  }
+});

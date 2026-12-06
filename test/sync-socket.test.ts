@@ -17,6 +17,7 @@ import {
   type TLRecord,
 } from '@tldraw/tlschema';
 import WebSocket from 'ws';
+import { DocSyncServer } from '../src/doc-sync.ts';
 import { openCanvasRoom } from '../src/sync-room.ts';
 import { attachCanvasSocket } from '../src/sync-socket.ts';
 
@@ -164,6 +165,70 @@ test('two clients exchange comments through the local room', async () => {
     if (originalEnvironment === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = originalEnvironment;
     detach();
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+    await room.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('attachCanvasSocket routes /__canvas/doc-sync and rejects invalid origins or docIds', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'canvas-doc-socket-'));
+  const boardPath = join(directory, 'board.json');
+  const room = await openCanvasRoom(boardPath);
+  const docSync = new DocSyncServer();
+  const server = createServer();
+  const detach = attachCanvasSocket(server, room, undefined, docSync);
+  try {
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    assert.ok(address && typeof address === 'object');
+    const origin = `http://127.0.0.1:${address.port}`;
+
+    // Disallowed origin is rejected with 403
+    await assert.rejects(
+      new Promise<void>((resolve, reject) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${address.port}/__canvas/doc-sync?docId=spec-1`, {
+          headers: { origin: 'http://evil.example' },
+        });
+        ws.once('open', () => {
+          ws.close();
+          resolve();
+        });
+        ws.once('error', reject);
+      }),
+    );
+
+    // Invalid docId is rejected with 403
+    await assert.rejects(
+      new Promise<void>((resolve, reject) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${address.port}/__canvas/doc-sync?docId=../bad`, {
+          headers: { origin },
+        });
+        ws.once('open', () => {
+          ws.close();
+          resolve();
+        });
+        ws.once('error', reject);
+      }),
+    );
+
+    // Valid origin + docId connects cleanly
+    await new Promise<void>((resolve, reject) => {
+      const ws = new WebSocket(
+        `ws://127.0.0.1:${address.port}/__canvas/doc-sync?docId=spec-valid-1`,
+        { headers: { origin } },
+      );
+      ws.once('open', () => {
+        ws.close();
+        resolve();
+      });
+      ws.once('error', reject);
+    });
+  } finally {
+    detach();
+    docSync.close();
     await new Promise<void>((resolve, reject) =>
       server.close((error) => (error ? reject(error) : resolve())),
     );

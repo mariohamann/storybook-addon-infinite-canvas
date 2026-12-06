@@ -17,7 +17,7 @@ import {
 } from '@tldraw/tlschema';
 import type { IndexKey } from '@tldraw/utils';
 import { createCanvasTLSchema } from '../src/spec-shape.ts';
-import { boardStoreToStaticData } from '../src/static-svg.ts';
+import { boardFileToStaticData, boardStoreToStaticData } from '../src/static-svg.ts';
 
 test('boardStoreToStaticData renders annotations as SVG and preserves story iframes and comments', () => {
   const schema = createTLSchema({ records: commentSchemaRecords });
@@ -208,4 +208,106 @@ test('boardStoreToStaticData extracts spec cards and prefers markdown from specs
   } finally {
     rmSync(specsDir, { recursive: true, force: true });
   }
+});
+
+test('boardStoreToStaticData renders ellipse, diamond, text, arrow, point/region comments, and handles missing files', () => {
+  const schema = createCanvasTLSchema();
+  const page = PageRecordType.create({
+    id: PageRecordType.createId('shapes'),
+    name: 'Diagrams',
+    index: 'a1' as IndexKey,
+  });
+  const ellipse = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'geo',
+    parentId: page.id,
+    index: 'a1' as IndexKey,
+    x: 0,
+    y: 0,
+    props: { geo: 'ellipse', w: 120, h: 80, color: 'green', dash: 'dashed', fill: 'solid' },
+  });
+  const diamond = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'geo',
+    parentId: page.id,
+    index: 'a2' as IndexKey,
+    x: 200,
+    y: 0,
+    props: { geo: 'diamond', w: 100, h: 100, color: 'red', dash: 'dotted', fill: 'none' },
+  });
+  const text = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'text',
+    parentId: page.id,
+    index: 'a3' as IndexKey,
+    x: 0,
+    y: 140,
+    props: { w: 200, color: 'black', richText: toRichText('Heading\nSecond line') },
+  });
+  const arrow = schema.types.shape.create({
+    id: createShapeId(),
+    type: 'arrow',
+    parentId: page.id,
+    index: 'a4' as IndexKey,
+    x: 120,
+    y: 40,
+    props: {
+      start: { x: 0, y: 0 },
+      end: { x: 80, y: 0 },
+      color: 'blue',
+      arrowheadEnd: 'arrow',
+    },
+  });
+  const pointThread = createCommentThread({
+    pageId: page.id,
+    anchor: { type: 'point', x: 50, y: 50 },
+    createdBy: 'u1',
+  });
+  const pointComment = createComment({
+    pageId: page.id,
+    threadId: pointThread.id,
+    authorId: 'u1',
+    body: toRichText('Point note'),
+  });
+  const regionThread = createCommentThread({
+    pageId: page.id,
+    anchor: { type: 'region', x: 100, y: 100, w: 200, h: 100, pinX: 0.5, pinY: 0.5 },
+    createdBy: 'u1',
+  });
+  const regionComment = createComment({
+    pageId: page.id,
+    threadId: regionThread.id,
+    authorId: 'u1',
+    body: toRichText('Region note'),
+  });
+
+  const store = Object.fromEntries(
+    [
+      DocumentRecordType.create({ id: TLDOCUMENT_ID }),
+      page,
+      ellipse,
+      diamond,
+      text,
+      arrow,
+      pointThread as unknown as TLRecord,
+      pointComment as unknown as TLRecord,
+      regionThread as unknown as TLRecord,
+      regionComment as unknown as TLRecord,
+    ].map((r) => [r.id, r]),
+  );
+
+  const result = boardStoreToStaticData(store);
+  const [staticPage] = result.pages;
+  assert.match(staticPage.svg, /<ellipse /);
+  assert.match(staticPage.svg, /<polygon /);
+  assert.match(staticPage.svg, /Heading/);
+  assert.match(staticPage.svg, /Second line/);
+  assert.equal(staticPage.comments.length, 2);
+  assert.equal(staticPage.comments[0].x, 50);
+  assert.equal(staticPage.comments[1].x, 200);
+  assert.equal(staticPage.comments[1].y, 150);
+
+  const missing = boardFileToStaticData('/non-existent-path/board.json');
+  assert.equal(missing.missingBoard, true);
+  assert.deepEqual(missing.pages, []);
 });

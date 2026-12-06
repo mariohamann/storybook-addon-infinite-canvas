@@ -61,6 +61,30 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     const status = await fetch(`${owner}/__canvas/status`);
     assert.equal(status.status, 200);
     assert.equal((await status.json()).state, 'saved');
+
+    // Exercise /__canvas/specs/:file endpoints (400 invalid, 404 missing, PUT + GET, 405 method)
+    assert.equal((await fetch(`${owner}/__canvas/specs/..%2Fescape.md`)).status, 400);
+    assert.equal((await fetch(`${owner}/__canvas/specs/missing.md`)).status, 404);
+    assert.equal(
+      (
+        await fetch(`${owner}/__canvas/specs/checkout-prd.md`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ markdown: '# Checkout\n\n- [x] Verified' }),
+        })
+      ).status,
+      200,
+    );
+    const specGet = await fetch(`${owner}/__canvas/specs/checkout-prd.md`);
+    assert.equal(specGet.status, 200);
+    assert.deepEqual(await specGet.json(), {
+      file: 'checkout-prd.md',
+      markdown: '# Checkout\n\n- [x] Verified',
+    });
+    assert.equal(
+      (await fetch(`${owner}/__canvas/specs/checkout-prd.md`, { method: 'DELETE' })).status,
+      405,
+    );
     const lockOwner = await readFile(`${boardPath}.lock`, 'utf8');
     const agent = createConnection(agentSocketPath(boardPath, lockOwner));
     const response = await new Promise<string>((resolve, reject) => {

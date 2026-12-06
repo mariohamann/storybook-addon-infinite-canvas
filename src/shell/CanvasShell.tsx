@@ -155,10 +155,15 @@ export function CanvasShell({
     const handleNativeFs = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
+    const handleResize = () => {
+      channel?.emit(FULLSCREEN_REQUEST_EVENT);
+    };
     document.addEventListener('fullscreenchange', handleNativeFs);
+    window.addEventListener('resize', handleResize);
     return () => {
       channel?.off?.(FULLSCREEN_STATE_EVENT, handleFsState);
       document.removeEventListener('fullscreenchange', handleNativeFs);
+      window.removeEventListener('resize', handleResize);
     };
   }, []);
 

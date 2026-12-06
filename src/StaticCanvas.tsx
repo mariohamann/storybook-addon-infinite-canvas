@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookmarkHollowIcon, DocumentIcon, ExpandIcon, ShareAltIcon } from '@storybook/icons';
+import { BookmarkHollowIcon, DocumentIcon, ExpandIcon } from '@storybook/icons';
 import rawBoardData from 'virtual:stories-canvas-static-data';
 import './ui/canvas-shell.css';
 import type { ViewportInsets } from './editor/camera-insets.ts';
@@ -456,7 +456,7 @@ export function CanvasRoute() {
                 screenMaxY >= -300 &&
                 screenMinY <= rect.height + 300);
             const isMounted = Boolean(mountedFrameIds[frame.id]);
-            const isPaused = camera.zoom < 0.22 || !inView;
+            const isPaused = !inView;
             return (
               <div
                 key={frame.id}
@@ -496,17 +496,6 @@ export function CanvasRoute() {
                       <span>{label}</span>
                     </button>
                     <div className="sc-card-frame-actions">
-                      <a
-                        className="sc-card-action-btn sc-card-action-btn--secondary"
-                        href={storyManagerHref(frame.storyId)}
-                        target="_top"
-                        rel="noreferrer"
-                        title="Open in Storybook"
-                        aria-label={`Open ${label} in Storybook`}
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <ShareAltIcon size={12} />
-                      </a>
                       <button
                         type="button"
                         className="sc-card-action-btn"

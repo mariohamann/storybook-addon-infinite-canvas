@@ -50,18 +50,7 @@ export function SpecCardView({
       <div
         className="sc-card-frame-header"
         data-selected={selected ? 'true' : undefined}
-        style={{
-          ...headerStyle,
-          pointerEvents: interactive ? 'auto' : 'none',
-        }}
-        onDoubleClick={
-          interactive
-            ? (event) => {
-                event.stopPropagation();
-                onExpand?.();
-              }
-            : undefined
-        }
+        style={headerStyle}
       >
         <div className="sc-card-frame-title" title={displayTitle}>
           <DocumentIcon size={13} className="sc-card-frame-icon" />

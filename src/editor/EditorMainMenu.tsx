@@ -248,6 +248,13 @@ export function EditorMainMenu({
           <ScDropdownMenuSubTrigger>Preferences</ScDropdownMenuSubTrigger>
           <ScDropdownMenuSubContent>
             <ScDropdownMenuCheckboxItem
+              checked={isGridMode}
+              shortcut="⌘'"
+              onSelect={() => runAction('toggle-grid')}
+            >
+              Show grid
+            </ScDropdownMenuCheckboxItem>
+            <ScDropdownMenuCheckboxItem
               checked={isSnapMode}
               onSelect={() => runAction('toggle-snap-mode')}
             >

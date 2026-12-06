@@ -614,16 +614,26 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(await screen.findByText('Move down'));
     expect(model.onMovePage).toHaveBeenCalledWith('page:1', 'down');
 
-    // Drag-and-drop reorder Pages
+    // Pointer-based drag-and-drop reorder Pages
     const page1Row = screen
       .getAllByText('Pages')
       .find((el) => el.closest('.sc-row'))!
-      .closest('[role="button"]')!;
-    fireEvent.dragStart(page2Row);
-    fireEvent.dragOver(page1Row);
-    fireEvent.drop(page1Row);
-    fireEvent.dragEnd(page2Row);
-    expect(model.onReorderPage).toHaveBeenCalledWith('page:2', 'page:1', expect.any(String));
+      .closest('[role="button"]')! as HTMLElement;
+    vi.spyOn(page1Row, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 30,
+      height: 30,
+      left: 0,
+      right: 200,
+      width: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    fireEvent.pointerDown(page2Row, { button: 0, clientY: 50 });
+    fireEvent.pointerMove(window, { clientY: 10 });
+    fireEvent.pointerUp(window);
+    expect(model.onReorderPage).toHaveBeenCalledWith('page:2', 'page:1', 'before');
 
     // Collapse sidebar via header button
     fireEvent.click(screen.getByLabelText('Collapse sidebar'));

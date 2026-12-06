@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { BookmarkHollowIcon, ExpandIcon, ShareAltIcon } from '@storybook/icons';
+import { BookmarkHollowIcon, ExpandIcon } from '@storybook/icons';
 import { CanvasComments, commentTools, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import {
@@ -134,9 +134,10 @@ function CanvasInFront() {
   );
 }
 
-const IFRAME_MIN_ZOOM = 0.22;
 const IFRAME_MOUNT_MARGIN = 450;
 const IFRAME_UNMOUNT_MARGIN = 1400;
+
+let activeExpandStoryHandler: ((shapeId: TLShapeId) => void) | null = null;
 
 function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
   const { stories, onExpandShape } = useContext(CanvasOverlayContext);
@@ -166,12 +167,10 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
     [editor],
   );
 
-  // Viewport culling & low-zoom hibernation so 20+ story iframes stay smooth.
+  // Viewport culling so off-screen story iframes stay paused while zoomed-out in-view frames stay visible.
   const visibility = useValue(
     'story viewport visibility',
     () => {
-      const zoom = editor.getZoomLevel();
-      if (zoom < IFRAME_MIN_ZOOM) return 'low-zoom' as const;
       const vp = editor.getViewportPageBounds();
       const bounds = editor.getShapePageBounds(shape.id);
       if (!bounds) return 'near' as const;
@@ -196,14 +195,14 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
   }, [visibility]);
 
   const isMounted = Boolean(embedUrl) && hasEntered;
-  const isPaused = visibility === 'low-zoom' || visibility === 'far';
+  const isPaused = visibility === 'far';
 
   return (
     <HTMLContainer
       style={{
         width: shape.props.w,
         height: shape.props.h,
-        pointerEvents: 'all',
+        pointerEvents: 'none',
         overflow: 'visible',
       }}
     >
@@ -215,30 +214,12 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
             width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
             transform: 'scale(var(--tl-scale))',
           }}
-          onDoubleClick={(event) => {
-            event.stopPropagation();
-            onExpandShape(shape.id);
-          }}
         >
           <div className="sc-card-frame-title" title={name}>
             <BookmarkHollowIcon size={12} className="sc-icon-story" />
             <span>{name}</span>
           </div>
           <div className="sc-card-frame-actions">
-            {storyId && (
-              <a
-                className="sc-card-action-btn sc-card-action-btn--secondary"
-                href={storyManagerHref(storyId)}
-                target="_top"
-                rel="noreferrer"
-                title="Open in Storybook"
-                aria-label={`Open ${name} in Storybook`}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <ShareAltIcon size={12} />
-              </a>
-            )}
             <button
               type="button"
               className="sc-card-action-btn"
@@ -275,11 +256,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
                 <span className="sc-iframe-placeholder-title">{name}</span>
                 <span className="sc-iframe-placeholder-meta">
                   {Math.round(shape.props.w)} × {Math.round(shape.props.h)}
-                  {visibility === 'low-zoom'
-                    ? ' · Paused (zoom in)'
-                    : isMounted
-                      ? ' · Paused off-screen'
-                      : ' · Loads when in view'}
+                  {isMounted ? ' · Paused off-screen' : ' · Loads when in view'}
                 </span>
               </div>
             )}
@@ -314,6 +291,20 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
         }),
       ],
     });
+  }
+
+  override onDoubleClick(shape: TLEmbedShape) {
+    if (storybookEmbed.toEmbedUrl(shape.props.url)) {
+      const local = this.editor.getPointInShapeSpace(
+        shape,
+        this.editor.inputs.getCurrentPagePoint(),
+      );
+      if (local.y < 0 && activeExpandStoryHandler) {
+        activeExpandStoryHandler(shape.id);
+        return;
+      }
+    }
+    return super.onDoubleClick?.(shape);
   }
 
   override component(shape: TLEmbedShape) {
@@ -355,6 +346,24 @@ function CanvasContextMenu() {
               const shape = editor.getOnlySelectedShape();
               if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) return;
               onRequestPicker({ mode: 'change', shapeId: shape.id });
+            }}
+          />
+          <TldrawUiMenuItem
+            id="story-open-storybook"
+            label="story-edit.open-storybook"
+            onSelect={() => {
+              const id = new URL(storyToEdit.props.url).searchParams.get('id');
+              if (!id) return;
+              window.open(storyManagerHref(id), '_top', 'noopener,noreferrer');
+            }}
+          />
+          <TldrawUiMenuItem
+            id="story-open-isolation"
+            label="story-edit.open-isolation"
+            onSelect={() => {
+              const id = new URL(storyToEdit.props.url).searchParams.get('id');
+              if (!id) return;
+              window.open(storyUrl(id), '_blank', 'noopener,noreferrer');
             }}
           />
         </TldrawUiMenuGroup>
@@ -407,6 +416,8 @@ const canvasOverrides = [
       en: {
         'tool.add-story': 'Add story',
         'story-edit.change': 'Change story',
+        'story-edit.open-storybook': 'Open in Storybook',
+        'story-edit.open-isolation': 'Open in isolation mode',
         'story-frame.mobile': 'Mobile · 390 × 844',
         'story-frame.tablet': 'Tablet · 768 × 1024',
         'story-frame.desktop': 'Desktop · 1280 × 800',
@@ -570,6 +581,13 @@ function CanvasWorkspace({
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [pickerRequest, setPickerRequest] = useState<PickerRequest>(null);
   const [expandedShapeId, setExpandedShapeId] = useState<TLShapeId | null>(null);
+
+  useEffect(() => {
+    activeExpandStoryHandler = (shapeId) => setExpandedShapeId(shapeId);
+    return () => {
+      activeExpandStoryHandler = null;
+    };
+  }, []);
   const [editorReady, setEditorReady] = useState(false);
   const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
   const [saveMessage, setSaveMessage] = useState('Connecting');

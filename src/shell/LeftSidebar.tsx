@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CopyIcon, EllipsisIcon, PlusIcon, SidebarToggleIcon, TrashIcon } from '@storybook/icons';
 import {
   ScButton,
@@ -25,6 +25,68 @@ export function LeftSidebar({
   const [dropPage, setDropPage] = useState<{ id: string; position: 'before' | 'after' } | null>(
     null,
   );
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    pageId: string;
+    startY: number;
+    active: boolean;
+    drop: { id: string; position: 'before' | 'after' } | null;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      const drag = dragStateRef.current;
+      if (!drag) return;
+      if (!drag.active) {
+        if (Math.abs(event.clientY - drag.startY) < 5) return;
+        drag.active = true;
+        setDraggingPageId(drag.pageId);
+      }
+      const listEl = listRef.current;
+      if (!listEl) return;
+      const rows = Array.from(listEl.querySelectorAll<HTMLElement>('[data-page-id]'));
+      let nextDrop: { id: string; position: 'before' | 'after' } | null = null;
+      for (const row of rows) {
+        const id = row.dataset.pageId;
+        if (!id || id === drag.pageId) continue;
+        const rect = row.getBoundingClientRect();
+        if (event.clientY >= rect.top && event.clientY <= rect.bottom) {
+          const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
+          nextDrop = { id, position: ratio < 0.5 ? 'before' : 'after' };
+          break;
+        }
+      }
+      drag.drop = nextDrop;
+      setDropPage(nextDrop);
+    };
+
+    const onPointerUp = () => {
+      const drag = dragStateRef.current;
+      if (!drag) return;
+      dragStateRef.current = null;
+      if (drag.active) {
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 0);
+        if (drag.drop && drag.drop.id !== drag.pageId) {
+          model.onReorderPage?.(drag.pageId, drag.drop.id, drag.drop.position);
+        }
+      }
+      setDraggingPageId(null);
+      setDropPage(null);
+    };
+
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    };
+  }, [model]);
 
   const commitRename = () => {
     if (renamingPageId && renameDraft.trim()) {
@@ -75,7 +137,7 @@ export function LeftSidebar({
             )}
           </div>
 
-          <div className="sc-list">
+          <div className="sc-list" ref={listRef}>
             {model.pages.map((page, index) => {
               const isActive = page.id === model.activePageId;
               const isRenaming = renamingPageId === page.id;
@@ -102,44 +164,39 @@ export function LeftSidebar({
               return (
                 <div
                   key={page.id}
+                  data-page-id={page.id}
                   className="sc-row sc-page-row"
                   role="button"
                   tabIndex={0}
-                  draggable={canDragPage}
                   data-active={isActive ? 'true' : undefined}
                   data-drop={pageDropPos}
-                  style={{ opacity: draggingPageId === page.id ? 0.45 : 1 }}
-                  onClick={() => model.onSelectPage(page.id)}
+                  style={{
+                    opacity: draggingPageId === page.id ? 0.45 : 1,
+                    cursor: canDragPage
+                      ? draggingPageId === page.id
+                        ? 'grabbing'
+                        : 'grab'
+                      : undefined,
+                  }}
+                  onPointerDown={(event) => {
+                    if (!canDragPage || event.button !== 0) return;
+                    if ((event.target as HTMLElement).closest('button')) return;
+                    dragStateRef.current = {
+                      pageId: page.id,
+                      startY: event.clientY,
+                      active: false,
+                      drop: null,
+                    };
+                  }}
+                  onClick={() => {
+                    if (suppressClickRef.current) return;
+                    model.onSelectPage(page.id);
+                  }}
                   onContextMenu={(event) => {
                     if (model.mode !== 'edit') return;
                     event.preventDefault();
                     event.stopPropagation();
                     setOpenMenuPageId(page.id);
-                  }}
-                  onDragStart={(event) => {
-                    if (!canDragPage) return;
-                    event.dataTransfer?.setData('text/plain', page.id);
-                    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-                    setDraggingPageId(page.id);
-                  }}
-                  onDragOver={(event) => {
-                    if (!canDragPage || !draggingPageId || draggingPageId === page.id) return;
-                    event.preventDefault();
-                    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-                    const rect = event.currentTarget.getBoundingClientRect();
-                    const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
-                    setDropPage({ id: page.id, position: ratio < 0.5 ? 'before' : 'after' });
-                  }}
-                  onDrop={(event) => {
-                    if (!canDragPage || !draggingPageId || draggingPageId === page.id) return;
-                    event.preventDefault();
-                    model.onReorderPage?.(draggingPageId, page.id, pageDropPos ?? 'after');
-                    setDraggingPageId(null);
-                    setDropPage(null);
-                  }}
-                  onDragEnd={() => {
-                    setDraggingPageId(null);
-                    setDropPage(null);
                   }}
                   onDoubleClick={() => {
                     if (model.mode === 'edit' && model.onRenamePage) {

@@ -6,6 +6,7 @@ import {
   FULLSCREEN_EVENT,
   FULLSCREEN_REQUEST_EVENT,
   FULLSCREEN_STATE_EVENT,
+  isCanvasStory,
   type LayoutCustomisationFns,
   type ManagerStoryState,
 } from './manager-layout.ts';
@@ -55,18 +56,40 @@ function readActiveManagerTheme(): StorybookThemePayload {
 }
 
 addons.register(ADDON_ID, (api) => {
+  let hidToolbarForCanvas = false;
+
+  const withLayoutApi = api as unknown as {
+    getCurrentParameter?: <T>(key: string) => T | undefined;
+    getIsFullscreen?: () => boolean;
+    toggleFullscreen?: (toggled?: boolean) => void | Promise<unknown>;
+    toggleToolbar?: (toggled?: boolean) => void | Promise<unknown>;
+    togglePanel?: (toggled?: boolean) => void | Promise<unknown>;
+    getUrlState?: () => { storyId?: string };
+  };
+
   const broadcastTheme = () => {
     api.emit(THEME_EVENT, readActiveManagerTheme());
   };
   const broadcastViewports = () => {
-    const withParam = api as unknown as { getCurrentParameter?: <T>(key: string) => T | undefined };
-    api.emit(VIEWPORTS_EVENT, withParam.getCurrentParameter?.('viewport'));
+    api.emit(VIEWPORTS_EVENT, withLayoutApi.getCurrentParameter?.('viewport'));
   };
   const broadcastFullscreen = () => {
-    const withFs = api as unknown as { getIsFullscreen?: () => boolean };
-    api.emit(FULLSCREEN_STATE_EVENT, Boolean(withFs.getIsFullscreen?.()));
+    api.emit(FULLSCREEN_STATE_EVENT, Boolean(withLayoutApi.getIsFullscreen?.()));
   };
-  api.on(STORY_RENDERED, () => {
+  const syncCanvasChrome = (storyId?: string) => {
+    const activeId = storyId ?? withLayoutApi.getUrlState?.()?.storyId;
+    if (activeId && isCanvasStory({ storyId: activeId }, discoveredCanvasIds)) {
+      hidToolbarForCanvas = true;
+      void withLayoutApi.toggleToolbar?.(false);
+      void withLayoutApi.togglePanel?.(false);
+    } else if (hidToolbarForCanvas) {
+      hidToolbarForCanvas = false;
+      void withLayoutApi.toggleToolbar?.(true);
+    }
+  };
+
+  api.on(STORY_RENDERED, (storyId?: string) => {
+    syncCanvasChrome(typeof storyId === 'string' ? storyId : undefined);
     broadcastTheme();
     broadcastViewports();
     broadcastFullscreen();
@@ -80,18 +103,15 @@ addons.register(ADDON_ID, (api) => {
   api.on(VIEWPORTS_REQUEST_EVENT, broadcastViewports);
   api.on(FULLSCREEN_REQUEST_EVENT, broadcastFullscreen);
   api.on(CANVAS_ACTIVE_EVENT, (payload?: { storyId?: string }) => {
-    if (payload?.storyId && !discoveredCanvasIds.has(payload.storyId)) {
+    if (payload?.storyId) {
       discoveredCanvasIds.add(payload.storyId);
-      // Force manager layout re-evaluation if the story was not tagged with 'stories-canvas'.
-      const withOptions = api as unknown as {
-        setOptions?: (options: Record<string, unknown>) => void;
-      };
-      withOptions.setOptions?.({});
+      syncCanvasChrome(payload.storyId);
     }
+    broadcastFullscreen();
   });
   api.on(FULLSCREEN_EVENT, () => {
-    const withFullscreen = api as unknown as { toggleFullscreen?: (toggled?: boolean) => void };
-    withFullscreen.toggleFullscreen?.();
-    broadcastFullscreen();
+    void Promise.resolve(withLayoutApi.toggleFullscreen?.()).then(() => {
+      broadcastFullscreen();
+    });
   });
 });

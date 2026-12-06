@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   border-radius: 0 0 8px 8px;
-  border: 1px solid var(--sc-border-strong);
+  border: calc(1px * var(--tl-scale, 1)) solid var(--sc-border-strong);
   background: var(--sc-surface-elevated);
   color: var(--sc-text);
   box-shadow:
@@ -31,7 +31,7 @@
 .sc-card-frame[data-selected='true'] {
   border-color: var(--sc-accent);
   box-shadow:
-    0 0 0 2px var(--sc-accent-subtle),
+    0 0 0 calc(2px * var(--tl-scale, 1)) var(--sc-accent-subtle),
     0 6px 22px rgba(15, 23, 42, 0.08);
 }
 
@@ -52,8 +52,7 @@
   background: var(--sc-bar-bg);
   transform-origin: left bottom;
   user-select: none;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
   container-type: inline-size;
   overflow: hidden;
   transition:

@@ -11,6 +11,7 @@ import {
   MobileIcon,
   PopOutIcon,
   RefreshIcon,
+  StorybookIcon,
   TabletIcon,
 } from '@storybook/icons';
 import { markdownToHtml } from '../markdown.ts';
@@ -302,6 +303,17 @@ export function ExpandedOverlay({
                   )}
                 </ScPopoverContent>
               </ScPopover>
+
+              <a
+                className="sc-btn sc-btn--icon"
+                href={target.storyHref}
+                target="_top"
+                rel="noreferrer"
+                title="Open in Storybook"
+                aria-label="Open in Storybook"
+              >
+                <StorybookIcon size={14} />
+              </a>
 
               <ScButton
                 iconOnly

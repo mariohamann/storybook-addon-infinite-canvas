@@ -297,6 +297,236 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onCommit).toHaveBeenCalledWith(640);
   });
 
+  it('supports inline page rename, outline actions, section collapse, keyboard nav, and empty states', () => {
+    const model = createMockModel({
+      outline: [
+        {
+          id: 'shape:sec1',
+          kind: 'section',
+          label: 'Checkout Flow',
+          children: [
+            {
+              id: 'shape:story1',
+              kind: 'story',
+              label: 'Button — Primary',
+              meta: '390×844',
+              locked: false,
+            },
+            { id: 'shape:note1', kind: 'note', label: 'Sticky note', locked: true },
+            { id: 'shape:ann1', kind: 'annotation', label: 'Arrow' },
+          ],
+        },
+      ],
+    });
+    const { rerender } = render(<CanvasShell model={model} portalContainer={document.body} />);
+
+    // Cmd+\ when collapsed opens left sidebar
+    fireEvent.keyDown(window, { key: '\\', ctrlKey: true });
+    expect(screen.getByText('Checkout Flow')).toBeTruthy();
+
+    // Double-click a page row to rename and commit on Enter
+    fireEvent.doubleClick(screen.getByText('Components'));
+    const renameInput = screen.getByLabelText('Rename page');
+    fireEvent.change(renameInput, { target: { value: 'UI Components' } });
+    fireEvent.keyDown(renameInput, { key: 'Enter' });
+    expect(model.onRenamePage).toHaveBeenCalledWith('page:2', 'UI Components');
+
+    // Double-click again and cancel on Escape
+    fireEvent.doubleClick(screen.getByText('Components'));
+    fireEvent.keyDown(screen.getByLabelText('Rename page'), { key: 'Escape' });
+
+    // Keyboard select on page row and outline row
+    fireEvent.keyDown(screen.getByText('Components').closest('[role="button"]')!, { key: 'Enter' });
+    expect(model.onSelectPage).toHaveBeenCalledWith('page:2');
+    fireEvent.keyDown(screen.getByText('Sticky note').closest('[role="button"]')!, { key: ' ' });
+    expect(model.onFocusOutlineItem).toHaveBeenCalled();
+
+    // Toggle lock & delete on outline item, collapse section, toggle Notes button
+    fireEvent.click(screen.getAllByLabelText('Lock')[0]);
+    expect(model.onToggleLockItem).toHaveBeenCalled();
+    fireEvent.click(screen.getAllByLabelText('Delete')[0]);
+    expect(model.onDeleteOutlineItem).toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Notes'));
+    expect(model.onToggleAnnotationsInOutline).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByLabelText('Collapse section'));
+    expect(screen.queryByText('Sticky note')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Expand section'));
+    expect(screen.getByText('Sticky note')).toBeTruthy();
+
+    // Open Stories tab and verify no-match empty state + insert button
+    const storiesTab = screen.getByRole('tab', { name: /Stories/i });
+    fireEvent.mouseDown(storiesTab);
+    fireEvent.click(storiesTab);
+    const storySearch = screen.getByLabelText('Search stories');
+    fireEvent.change(storySearch, { target: { value: 'does-not-exist' } });
+    expect(screen.getByText('No matching stories found.')).toBeTruthy();
+    fireEvent.change(storySearch, { target: { value: 'Button' } });
+    fireEvent.click(screen.getByRole('button', { name: /Primary/i }));
+    expect(model.onInsertStory).toHaveBeenCalledWith('components-button--primary');
+
+    // Collapse sidebar via header button
+    fireEvent.click(screen.getByLabelText('Collapse sidebar'));
+    expect(screen.getByLabelText('Expand sidebar')).toBeTruthy();
+
+    // Invalid persisted JSON in localStorage falls back cleanly
+    localStorage.setItem('stories-canvas-shell-v1', '{invalid');
+    rerender(
+      <CanvasShell
+        model={createMockModel({ mode: 'readonly', outline: [], stories: [] })}
+        portalContainer={document.body}
+        requestStoriesTabSignal={1}
+      />,
+    );
+    expect(screen.getByText('No story embeds or sections on this page yet.')).toBeTruthy();
+  });
+
+  it('persists shell state and emits Storybook fullscreen channel event when available', () => {
+    localStorage.setItem(
+      'stories-canvas-shell-v1',
+      JSON.stringify({ leftOpen: true, rightOpen: true, rightTab: 'specs' }),
+    );
+    const emit = vi.fn();
+    (
+      window as unknown as {
+        __STORYBOOK_ADDONS_CHANNEL__?: { emit: (event: string, payload?: unknown) => void };
+      }
+    ).__STORYBOOK_ADDONS_CHANNEL__ = { emit };
+
+    const model = createMockModel({
+      selectedStory: null,
+      comments: [],
+      minimapVisible: false,
+      onToggleMinimap: vi.fn(),
+    });
+    render(<CanvasShell model={model} portalContainer={document.body} />);
+
+    // Both panels restored from localStorage
+    expect(screen.getByLabelText('Canvas navigation')).toBeTruthy();
+    expect(screen.getByLabelText('Comments and specs')).toBeTruthy();
+
+    // Fullscreen emits to Storybook channel
+    fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
+    expect(emit).toHaveBeenCalledWith('stories-canvas/toggle-fullscreen');
+
+    // Switch to Comments tab when empty -> shows empty state
+    fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
+    expect(screen.getByText('No open comment threads on this page.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Resolved'));
+    expect(screen.getByText('No resolved threads yet.')).toBeTruthy();
+    fireEvent.click(screen.getByText('All'));
+    expect(screen.getByText('No comments on this page yet.')).toBeTruthy();
+
+    delete (window as unknown as { __STORYBOOK_ADDONS_CHANNEL__?: unknown })
+      .__STORYBOOK_ADDONS_CHANNEL__;
+  });
+
+  it('covers RightDrawer empty/board-options states, clipboard copy, fullscreen, and anchored comments', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const reqFs = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: reqFs,
+    });
+
+    const anchoredThread = {
+      id: 'thread:anchored',
+      resolved: false,
+      anchorLabel: 'Button — Primary',
+      messages: [
+        { id: 'm1', author: 'Alice', text: 'First msg' },
+        { id: 'm2', author: 'Bob', text: 'Reply msg' },
+      ],
+    };
+
+    const model = createMockModel({
+      comments: [anchoredThread],
+      selectedStory: {
+        shapeId: 'shape:story1',
+        storyId: 'components-button--primary',
+        title: 'Components/Button',
+        name: 'Primary',
+        displayName: 'Button — Primary',
+        w: 390,
+        h: 844,
+        x: 0,
+        y: 0,
+        locked: true,
+        storyHref: '/?path=/story/components-button--primary',
+        anchoredComments: [anchoredThread],
+      },
+    });
+
+    const { rerender } = render(
+      <CanvasShell model={model} portalContainer={document.body} requestSpecsTabSignal={1} />,
+    );
+
+    // Specs tab with selected story: copy link, change story, unlock, height input, anchored comment click
+    fireEvent.click(screen.getByText('Copy link'));
+    expect(writeText).toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Change story'));
+    expect(model.onChangeSelectedStory).toHaveBeenCalledWith('shape:story1');
+    fireEvent.change(screen.getByLabelText('Story frame height'), { target: { value: '900' } });
+    expect(model.onResizeSelectedStory).toHaveBeenCalledWith(390, 900);
+    fireEvent.click(screen.getByText('First msg'));
+    expect(model.onSelectComment).toHaveBeenCalledWith('thread:anchored');
+
+    // Comments tab: resolve, toggle hide pins, All filter, keyboard select, close drawer
+    fireEvent.click(screen.getByText('Resolve'));
+    expect(model.onResolveComment).toHaveBeenCalledWith('thread:anchored');
+    fireEvent.click(screen.getByText('All'));
+    fireEvent.keyDown(screen.getByText('First msg').closest('[role="button"]')!, { key: 'Enter' });
+    fireEvent.click(screen.getByLabelText('Hide comment pins'));
+    expect(model.onToggleCommentsHidden).toHaveBeenCalledTimes(1);
+
+    // Fullscreen button without Storybook channel falls back to requestFullscreen
+    fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
+    expect(reqFs).toHaveBeenCalledTimes(1);
+
+    // Specs tab when no story is selected shows board options (Grid, Snap, Export PNG/SVG)
+    const emptyModel = createMockModel({ selectedStory: null, comments: [] });
+    rerender(
+      <CanvasShell model={emptyModel} portalContainer={document.body} requestSpecsTabSignal={2} />,
+    );
+    fireEvent.click(screen.getByText('Grid'));
+    expect(emptyModel.onToggleGrid).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Snap'));
+    expect(emptyModel.onToggleSnap).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Export PNG'));
+    expect(emptyModel.onExportPng).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText('Export SVG'));
+    expect(emptyModel.onExportSvg).toHaveBeenCalledTimes(1);
+
+    // Close right drawer
+    fireEvent.click(screen.getByLabelText('Close right drawer'));
+    expect(screen.queryByLabelText('Comments and specs')).toBeNull();
+
+    // Readonly ExpandedOverlay spec copy MD & back button
+    const onClose = vi.fn();
+    rerender(
+      <CanvasShell
+        model={createMockModel({ mode: 'readonly' })}
+        portalContainer={document.body}
+        expandedTarget={{
+          kind: 'spec',
+          id: 'shape:spec1',
+          title: 'Static PRD',
+          file: 'static-prd.md',
+          markdown: '# Heading',
+          docId: 'spec-1',
+        }}
+        onCloseExpanded={onClose}
+      />,
+    );
+    fireEvent.click(screen.getByText('Copy MD'));
+    expect(writeText).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getAllByText('Pages').at(-1)!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('useCanvasTheme subscribes to Storybook channel theme updates', () => {
     let listener: ((payload: unknown) => void) | undefined;
     const emit = vi.fn();

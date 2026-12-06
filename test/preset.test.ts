@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import type { Plugin, ViteDevServer } from 'vite';
-import { managerEntries, stories, viteFinal } from '../src/preset.ts';
+import { core, managerEntries, stories, viteFinal } from '../src/preset.ts';
 
 test('preset registers collaboration and static-build plugins once, dedupes peers, and registers default story', async () => {
   const first = await viteFinal({ plugins: [] });
@@ -27,11 +27,22 @@ test('preset registers collaboration and static-build plugins once, dedupes peer
   assert.equal(managers.length, 2);
   assert.match(managers[1], /manager\.js$/);
 
-  const withTunnels = await viteFinal(
-    {},
-    { allowedOrigins: ['https://*.sharedwithexpose.com', 'https://*.ngrok-free.app'] },
-  );
-  assert.deepEqual(withTunnels.server?.allowedHosts, ['.sharedwithexpose.com', '.ngrok-free.app']);
+  const tunnelOrigins = [
+    'https://*.sharedwithexpose.com',
+    'https://*.ngrok-free.dev',
+    'https://*.ngrok-free.app',
+  ];
+  const withTunnels = await viteFinal({}, { allowedOrigins: tunnelOrigins });
+  assert.deepEqual(withTunnels.server?.allowedHosts, [
+    '.sharedwithexpose.com',
+    '.ngrok-free.dev',
+    '.ngrok-free.app',
+  ]);
+  const coreWithTunnels = core({ disableTelemetry: true }, { allowedOrigins: tunnelOrigins });
+  assert.deepEqual(coreWithTunnels, {
+    disableTelemetry: true,
+    allowedHosts: ['.sharedwithexpose.com', '.ngrok-free.dev', '.ngrok-free.app'],
+  });
 });
 
 test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {

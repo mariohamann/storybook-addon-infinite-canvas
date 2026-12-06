@@ -147,10 +147,10 @@ For a custom board, set `CANVAS_BOARD_PATH` to the same path used by Storybook. 
 
 Canvas is a local development tool. Run Storybook on loopback: the collaboration server does not authenticate users. Static Storybook builds do not run the room. Keep sensitive data out of boards, and review the [tldraw license](https://tldraw.dev/community/license) before redistribution or deployment.
 
-If you intentionally share a live dev session through a tunnel such as [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/), pass wildcard origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options. This configures both the Canvas WebSocket origin check and Vite's `server.allowedHosts`:
+If you intentionally share a live dev session through a tunnel such as [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/), pass wildcard origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options. This configures Storybook's `core.allowedHosts`, Vite's `server.allowedHosts`, and the Canvas WebSocket origin check:
 
 ```sh
-CANVAS_ALLOWED_ORIGIN="https://*.sharedwithexpose.com,https://*.ngrok-free.app" pnpm storybook
+CANVAS_ALLOWED_ORIGIN="https://*.sharedwithexpose.com,https://*.ngrok-free.dev,https://*.ngrok-free.app" pnpm storybook
 ```
 
 Always protect tunneled sessions with tunnel authentication (for example `expose share ... --auth`)—anyone with access to the tunnel can edit the board and linked Markdown spec files.

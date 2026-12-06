@@ -75,6 +75,32 @@ function hasPlugin(plugins: PluginOption[] | undefined, name: string): boolean {
   return false;
 }
 
+function resolveConfiguredAllowedOrigins(options: StoriesCanvasAddonOptions): string[] {
+  return parseAllowedOrigins([
+    ...(options.allowedOrigins ?? []),
+    ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
+    ...(process.env.CANVAS_ALLOWED_ORIGINS ? [process.env.CANVAS_ALLOWED_ORIGINS] : []),
+  ]);
+}
+
+export function core(
+  baseCore: Record<string, unknown> = {},
+  options: StoriesCanvasAddonOptions = {},
+): Record<string, unknown> {
+  const derivedAllowedHosts = originPatternsToAllowedHosts(
+    resolveConfiguredAllowedOrigins(options),
+  );
+  if (!derivedAllowedHosts.length) return baseCore;
+  const existing = baseCore.allowedHosts;
+  if (existing === true) return baseCore;
+  return {
+    ...baseCore,
+    allowedHosts: [
+      ...new Set([...(Array.isArray(existing) ? existing : []), ...derivedAllowedHosts]),
+    ],
+  };
+}
+
 export function managerEntries(entries: string[] = []): string[] {
   return [...entries, managerEntry];
 }
@@ -98,11 +124,7 @@ export async function viteFinal(
   const resolvedSpecsDir = configuredSpecsDir
     ? resolve(process.cwd(), configuredSpecsDir)
     : resolve(dirname(resolvedBoardPath), 'specs');
-  const configuredAllowedOrigins = parseAllowedOrigins([
-    ...(options.allowedOrigins ?? []),
-    ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
-    ...(process.env.CANVAS_ALLOWED_ORIGINS ? [process.env.CANVAS_ALLOWED_ORIGINS] : []),
-  ]);
+  const configuredAllowedOrigins = resolveConfiguredAllowedOrigins(options);
   const derivedAllowedHosts = originPatternsToAllowedHosts(configuredAllowedOrigins);
   const existingAllowedHosts = config.server?.allowedHosts;
   const allowedHosts =

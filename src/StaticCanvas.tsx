@@ -361,7 +361,7 @@ export function CanvasRoute() {
 
   const shellModel: CanvasShellModel = {
     mode: 'readonly',
-    boardTitle: 'Stories Canvas',
+    boardTitle: 'Infinite Canvas',
     pages: pages.map((page) => ({
       id: page.id,
       name: page.name,

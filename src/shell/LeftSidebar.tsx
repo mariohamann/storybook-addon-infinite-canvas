@@ -40,15 +40,10 @@ export function LeftSidebar({
       onPointerDown={stopCanvasEvent}
       onWheel={stopCanvasEvent}
     >
-      <div className="sc-panel-header">
+      <div className="sc-panel-header" style={{ minHeight: 40, padding: '6px 6px 6px 8px' }}>
         <div className="sc-panel-title-group">
           {model.mainMenuTrigger}
-          <div style={{ minWidth: 0 }}>
-            <div className="sc-panel-title">{model.boardTitle ?? 'Stories Canvas'}</div>
-            <div className="sc-panel-subtitle">
-              {model.mode === 'readonly' ? 'Static snapshot' : 'Collaborative board'}
-            </div>
-          </div>
+          <span className="sc-panel-title">{model.boardTitle ?? 'Infinite Canvas'}</span>
         </div>
         <ScButton
           iconOnly

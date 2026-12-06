@@ -345,23 +345,15 @@
 }
 
 .sc-page-row {
-  min-height: 34px;
-  padding: 4px 6px 4px 10px;
+  min-height: 28px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 4px;
   font-size: 13px;
 }
 
-.sc-page-row[data-active='true'] {
-  background: var(--sc-active);
-  color: var(--sc-text);
-  font-weight: 600;
-}
-
-.sc-page-row[data-active='true'] .sc-btn {
-  color: var(--sc-bar-text);
-}
-
-.sc-page-row[data-active='true'] .sc-btn:hover {
-  color: var(--sc-bar-hover);
+.sc-row[data-active='true'] .sc-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 /* Inputs (aligned with Storybook's native search & form fields) */

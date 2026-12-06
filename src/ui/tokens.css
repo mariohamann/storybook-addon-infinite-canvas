@@ -188,13 +188,13 @@
   max-width: calc(100vw - 320px);
 }
 
-/* Docked full-height sidebars (Storybook surface + crisp border) */
+/* Docked sidebars (left grows with pages up to viewport height; right is full-height) */
 .sc-sidebar-left {
   position: fixed;
   top: 12px;
-  bottom: 12px;
   left: 12px;
   width: var(--sc-sidebar-w);
+  max-height: calc(100vh - 24px);
   z-index: 360;
   display: flex;
   flex-direction: column;

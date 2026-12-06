@@ -26,7 +26,7 @@ import { ScNumberField, ScSlider } from '../../src/ui/primitives.tsx';
 function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellModel {
   return {
     mode: 'edit',
-    boardTitle: 'Stories Canvas',
+    boardTitle: 'Infinite Canvas',
     pages: [
       { id: 'page:1', name: 'Pages', frameCount: 2, commentCount: 1 },
       { id: 'page:2', name: 'Components', frameCount: 1, commentCount: 0 },
@@ -638,7 +638,8 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       />,
     );
     fireEvent.click(screen.getByLabelText('Expand sidebar'));
-    expect(screen.getByText('Static snapshot')).toBeTruthy();
+    expect(screen.getByText('Infinite Canvas')).toBeTruthy();
+    expect(screen.queryByLabelText('Add page')).toBeNull();
   });
 
   it('persists shell state and emits Storybook fullscreen channel event when available', async () => {

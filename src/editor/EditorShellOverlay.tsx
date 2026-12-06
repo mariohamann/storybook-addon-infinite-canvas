@@ -717,7 +717,7 @@ export function EditorShellOverlay({
 
   const model: CanvasShellModel = {
     mode: 'edit',
-    boardTitle: 'Stories Canvas',
+    boardTitle: 'Infinite Canvas',
     pages,
     activePageId,
     onSelectPage: (pageId) => editor.setCurrentPage(pageId as TLPageId),

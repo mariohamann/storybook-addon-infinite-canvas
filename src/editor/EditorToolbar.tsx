@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDownIcon, StorybookIcon } from '@storybook/icons';
+import { ChevronDownIcon, DocumentIcon, StorybookIcon } from '@storybook/icons';
 import {
   DefaultColorStyle,
   DefaultSizeStyle,
@@ -10,7 +10,6 @@ import {
   useValue,
   type TLUiIconType,
 } from 'tldraw';
-import { SpecDocIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -391,7 +390,7 @@ export function EditorToolbar({
           shortcut="D"
           onClick={onAddSpec}
         >
-          <SpecDocIcon size={16} />
+          <DocumentIcon size={15} />
         </ScButton>
 
         <ScButton

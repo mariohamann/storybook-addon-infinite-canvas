@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
+import { DocumentIcon, ExpandAltIcon } from '@storybook/icons';
 import { BaseBoxShapeUtil, HTMLContainer, useEditor, useValue } from 'tldraw';
 import { markdownToHtml } from '../markdown.ts';
 import { specShapeMigrations, specShapeProps, type TLSpecShape } from '../spec-shape.ts';
-import { ExpandIcon, SpecDocIcon } from '../ui/icons.tsx';
 
 export const DEFAULT_SPEC_MARKDOWN =
   '## Problem\n\nDescribe the user problem or review goal.\n\n## Acceptance Criteria\n\n- [ ] Key interaction verified\n- [ ] Responsive states checked';
@@ -82,7 +82,7 @@ export function SpecCardView({
               : undefined
           }
         >
-          <SpecDocIcon size={13} className="sc-card-frame-icon" />
+          <DocumentIcon size={13} className="sc-card-frame-icon" />
           <span>{displayTitle}</span>
         </button>
         <div className="sc-card-frame-actions">
@@ -102,7 +102,7 @@ export function SpecCardView({
                 : undefined
             }
           >
-            <ExpandIcon size={12} />
+            <ExpandAltIcon size={12} />
           </button>
         </div>
       </div>

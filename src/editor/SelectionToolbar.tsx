@@ -4,6 +4,7 @@ import {
   BrowserIcon,
   ChevronDownIcon,
   CopyIcon,
+  ExpandAltIcon,
   FolderIcon,
   GrowIcon,
   LockIcon,
@@ -30,7 +31,7 @@ import {
   type TLShape,
   type TLShapeId,
 } from 'tldraw';
-import { ExpandIcon, FitToContentIcon } from '../ui/icons.tsx';
+import { FitToContentIcon } from '../ui/icons.tsx';
 import { useViewportPresets, type ViewportDeviceType } from '../viewport-presets.ts';
 import {
   ScButton,
@@ -392,7 +393,7 @@ export function SelectionToolbar({
           tooltip="Expand story full-screen"
           onClick={() => onExpandShape(onlyShape.id)}
         >
-          <ExpandIcon size={13} />
+          <ExpandAltIcon size={13} />
         </ScButton>
 
         <div className="sc-sep-v" />
@@ -446,7 +447,7 @@ export function SelectionToolbar({
           aria-label="Expand & edit spec"
           onClick={() => onExpandShape(onlyShape.id)}
         >
-          <ExpandIcon size={13} />
+          <ExpandAltIcon size={13} />
         </ScButton>
         {specProps.file && (
           <span className="sc-badge" title={`Saved in repo as ${specProps.file}`}>

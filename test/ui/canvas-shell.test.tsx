@@ -20,14 +20,7 @@ import {
   useViewportPresets,
   VIEWPORTS_EVENT,
 } from '../../src/viewport-presets.ts';
-import {
-  ExpandIcon,
-  ExternalLinkIcon,
-  FitToContentIcon,
-  FullscreenIcon,
-  ReloadIcon,
-  SpecDocIcon,
-} from '../../src/ui/icons.tsx';
+import { FitToContentIcon } from '../../src/ui/icons.tsx';
 import { ScNumberField, ScSlider } from '../../src/ui/primitives.tsx';
 
 function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellModel {
@@ -357,12 +350,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     const onSlide = vi.fn();
     render(
       <div>
-        <SpecDocIcon />
-        <ExpandIcon />
         <FitToContentIcon />
-        <FullscreenIcon />
-        <ExternalLinkIcon />
-        <ReloadIcon />
         <ScNumberField prefix="W" value={400} onCommit={onCommit} ariaLabel="Width" />
         <ScSlider value={50} onValueChange={onSlide} ariaLabel="Opacity" />
       </div>,

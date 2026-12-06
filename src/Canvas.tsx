@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { BookmarkHollowIcon } from '@storybook/icons';
+import { BookmarkHollowIcon, ExpandAltIcon, ShareAltIcon } from '@storybook/icons';
 import { CanvasComments, commentTools, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import {
@@ -46,7 +46,6 @@ import { ExpandSpecContext, SpecShapeUtil } from './editor/SpecShapeUtil.tsx';
 import { preventBrowserPinch } from './pinch.ts';
 import { isEmbeddableStory } from './story-catalog.ts';
 import { themeTokensToStyle, useCanvasTheme, type CanvasColorMode } from './theme-bridge.ts';
-import { ExpandIcon, ExternalLinkIcon } from './ui/icons.tsx';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
 
 type StoryEntry = { id: string; title: string; name: string };
@@ -251,7 +250,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={(event) => event.stopPropagation()}
               >
-                <ExternalLinkIcon size={12} />
+                <ShareAltIcon size={12} />
               </a>
             )}
             <button
@@ -266,7 +265,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
                 onExpandShape(shape.id);
               }}
             >
-              <ExpandIcon size={12} />
+              <ExpandAltIcon size={12} />
             </button>
           </div>
         </div>

@@ -31,7 +31,6 @@ import {
   ScTabsTrigger,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
-import { SpecDocIcon } from '../ui/icons.tsx';
 import type { CanvasShellModel, ShellOutlineItem, ShellStoryCatalogEntry } from './types.ts';
 
 function storyDisplayName(story: ShellStoryCatalogEntry): string {
@@ -73,7 +72,7 @@ function OutlineRow({
     ) : item.kind === 'story' ? (
       <BookmarkHollowIcon size={13} className="sc-icon-story" />
     ) : item.kind === 'spec' ? (
-      <SpecDocIcon size={13} className="sc-icon-spec" />
+      <DocumentIcon size={13} className="sc-icon-spec" />
     ) : item.kind === 'note' ? (
       <DocumentIcon size={13} />
     ) : (

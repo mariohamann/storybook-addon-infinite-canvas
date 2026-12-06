@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ChevronDownIcon,
   CommentIcon,
+  ExpandIcon,
   PlusIcon,
+  PopOutIcon,
   SidebarToggleIcon,
   StorybookIcon,
 } from '@storybook/icons';
 import type { ViewportInsets } from '../editor/camera-insets.ts';
 import { CANVAS_ACTIVE_EVENT, FULLSCREEN_EVENT } from '../manager-layout.ts';
-import { ExternalLinkIcon, FullscreenIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -369,7 +370,7 @@ export function CanvasShell({
               tooltip="Open in isolation mode (new tab)"
               onClick={openInIsolationMode}
             >
-              <ExternalLinkIcon size={14} />
+              <PopOutIcon size={14} />
             </ScButton>
 
             <ScButton
@@ -379,7 +380,7 @@ export function CanvasShell({
               shortcut="F"
               onClick={triggerFullscreen}
             >
-              <FullscreenIcon size={14} />
+              <ExpandIcon size={14} />
             </ScButton>
           </div>
 

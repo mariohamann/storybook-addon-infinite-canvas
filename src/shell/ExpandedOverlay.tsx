@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CheckIcon, ChevronLeftIcon, CommentIcon, CopyIcon } from '@storybook/icons';
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  CommentIcon,
+  CopyIcon,
+  DocumentIcon,
+  ShareAltIcon,
+} from '@storybook/icons';
 import { markdownToHtml } from '../markdown.ts';
-import { ExternalLinkIcon, SpecDocIcon } from '../ui/icons.tsx';
 import { ScButton, stopCanvasEvent } from '../ui/primitives.tsx';
 import { useViewportPresets } from '../viewport-presets.ts';
 import type { ShellCollaborator } from './types.ts';
@@ -108,7 +114,7 @@ export function ExpandedOverlay({
           </ScButton>
           <span className="sc-expanded-slash">/</span>
           <span className="sc-expanded-title">
-            {target.kind === 'spec' && <SpecDocIcon size={14} />}
+            {target.kind === 'spec' && <DocumentIcon size={14} />}
             <span>{target.title}</span>
           </span>
           {target.kind === 'spec' && target.file && (
@@ -171,7 +177,7 @@ export function ExpandedOverlay({
               rel="noreferrer"
               style={{ textDecoration: 'none' }}
             >
-              <ExternalLinkIcon size={13} />
+              <ShareAltIcon size={13} />
               <span>Storybook</span>
             </a>
           )}

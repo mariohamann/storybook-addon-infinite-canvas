@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookmarkHollowIcon } from '@storybook/icons';
+import { BookmarkHollowIcon, DocumentIcon, ExpandAltIcon, ShareAltIcon } from '@storybook/icons';
 import rawBoardData from 'virtual:stories-canvas-static-data';
 import './ui/canvas-shell.css';
 import type { ViewportInsets } from './editor/camera-insets.ts';
@@ -15,7 +15,6 @@ import type {
 } from './shell/types.ts';
 import type { StaticBoardData, StaticBoardPage, StaticOutlineItem } from './static-types.ts';
 import { themeTokensToStyle, useCanvasTheme } from './theme-bridge.ts';
-import { ExpandIcon, ExternalLinkIcon, SpecDocIcon } from './ui/icons.tsx';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
 
 const boardData = rawBoardData as StaticBoardData;
@@ -504,7 +503,7 @@ export function CanvasRoute() {
                         aria-label={`Open ${label} in Storybook`}
                         onClick={(event) => event.stopPropagation()}
                       >
-                        <ExternalLinkIcon size={12} />
+                        <ShareAltIcon size={12} />
                       </a>
                       <button
                         type="button"
@@ -517,7 +516,7 @@ export function CanvasRoute() {
                           setExpandedItemId(frame.id);
                         }}
                       >
-                        <ExpandIcon size={12} />
+                        <ExpandAltIcon size={12} />
                       </button>
                     </div>
                   </div>
@@ -576,7 +575,7 @@ export function CanvasRoute() {
                       setExpandedItemId(spec.id);
                     }}
                   >
-                    <SpecDocIcon size={13} className="sc-card-frame-icon" />
+                    <DocumentIcon size={13} className="sc-card-frame-icon" />
                     <span>{spec.title}</span>
                   </button>
                   <div className="sc-card-frame-actions">
@@ -590,7 +589,7 @@ export function CanvasRoute() {
                         setExpandedItemId(spec.id);
                       }}
                     >
-                      <ExpandIcon size={12} />
+                      <ExpandAltIcon size={12} />
                     </button>
                   </div>
                 </div>

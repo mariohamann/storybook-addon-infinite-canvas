@@ -1,4 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BoldIcon,
+  ChecklistIcon,
+  CommentIcon,
+  ItalicIcon,
+  ListOrderedIcon,
+  ListUnorderedIcon,
+  PhotoIcon,
+} from '@storybook/icons';
+import { Decoration, Extension, Node, mergeAttributes } from '@tiptap/core';
 import { EditorContent, useEditor as useTipTapEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Collaboration from '@tiptap/extension-collaboration';
@@ -11,9 +21,93 @@ import * as decoding from 'lib0/decoding';
 import * as syncProtocol from 'y-protocols/sync';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import * as Y from 'yjs';
-import { markdownToHtml, tiptapJsonToMarkdown } from '../markdown.ts';
+import { markdownToHtml, parseCommentQuote, tiptapJsonToMarkdown } from '../markdown.ts';
+import { SpecCommentContext } from '../shell/ExpandedOverlay.tsx';
 import type { ShellCollaborator } from '../shell/types.ts';
+import {
+  BlockquoteIcon,
+  CodeBlockIcon,
+  DividerIcon,
+  InlineCodeIcon,
+  StrikethroughIcon,
+} from '../ui/icons.tsx';
 import { ScButton } from '../ui/primitives.tsx';
+
+const SpecImageNode = Node.create({
+  name: 'image',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  selectable: true,
+
+  addAttributes() {
+    return {
+      src: { default: null },
+      alt: { default: '' },
+    };
+  },
+
+  parseHTML() {
+    return [{ tag: 'img[src]' }];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ['img', mergeAttributes(HTMLAttributes, { class: 'sc-spec-image' })];
+  },
+});
+
+interface QuoteHighlightItem {
+  id: string;
+  quote: string;
+  active: boolean;
+}
+
+function findQuoteRangeInDoc(
+  doc: Parameters<
+    NonNullable<ReturnType<typeof Extension.create>['config']['addDecorations']>
+  > extends never
+    ? never
+    : {
+        descendants: (
+          cb: (node: { isText?: boolean; text?: string }, pos: number) => boolean | void,
+        ) => void;
+      },
+  quote: string,
+): { from: number; to: number } | null {
+  const needle = quote.trim();
+  if (!needle) return null;
+  let fullText = '';
+  const posMap: number[] = [];
+  doc.descendants((node, pos) => {
+    if (node.isText && node.text) {
+      for (let i = 0; i < node.text.length; i += 1) {
+        fullText += node.text[i];
+        posMap.push(pos + i);
+      }
+    } else if (fullText.length > 0 && !fullText.endsWith('\n')) {
+      fullText += '\n';
+      posMap.push(pos);
+    }
+    return true;
+  });
+  let idx = fullText.indexOf(needle);
+  if (idx < 0) {
+    idx = fullText.toLowerCase().indexOf(needle.toLowerCase());
+  }
+  if (idx < 0 || idx + needle.length - 1 >= posMap.length) return null;
+  const from = posMap[idx];
+  const to = posMap[idx + needle.length - 1] + 1;
+  return to > from ? { from, to } : null;
+}
+
+function readImageFileAsDataUrl(file: File): Promise<string | null> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
 
 const MSG_SYNC = 0;
 const MSG_AWARENESS = 1;
@@ -192,9 +286,65 @@ function SpecDocumentEditorInner({
   ydoc,
   provider,
 }: SpecDocumentEditorProps & { ydoc: Y.Doc; provider: LocalYjsProvider }) {
+  const commentCtx = useContext(SpecCommentContext);
   const [slashOpen, setSlashOpen] = useState(false);
+  const [, setToolbarTick] = useState(0);
+  const [dragOver, setDragOver] = useState(false);
   const saveTimerRef = useRef<number | undefined>(undefined);
   const seededRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const editorWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const highlightItems = useMemo<QuoteHighlightItem[]>(() => {
+    if (!commentCtx) return [];
+    const items: QuoteHighlightItem[] = [];
+    for (const thread of commentCtx.comments) {
+      if (thread.resolved) continue;
+      const parsed = parseCommentQuote(thread.messages[0]?.text ?? '');
+      if (!parsed.quote) continue;
+      items.push({
+        id: thread.id,
+        quote: parsed.quote,
+        active: commentCtx.activeCommentId === thread.id,
+      });
+    }
+    return items;
+  }, [commentCtx]);
+
+  const highlightItemsRef = useRef<QuoteHighlightItem[]>(highlightItems);
+  highlightItemsRef.current = highlightItems;
+
+  const commentHighlightExtension = useMemo(
+    () =>
+      Extension.create({
+        name: 'commentHighlights',
+        addDecorations() {
+          return {
+            update: 'document',
+            shouldUpdate: ({ tr }) => Boolean(tr.getMeta('commentHighlights')),
+            create: ({ state }) => {
+              const items = highlightItemsRef.current;
+              if (!items.length) return [];
+              const decorations: Decoration[] = [];
+              for (const item of items) {
+                const range = findQuoteRangeInDoc(state.doc, item.quote);
+                if (!range) continue;
+                decorations.push(
+                  Decoration.Inline(range.from, range.to, {
+                    class: item.active
+                      ? 'sc-spec-comment-highlight sc-spec-comment-highlight--active'
+                      : 'sc-spec-comment-highlight',
+                    'data-comment-thread-id': item.id,
+                  }),
+                );
+              }
+              return decorations;
+            },
+          };
+        },
+      }),
+    [],
+  );
 
   useEffect(() => {
     return () => {
@@ -230,11 +380,13 @@ function SpecDocumentEditorInner({
         StarterKit.configure({
           undoRedo: false,
         }),
+        SpecImageNode,
         TaskList,
         TaskItem.configure({ nested: true }),
         Placeholder.configure({
           placeholder: 'Write specs, requirements, or type / for blocks…',
         }),
+        commentHighlightExtension,
         Collaboration.configure({
           document: ydoc,
           field: 'default',
@@ -259,6 +411,69 @@ function SpecDocumentEditorInner({
           }
           return false;
         },
+        handleDrop: (view, event) => {
+          const files = Array.from(event.dataTransfer?.files ?? []).filter((f) =>
+            f.type.startsWith('image/'),
+          );
+          if (files.length === 0) return false;
+          event.preventDefault();
+          event.stopPropagation();
+          setDragOver(false);
+          const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          for (const imageFile of files) {
+            void readImageFileAsDataUrl(imageFile).then((dataUrl) => {
+              if (!dataUrl || view.isDestroyed) return;
+              const imageType = view.state.schema.nodes.image;
+              if (!imageType) return;
+              const node = imageType.create({
+                src: dataUrl,
+                alt: imageFile.name.replace(/\.[^.]+$/, ''),
+              });
+              const pos = coords?.pos ?? view.state.selection.to;
+              view.dispatch(view.state.tr.insert(pos, node));
+            });
+          }
+          return true;
+        },
+        handlePaste: (view, event) => {
+          const items = Array.from(event.clipboardData?.items ?? []).filter((item) =>
+            item.type.startsWith('image/'),
+          );
+          if (items.length === 0) return false;
+          event.preventDefault();
+          event.stopPropagation();
+          for (const item of items) {
+            const imageFile = item.getAsFile();
+            if (!imageFile) continue;
+            void readImageFileAsDataUrl(imageFile).then((dataUrl) => {
+              if (!dataUrl || view.isDestroyed) return;
+              const imageType = view.state.schema.nodes.image;
+              if (!imageType) return;
+              const node = imageType.create({
+                src: dataUrl,
+                alt: imageFile.name || 'Pasted image',
+              });
+              view.dispatch(view.state.tr.replaceSelectionWith(node));
+            });
+          }
+          return true;
+        },
+        handleClick: (_view, _pos, event) => {
+          const target = event.target as HTMLElement | null;
+          const highlightEl = target?.closest?.('[data-comment-thread-id]') as HTMLElement | null;
+          const threadId = highlightEl?.getAttribute('data-comment-thread-id');
+          if (threadId && commentCtx) {
+            commentCtx.onSelectComment(threadId);
+            return true;
+          }
+          return false;
+        },
+      },
+      onSelectionUpdate: () => {
+        setToolbarTick((t) => t + 1);
+      },
+      onTransaction: () => {
+        setToolbarTick((t) => t + 1);
       },
       onUpdate: ({ editor: instance }) => {
         const md = tiptapJsonToMarkdown(instance.getJSON());
@@ -275,8 +490,24 @@ function SpecDocumentEditorInner({
         }, 350);
       },
     },
-    [ydoc, provider],
+    [ydoc, provider, commentHighlightExtension],
   );
+
+  // Re-compute inline yellow comment highlights whenever comments or active thread change.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    editor.view.dispatch(editor.state.tr.setMeta('commentHighlights', true));
+  }, [editor, highlightItems]);
+
+  // Scroll the matching highlighted text into view when a comment card is selected on the right.
+  useEffect(() => {
+    const activeId = commentCtx?.activeCommentId;
+    if (!activeId || !editorWrapRef.current) return;
+    const match = editorWrapRef.current.querySelector<HTMLElement>(
+      `[data-comment-thread-id="${CSS.escape(activeId)}"]`,
+    );
+    match?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }, [commentCtx?.activeCommentId]);
 
   // Auto-focus the collaborative Markdown editor when expanded so typing/Backspace
   // goes straight into the document rather than the canvas behind it.
@@ -339,6 +570,27 @@ function SpecDocumentEditorInner({
 
   if (!editor) return null;
 
+  const { from: selFrom, to: selTo } = editor.state.selection;
+  const selectedText =
+    selTo > selFrom ? editor.state.doc.textBetween(selFrom, selTo, ' ').trim() : '';
+
+  const insertImageFiles = (files: File[]) => {
+    for (const imageFile of files) {
+      if (!imageFile.type.startsWith('image/')) continue;
+      void readImageFileAsDataUrl(imageFile).then((dataUrl) => {
+        if (!dataUrl || editor.isDestroyed) return;
+        editor
+          .chain()
+          .focus()
+          .insertContent({
+            type: 'image',
+            attrs: { src: dataUrl, alt: imageFile.name.replace(/\.[^.]+$/, '') },
+          })
+          .run();
+      });
+    }
+  };
+
   const runSlash = (action: () => void) => {
     const { from } = editor.state.selection;
     if (from > 1) {
@@ -356,106 +608,214 @@ function SpecDocumentEditorInner({
   };
 
   return (
-    <div className="sc-spec-editor-wrap">
+    <div
+      ref={editorWrapRef}
+      className="sc-spec-editor-wrap"
+      data-drag-over={dragOver ? 'true' : undefined}
+      onDragEnter={(event) => {
+        if (event.dataTransfer?.types?.includes('Files')) setDragOver(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as globalThis.Node | null)) {
+          setDragOver(false);
+        }
+      }}
+      onDrop={() => setDragOver(false)}
+    >
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        style={{ display: 'none' }}
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          if (files.length > 0) insertImageFiles(files);
+          event.target.value = '';
+        }}
+      />
+
       <div className="sc-spec-format-bar" role="toolbar" aria-label="Formatting">
         <ScButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 1 })}
+          tooltip="Heading 1"
+          aria-label="Heading 1"
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         >
-          H1
+          <span className="sc-fmt-heading">H1</span>
         </ScButton>
         <ScButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 2 })}
+          tooltip="Heading 2"
+          aria-label="Heading 2"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
         >
-          H2
+          <span className="sc-fmt-heading">H2</span>
         </ScButton>
         <ScButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 3 })}
+          tooltip="Heading 3"
+          aria-label="Heading 3"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
         >
-          H3
+          <span className="sc-fmt-heading">H3</span>
         </ScButton>
+
         <div className="sc-sep-v" />
+
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('bold')}
+          tooltip="Bold"
+          shortcut="⌘B"
+          aria-label="Bold"
           onClick={() => editor.chain().focus().toggleBold().run()}
         >
-          <strong>B</strong>
+          <BoldIcon size={13} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('italic')}
+          tooltip="Italic"
+          shortcut="⌘I"
+          aria-label="Italic"
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
-          <em>I</em>
+          <ItalicIcon size={13} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('strike')}
+          tooltip="Strikethrough"
+          aria-label="Strikethrough"
           onClick={() => editor.chain().focus().toggleStrike().run()}
         >
-          <s>S</s>
+          <StrikethroughIcon size={14} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('code')}
+          tooltip="Inline code"
+          shortcut="⌘E"
+          aria-label="Inline code"
           onClick={() => editor.chain().focus().toggleCode().run()}
         >
-          {'</>'}
+          <InlineCodeIcon size={14} />
         </ScButton>
+
         <div className="sc-sep-v" />
+
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('bulletList')}
+          tooltip="Bullet list"
+          aria-label="Bullet list"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
-          List
+          <ListUnorderedIcon size={13} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('orderedList')}
+          tooltip="Numbered list"
+          aria-label="Numbered list"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
         >
-          1.
+          <ListOrderedIcon size={13} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('taskList')}
+          tooltip="Checklist"
+          aria-label="Checklist"
           onClick={() => editor.chain().focus().toggleTaskList().run()}
         >
-          Tasks
+          <ChecklistIcon size={13} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('blockquote')}
+          tooltip="Blockquote"
+          aria-label="Blockquote"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
         >
-          Quote
+          <BlockquoteIcon size={14} />
         </ScButton>
         <ScButton
+          iconOnly
           size="sm"
           softActive
           active={editor.isActive('codeBlock')}
+          tooltip="Code block"
+          aria-label="Code block"
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         >
-          Code
+          <CodeBlockIcon size={14} />
         </ScButton>
+        <ScButton
+          iconOnly
+          size="sm"
+          tooltip="Divider"
+          aria-label="Divider"
+          onClick={() => editor.chain().focus().setHorizontalRule().run()}
+        >
+          <DividerIcon size={14} />
+        </ScButton>
+
+        <div className="sc-sep-v" />
+
+        <ScButton
+          iconOnly
+          size="sm"
+          tooltip="Insert image (or drag & paste)"
+          aria-label="Insert image"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <PhotoIcon size={13} />
+        </ScButton>
+
+        {commentCtx && (
+          <>
+            <div className="sc-sep-v" />
+            <ScButton
+              size="sm"
+              softActive
+              active={Boolean(selectedText)}
+              tooltip={
+                selectedText
+                  ? 'Comment on selected text'
+                  : 'Select text to link a comment, or click to add a comment'
+              }
+              aria-label="Comment on selection"
+              onClick={() => commentCtx.onRequestCommentOnQuote(selectedText)}
+            >
+              <CommentIcon size={13} />
+              <span>Comment</span>
+            </ScButton>
+          </>
+        )}
       </div>
 
       {slashOpen && (
@@ -502,6 +862,13 @@ function SpecDocumentEditorInner({
             onClick={() => runSlash(() => editor.chain().focus().setHorizontalRule().run())}
           >
             Divider
+          </ScButton>
+          <ScButton
+            size="sm"
+            variant="subtle"
+            onClick={() => runSlash(() => fileInputRef.current?.click())}
+          >
+            Image
           </ScButton>
           <ScButton size="sm" onClick={() => setSlashOpen(false)}>
             Dismiss

@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { SpecDocumentEditor } from '../../src/editor/SpecDocumentEditor.tsx';
+import { SpecCommentContext } from '../../src/shell/ExpandedOverlay.tsx';
+import { ScTooltipProvider } from '../../src/ui/primitives.tsx';
 
 class MockWebSocket {
   static OPEN = 1;
@@ -51,30 +53,61 @@ describe('SpecDocumentEditor (TipTap v3 + Yjs)', () => {
     const onMarkdownChange = vi.fn();
     const onCollaboratorsChange = vi.fn();
 
+    const onSelectComment = vi.fn();
+    const onRequestCommentOnQuote = vi.fn();
+
     try {
       render(
-        <SpecDocumentEditor
-          docId="spec-test-1"
-          file="spec-test-1.md"
-          initialMarkdown="## Initial"
-          user={{ name: 'Mario', color: '#006DEB' }}
-          onMarkdownChange={onMarkdownChange}
-          onCollaboratorsChange={onCollaboratorsChange}
-        />,
+        <ScTooltipProvider>
+          <SpecCommentContext.Provider
+            value={{
+              comments: [
+                {
+                  id: 'thread-1',
+                  resolved: false,
+                  anchorShapeId: 'shape:spec-1',
+                  messages: [
+                    {
+                      id: 'm1',
+                      author: 'Maria',
+                      text: '> "Synced from repo"\n\nLooks great!',
+                    },
+                  ],
+                },
+              ],
+              activeCommentId: null,
+              onSelectComment,
+              onRequestCommentOnQuote,
+            }}
+          >
+            <SpecDocumentEditor
+              docId="spec-test-1"
+              file="spec-test-1.md"
+              initialMarkdown="## Initial"
+              user={{ name: 'Mario', color: '#006DEB' }}
+              onMarkdownChange={onMarkdownChange}
+              onCollaboratorsChange={onCollaboratorsChange}
+            />
+          </SpecCommentContext.Provider>
+        </ScTooltipProvider>,
       );
 
       // Formatting toolbar renders once TipTap mounts
       expect(await screen.findByLabelText('Formatting')).toBeTruthy();
-      expect(screen.getByText('H1')).toBeTruthy();
-      expect(screen.getByText('Tasks')).toBeTruthy();
+      expect(screen.getByLabelText('Heading 1')).toBeTruthy();
+      expect(screen.getByLabelText('Bold')).toBeTruthy();
+      expect(screen.getByLabelText('Checklist')).toBeTruthy();
+      expect(screen.getByLabelText('Insert image')).toBeTruthy();
 
-      // Clicking formatting buttons works cleanly
+      // Clicking formatting and comment buttons works cleanly
       await act(async () => {
-        fireEvent.click(screen.getByText('H1'));
-        fireEvent.click(screen.getByText('B'));
-        fireEvent.click(screen.getByText('Tasks'));
+        fireEvent.click(screen.getByLabelText('Heading 1'));
+        fireEvent.click(screen.getByLabelText('Bold'));
+        fireEvent.click(screen.getByLabelText('Checklist'));
+        fireEvent.click(screen.getByLabelText('Comment on selection'));
       });
       expect(onCollaboratorsChange).toHaveBeenCalled();
+      expect(onRequestCommentOnQuote).toHaveBeenCalled();
     } finally {
       globalThis.WebSocket = origWs;
       globalThis.fetch = origFetch;

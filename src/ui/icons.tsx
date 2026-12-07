@@ -30,18 +30,120 @@ export function SectionIcon({ size = 16, ...props }: IconProps) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 30 30"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.2"
+      strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       {...props}
     >
-      <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.75" />
-      <path d="M1.75 6.5h4.5a1.25 1.25 0 0 0 1.25-1.25V2.75" />
-      <path d="M3.75 4.75h1.75" />
+      <rect x="3" y="3" width="24" height="24" rx="2.5" />
+      <rect x="7" y="7" width="9" height="4" rx="1.25" />
+    </svg>
+  );
+}
+
+export function StrikethroughIcon({ size = 14, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M2.5 8h11" />
+      <path d="M11 5.25C11 3.9 9.7 3 8 3S5 3.9 5 5.25c0 .95.55 1.55 1.5 1.95" />
+      <path d="M9.6 8.85c.95.4 1.4 1.05 1.4 1.9C11 12.1 9.7 13 8 13s-3-.9-3-2.25" />
+    </svg>
+  );
+}
+
+export function InlineCodeIcon({ size = 14, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M5.5 4.5 2 8l3.5 3.5" />
+      <path d="M10.5 4.5 14 8l-3.5 3.5" />
+      <path d="M9 3.5 7 12.5" />
+    </svg>
+  );
+}
+
+export function BlockquoteIcon({ size = 14, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3 3.5v9" />
+      <path d="M6.5 5h6.5" />
+      <path d="M6.5 8h5.5" />
+      <path d="M6.5 11h4" />
+    </svg>
+  );
+}
+
+export function CodeBlockIcon({ size = 14, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <rect x="2" y="2.5" width="12" height="11" rx="2" />
+      <path d="M6 6.25 4.25 8 6 9.75" />
+      <path d="M10 6.25 11.75 8 10 9.75" />
+    </svg>
+  );
+}
+
+export function DividerIcon({ size = 14, ...props }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M2.5 8h11" />
     </svg>
   );
 }

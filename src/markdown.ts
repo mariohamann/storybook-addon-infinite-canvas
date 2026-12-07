@@ -6,9 +6,16 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function isSafeImageSrc(src: string): boolean {
+  return /^(https?:\/\/|data:image\/|\/|\.\/)/i.test(src.trim());
+}
+
 function renderInlineMarkdown(text: string): string {
   let out = escapeHtml(text);
   out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+  out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_match, alt: string, src: string) =>
+    isSafeImageSrc(src) ? `<img src="${src}" alt="${alt}" />` : _match,
+  );
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   out = out.replace(/~~([^~]+)~~/g, '<s>$1</s>');
@@ -118,6 +125,13 @@ export function markdownToHtml(markdown: string): string {
       continue;
     }
 
+    const imgMatch = line.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    if (imgMatch && isSafeImageSrc(imgMatch[2])) {
+      closeList();
+      html.push(`<img src="${escapeHtml(imgMatch[2])}" alt="${escapeHtml(imgMatch[1])}" />`);
+      continue;
+    }
+
     closeList();
     html.push(`<p>${renderInlineMarkdown(line)}</p>`);
   }
@@ -142,6 +156,10 @@ function serializeInline(nodes: TipTapJsonNode[] | undefined): string {
   return nodes
     .map((node) => {
       if (node.type === 'hardBreak') return '\n';
+      if (node.type === 'image' && typeof node.attrs?.src === 'string') {
+        const alt = typeof node.attrs.alt === 'string' ? node.attrs.alt : '';
+        return `![${alt}](${node.attrs.src})`;
+      }
       let text = node.text ?? serializeInline(node.content);
       for (const mark of node.marks ?? []) {
         if (mark.type === 'code') text = `\`${text}\``;
@@ -162,6 +180,13 @@ function serializeBlocks(nodes: TipTapJsonNode[] | undefined): string {
   const blocks: string[] = [];
   for (const node of nodes) {
     switch (node.type) {
+      case 'image': {
+        if (typeof node.attrs?.src === 'string') {
+          const alt = typeof node.attrs.alt === 'string' ? node.attrs.alt : '';
+          blocks.push(`![${alt}](${node.attrs.src})`);
+        }
+        break;
+      }
       case 'heading': {
         const level = Math.min(3, Math.max(1, Number(node.attrs?.level ?? 1)));
         blocks.push(`${'#'.repeat(level)} ${serializeInline(node.content)}`);
@@ -237,4 +262,17 @@ export function slugifySpecFile(title: string, idSuffix: string): string {
     .slice(0, 48);
   const safeSuffix = idSuffix.replace(/[^a-zA-Z0-9_-]/g, '').slice(-8) || 'doc';
   return `${base || 'spec'}-${safeSuffix}.md`;
+}
+
+export function formatCommentWithQuote(quote: string | null | undefined, body: string): string {
+  const trimmedBody = body.trim();
+  const normalizedQuote = (quote ?? '').replace(/\s+/g, ' ').trim().slice(0, 220);
+  if (!normalizedQuote) return trimmedBody;
+  return `> "${normalizedQuote}"\n\n${trimmedBody}`;
+}
+
+export function parseCommentQuote(text: string): { quote: string | null; body: string } {
+  const match = text.match(/^>\s*"([^"\n]+)"\s*\n+([\s\S]*)$/);
+  if (!match) return { quote: null, body: text };
+  return { quote: match[1].trim(), body: match[2].trim() };
 }

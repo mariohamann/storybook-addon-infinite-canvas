@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  ArrowUpIcon,
   BrowserIcon,
   CheckIcon,
   ChevronLeftIcon,
@@ -14,7 +23,7 @@ import {
   StorybookIcon,
   TabletIcon,
 } from '@storybook/icons';
-import { markdownToHtml } from '../markdown.ts';
+import { formatCommentWithQuote, markdownToHtml, parseCommentQuote } from '../markdown.ts';
 import {
   ScButton,
   ScNumberField,
@@ -25,6 +34,25 @@ import {
 } from '../ui/primitives.tsx';
 import { useViewportPresets, type ViewportDeviceType } from '../viewport-presets.ts';
 import type { ShellCollaborator, ShellCommentThread } from './types.ts';
+
+export interface SpecCommentContextValue {
+  comments: ShellCommentThread[];
+  activeCommentId: string | null;
+  onSelectComment: (threadId: string | null) => void;
+  onRequestCommentOnQuote: (quote: string) => void;
+}
+
+export const SpecCommentContext = createContext<SpecCommentContextValue | null>(null);
+
+const AVATAR_PALETTE = ['#006DEB', '#099268', '#E16919', '#AE3EC9', '#D6336C', '#2B8A3E'];
+
+function authorAvatarColor(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+}
 
 export type ExpandedTarget =
   | {
@@ -88,12 +116,26 @@ export function ExpandedOverlay({
   );
   const [viewportOpen, setViewportOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  const frameComments = useMemo(
+    () => comments.filter((thread) => thread.anchorShapeId === target.id),
+    [comments, target.id],
+  );
+  const openFrameCommentCount = useMemo(
+    () => frameComments.filter((thread) => !thread.resolved).length,
+    [frameComments],
+  );
+  const [commentsOpen, setCommentsOpen] = useState(
+    () => target.kind === 'spec' && openFrameCommentCount > 0,
+  );
+  const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
+  const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [newCommentText, setNewCommentText] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const commentCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -114,13 +156,36 @@ export function ExpandedOverlay({
     }
   }, [target.id, target.kind]);
 
-  const frameComments = useMemo(
-    () => comments.filter((thread) => thread.anchorShapeId === target.id),
-    [comments, target.id],
-  );
-  const openFrameCommentCount = useMemo(
-    () => frameComments.filter((thread) => !thread.resolved).length,
-    [frameComments],
+  const handleSelectComment = useCallback((threadId: string | null) => {
+    setActiveCommentId(threadId);
+    if (threadId) {
+      setCommentsOpen(true);
+      window.requestAnimationFrame(() => {
+        commentCardRefs.current.get(threadId)?.scrollIntoView?.({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      });
+    }
+  }, []);
+
+  const handleRequestCommentOnQuote = useCallback((quote: string) => {
+    const trimmed = quote.replace(/\s+/g, ' ').trim();
+    setPendingQuote(trimmed || null);
+    setCommentsOpen(true);
+    window.requestAnimationFrame(() => {
+      composerRef.current?.focus();
+    });
+  }, []);
+
+  const specCommentContextValue = useMemo<SpecCommentContextValue>(
+    () => ({
+      comments: frameComments,
+      activeCommentId,
+      onSelectComment: handleSelectComment,
+      onRequestCommentOnQuote: handleRequestCommentOnQuote,
+    }),
+    [activeCommentId, frameComments, handleRequestCommentOnQuote, handleSelectComment],
   );
 
   const copyMarkdown = () => {
@@ -140,8 +205,9 @@ export function ExpandedOverlay({
   const submitNewComment = () => {
     const trimmed = newCommentText.trim();
     if (!trimmed || !onAddComment) return;
-    onAddComment(target.id, trimmed);
+    onAddComment(target.id, formatCommentWithQuote(pendingQuote, trimmed));
     setNewCommentText('');
+    setPendingQuote(null);
   };
 
   const submitReply = (threadId: string) => {
@@ -164,7 +230,25 @@ export function ExpandedOverlay({
       aria-modal="true"
       aria-label={target.title}
       onPointerDown={stopCanvasEvent}
+      onPointerMove={stopCanvasEvent}
+      onPointerUp={stopCanvasEvent}
+      onMouseDown={stopCanvasEvent}
+      onMouseUp={stopCanvasEvent}
       onWheel={stopCanvasEvent}
+      onContextMenu={stopCanvasEvent}
+      onDragEnter={stopCanvasEvent}
+      onDragOver={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      onDragLeave={stopCanvasEvent}
+      onDrop={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      onPaste={stopCanvasEvent}
+      onCopy={stopCanvasEvent}
+      onCut={stopCanvasEvent}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') event.stopPropagation();
       }}
@@ -364,7 +448,9 @@ export function ExpandedOverlay({
                 <h1 className="sc-expanded-spec-title-static">{target.title}</h1>
               )}
               {mode === 'edit' && specEditorSlot ? (
-                specEditorSlot
+                <SpecCommentContext.Provider value={specCommentContextValue}>
+                  {specEditorSlot}
+                </SpecCommentContext.Provider>
               ) : (
                 <div
                   className="sc-markdown-body sc-markdown-body--expanded"
@@ -425,82 +511,157 @@ export function ExpandedOverlay({
               </ScButton>
             </div>
 
-            <div className="sc-panel-body" style={{ padding: 0, gap: 0 }}>
+            <div className="sc-panel-body sc-expanded-comments-body">
               {frameComments.length === 0 ? (
                 <div className="sc-empty">
-                  No comments on this {target.kind === 'spec' ? 'spec' : 'story'} yet.
+                  {target.kind === 'spec'
+                    ? 'Select text in the document and click Comment, or add a comment below.'
+                    : 'No comments on this story yet.'}
                 </div>
               ) : (
-                <div className="sc-comments-list">
-                  {frameComments.map((thread) => (
-                    <div
-                      key={thread.id}
-                      className="sc-comment-card sc-comment-card--static"
-                      data-resolved={thread.resolved ? 'true' : undefined}
-                    >
-                      <div className="sc-comment-head">
-                        <span className="sc-comment-author">
-                          <span>{thread.messages[0]?.author ?? 'Reviewer'}</span>
-                          {thread.messages[0]?.isAgent && (
-                            <span className="sc-badge sc-badge--agent">Agent</span>
+                <div className="sc-expanded-comments-stack">
+                  {frameComments.map((thread) => {
+                    const firstMsg = thread.messages[0];
+                    const parsedFirst = parseCommentQuote(firstMsg?.text ?? '');
+                    const isActive = activeCommentId === thread.id;
+                    return (
+                      <div
+                        key={thread.id}
+                        ref={(el) => {
+                          if (el) commentCardRefs.current.set(thread.id, el);
+                          else commentCardRefs.current.delete(thread.id);
+                        }}
+                        className="sc-doc-comment-card"
+                        data-active={isActive ? 'true' : undefined}
+                        data-resolved={thread.resolved ? 'true' : undefined}
+                        onClick={() => setActiveCommentId(thread.id)}
+                      >
+                        <div className="sc-doc-comment-head">
+                          <span className="sc-doc-comment-author">
+                            <span
+                              className="sc-avatar sc-doc-comment-avatar"
+                              style={{
+                                background: authorAvatarColor(firstMsg?.author ?? 'Reviewer'),
+                              }}
+                              aria-hidden="true"
+                            >
+                              {(firstMsg?.author ?? 'R').slice(0, 1).toUpperCase()}
+                            </span>
+                            <span className="sc-doc-comment-name">
+                              {firstMsg?.author ?? 'Reviewer'}
+                            </span>
+                            {firstMsg?.isAgent && (
+                              <span className="sc-badge sc-badge--agent">Agent</span>
+                            )}
+                          </span>
+                          {mode === 'edit' && (
+                            <ScButton
+                              size="sm"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (thread.resolved) {
+                                  onReopenComment?.(thread.id);
+                                } else {
+                                  onResolveComment?.(thread.id);
+                                }
+                              }}
+                            >
+                              {thread.resolved ? 'Reopen' : 'Resolve'}
+                            </ScButton>
                           )}
-                        </span>
-                        {mode === 'edit' && (
-                          <ScButton
-                            size="sm"
-                            onClick={() => {
-                              if (thread.resolved) {
-                                onReopenComment?.(thread.id);
-                              } else {
-                                onResolveComment?.(thread.id);
-                              }
-                            }}
+                        </div>
+
+                        {parsedFirst.quote && (
+                          <div className="sc-doc-comment-quote">“{parsedFirst.quote}”</div>
+                        )}
+
+                        <p className="sc-comment-body">{parsedFirst.body}</p>
+
+                        {thread.messages.slice(1).map((msg) => (
+                          <div key={msg.id} className="sc-doc-comment-reply-msg">
+                            <span className="sc-doc-comment-author">
+                              <span
+                                className="sc-avatar sc-doc-comment-avatar"
+                                style={{ background: authorAvatarColor(msg.author || 'Reviewer') }}
+                                aria-hidden="true"
+                              >
+                                {(msg.author || 'R').slice(0, 1).toUpperCase()}
+                              </span>
+                              <span className="sc-doc-comment-name">{msg.author}</span>
+                              {msg.isAgent && (
+                                <span className="sc-badge sc-badge--agent">Agent</span>
+                              )}
+                            </span>
+                            <p className="sc-comment-body">{msg.text}</p>
+                          </div>
+                        ))}
+
+                        {mode === 'edit' && onReplyComment && !thread.resolved && (
+                          <div
+                            className="sc-doc-reply-pill"
+                            onClick={(event) => event.stopPropagation()}
                           >
-                            {thread.resolved ? 'Reopen' : 'Resolve'}
-                          </ScButton>
+                            <input
+                              type="text"
+                              className="sc-doc-reply-pill-input"
+                              placeholder="Reply"
+                              aria-label="Reply to thread"
+                              value={replyDrafts[thread.id] ?? ''}
+                              onChange={(event) =>
+                                setReplyDrafts((prev) => ({
+                                  ...prev,
+                                  [thread.id]: event.target.value,
+                                }))
+                              }
+                              onKeyDown={(event) => {
+                                if (event.key === 'Enter') {
+                                  event.preventDefault();
+                                  submitReply(thread.id);
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="sc-doc-reply-send"
+                              aria-label="Send reply"
+                              disabled={!(replyDrafts[thread.id] ?? '').trim()}
+                              onClick={() => submitReply(thread.id)}
+                            >
+                              <ArrowUpIcon size={12} />
+                            </button>
+                          </div>
                         )}
                       </div>
-                      {thread.messages.map((msg, msgIdx) => (
-                        <div key={msg.id} className={msgIdx > 0 ? 'sc-comment-reply-item' : ''}>
-                          {msgIdx > 0 && <div className="sc-comment-meta">{msg.author}</div>}
-                          <p className="sc-comment-body">{msg.text}</p>
-                        </div>
-                      ))}
-                      {mode === 'edit' && onReplyComment && !thread.resolved && (
-                        <div className="sc-comment-reply-row">
-                          <input
-                            type="text"
-                            className="sc-comment-reply-input"
-                            placeholder="Reply…"
-                            aria-label="Reply to thread"
-                            value={replyDrafts[thread.id] ?? ''}
-                            onChange={(event) =>
-                              setReplyDrafts((prev) => ({
-                                ...prev,
-                                [thread.id]: event.target.value,
-                              }))
-                            }
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter') {
-                                event.preventDefault();
-                                submitReply(thread.id);
-                              }
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             {mode === 'edit' && onAddComment && (
               <div className="sc-expanded-comment-composer">
+                {pendingQuote && (
+                  <div className="sc-doc-comment-quote sc-doc-comment-quote--draft">
+                    <span>“{pendingQuote}”</span>
+                    <button
+                      type="button"
+                      className="sc-doc-quote-clear"
+                      aria-label="Clear quoted text"
+                      onClick={() => setPendingQuote(null)}
+                    >
+                      <CloseIcon size={11} />
+                    </button>
+                  </div>
+                )}
                 <textarea
+                  ref={composerRef}
                   rows={2}
                   className="sc-comment-composer-input"
-                  placeholder={`Add a comment on this ${target.kind === 'spec' ? 'spec' : 'frame'}…`}
+                  placeholder={
+                    pendingQuote
+                      ? 'Comment on highlighted text…'
+                      : `Add a comment on this ${target.kind === 'spec' ? 'spec' : 'frame'}…`
+                  }
                   aria-label="Add comment on frame"
                   value={newCommentText}
                   onChange={(event) => setNewCommentText(event.target.value)}

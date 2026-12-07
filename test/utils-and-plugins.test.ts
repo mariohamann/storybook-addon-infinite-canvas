@@ -12,7 +12,13 @@ import {
 } from '@tldraw/tlschema';
 import type { IndexKey } from '@tldraw/utils';
 import { resolveCanvasFontFamily, STORYBOOK_FALLBACK_FONT } from '../src/font.ts';
-import { markdownToHtml, slugifySpecFile, tiptapJsonToMarkdown } from '../src/markdown.ts';
+import {
+  formatCommentWithQuote,
+  markdownToHtml,
+  parseCommentQuote,
+  slugifySpecFile,
+  tiptapJsonToMarkdown,
+} from '../src/markdown.ts';
 import { preventBrowserPinch } from '../src/pinch.ts';
 import { canvasStaticBuild } from '../src/static-plugin.ts';
 import { isEmbeddableStory } from '../src/story-catalog.ts';
@@ -30,6 +36,8 @@ test('markdownToHtml handles headings, lists, quotes, rules, code blocks, links,
     '2. Second',
     '- [ ] Todo item',
     '- [x] Done item',
+    '![Wireframe](https://example.com/wireframe.png)',
+    'Inline ![icon](data:image/png;base64,AAA) and ![bad](javascript:alert(1))',
     '```',
     'const x = 1 < 2;',
     '```',
@@ -42,6 +50,9 @@ test('markdownToHtml handles headings, lists, quotes, rules, code blocks, links,
   assert.match(html, /<s>strike<\/s>/);
   assert.match(html, /<code>code<\/code>/);
   assert.match(html, /<a href="https:\/\/example\.com"/);
+  assert.match(html, /<img src="https:\/\/example\.com\/wireframe\.png" alt="Wireframe" \/>/);
+  assert.match(html, /<img src="data:image\/png;base64,AAA" alt="icon" \/>/);
+  assert.doesNotMatch(html, /<img[^>]*javascript:/);
   assert.match(html, /<blockquote><p>Quoted note<\/p><\/blockquote>/);
   assert.match(html, /<hr \/>/);
   assert.match(html, /<ul><li><p>Bullet one<\/p><\/li><li><p>Bullet two<\/p><\/li><\/ul>/);
@@ -83,6 +94,11 @@ test('tiptapJsonToMarkdown serializes all supported block and inline nodes', () 
         content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Note' }] }],
       },
       { type: 'codeBlock', content: [{ type: 'text', text: 'const a = 1;' }] },
+      { type: 'image', attrs: { src: 'https://example.com/a.png', alt: 'Flow' } },
+      {
+        type: 'paragraph',
+        content: [{ type: 'image', attrs: { src: 'data:image/png;base64,BBB', alt: 'Inline' } }],
+      },
       { type: 'horizontalRule' },
       {
         type: 'bulletList',
@@ -111,6 +127,8 @@ test('tiptapJsonToMarkdown serializes all supported block and inline nodes', () 
   );
   assert.match(md, /> Note/);
   assert.match(md, /```\nconst a = 1;\n```/);
+  assert.match(md, /!\[Flow\]\(https:\/\/example\.com\/a\.png\)/);
+  assert.match(md, /!\[Inline\]\(data:image\/png;base64,BBB\)/);
   assert.match(md, /---/);
   assert.match(md, /- A/);
   assert.match(md, /1\. B/);
@@ -122,6 +140,23 @@ test('slugifySpecFile produces safe deterministic markdown filenames', () => {
     'checkout-bundled-delivery-12345678.md',
   );
   assert.equal(slugifySpecFile('   ', '!!!'), 'spec-doc.md');
+});
+
+test('formatCommentWithQuote and parseCommentQuote round-trip quoted spec comments', () => {
+  const formatted = formatCommentWithQuote(
+    'bundled delivery  at checkout',
+    'Should we batch this?',
+  );
+  assert.equal(formatted, '> "bundled delivery at checkout"\n\nShould we batch this?');
+  assert.deepEqual(parseCommentQuote(formatted), {
+    quote: 'bundled delivery at checkout',
+    body: 'Should we batch this?',
+  });
+  assert.equal(formatCommentWithQuote('', 'Plain comment'), 'Plain comment');
+  assert.deepEqual(parseCommentQuote('Plain comment'), {
+    quote: null,
+    body: 'Plain comment',
+  });
 });
 
 test('isEmbeddableStory excludes docs, built-in canvas IDs, stories-canvas tags, and custom exclusions', () => {

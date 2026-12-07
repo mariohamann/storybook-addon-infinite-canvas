@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
@@ -11,7 +12,7 @@ beforeAll(() => {
   }
 });
 import { CanvasShell } from '../../src/shell/CanvasShell.tsx';
-import type { ExpandedTarget } from '../../src/shell/ExpandedOverlay.tsx';
+import { SpecCommentContext, type ExpandedTarget } from '../../src/shell/ExpandedOverlay.tsx';
 import type { CanvasShellModel } from '../../src/shell/types.ts';
 import { THEME_EVENT, useCanvasTheme } from '../../src/theme-bridge.ts';
 import {
@@ -20,7 +21,7 @@ import {
   useViewportPresets,
   VIEWPORTS_EVENT,
 } from '../../src/viewport-presets.ts';
-import { FitToContentIcon } from '../../src/ui/icons.tsx';
+import { FitToContentIcon, SectionIcon } from '../../src/ui/icons.tsx';
 import { ScNumberField, ScSlider } from '../../src/ui/primitives.tsx';
 
 function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellModel {
@@ -458,9 +459,59 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(document.activeElement).toBe(dialog);
     fireEvent.keyDown(dialog, { key: 'Backspace' });
     fireEvent.keyUp(dialog, { key: 'Backspace' });
+    fireEvent.dragOver(dialog);
+    fireEvent.drop(dialog);
     const titleInput = screen.getByLabelText('Spec title');
     fireEvent.change(titleInput, { target: { value: 'Updated PRD' } });
     expect(onTitleChange).toHaveBeenCalledWith('Updated PRD');
+
+    // SpecCommentContext bridge: request quoted comment, clear quote, select thread, submit quoted comment
+    function SpecSlotBridge() {
+      const ctx = useContext(SpecCommentContext);
+      return (
+        <div>
+          <button type="button" onClick={() => ctx?.onRequestCommentOnQuote('Details here')}>
+            Trigger quote
+          </button>
+          <button type="button" onClick={() => ctx?.onSelectComment('thread:spec1')}>
+            Select spec thread
+          </button>
+        </div>
+      );
+    }
+    const onAddSpecComment = vi.fn();
+    const specWithCommentsModel = createMockModel({
+      comments: [
+        {
+          id: 'thread:spec1',
+          resolved: false,
+          anchorShapeId: 'shape:spec1',
+          messages: [{ id: 'sm1', author: 'Maria', text: '> "Details here"\n\nClarify scope' }],
+        },
+      ],
+      onAddCommentForShape: onAddSpecComment,
+    });
+    rerender(
+      <CanvasShell
+        model={specWithCommentsModel}
+        portalContainer={document.body}
+        expandedTarget={specTarget}
+        onCloseExpanded={onClose}
+        onExpandedTitleChange={onTitleChange}
+        expandedSpecEditorSlot={<SpecSlotBridge />}
+      />,
+    );
+    fireEvent.click(screen.getByText('Select spec thread'));
+    expect(screen.getByText('“Details here”')).toBeTruthy();
+    fireEvent.click(screen.getByText('Clarify scope'));
+    fireEvent.click(screen.getByText('Trigger quote'));
+    fireEvent.click(screen.getByLabelText('Clear quoted text'));
+    fireEvent.click(screen.getByText('Trigger quote'));
+    const specComposer = screen.getByLabelText('Add comment on frame');
+    fireEvent.change(specComposer, { target: { value: 'Needs owner' } });
+    fireEvent.keyDown(specComposer, { key: 'Enter' });
+    expect(onAddSpecComment).toHaveBeenCalledWith('shape:spec1', '> "Details here"\n\nNeeds owner');
+    fireEvent.click(screen.getByLabelText('Close frame comments'));
 
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -535,8 +586,11 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByText('Looks good')).toBeTruthy();
     const replyInput = screen.getByLabelText('Reply to thread');
     fireEvent.change(replyInput, { target: { value: 'Thanks!' } });
-    fireEvent.keyDown(replyInput, { key: 'Enter' });
+    fireEvent.click(screen.getByLabelText('Send reply'));
     expect(onReplyComment).toHaveBeenCalledWith('thread:frame1', 'Thanks!');
+    fireEvent.change(replyInput, { target: { value: 'Second reply' } });
+    fireEvent.keyDown(replyInput, { key: 'Enter' });
+    expect(onReplyComment).toHaveBeenCalledWith('thread:frame1', 'Second reply');
 
     fireEvent.click(screen.getByText('Resolve'));
     expect(storyModel.onResolveComment).toHaveBeenCalledWith('thread:frame1');
@@ -558,6 +612,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     render(
       <div>
         <FitToContentIcon />
+        <SectionIcon />
         <ScNumberField prefix="W" value={400} onCommit={onCommit} ariaLabel="Width" />
         <ScSlider value={50} onValueChange={onSlide} ariaLabel="Opacity" />
       </div>,

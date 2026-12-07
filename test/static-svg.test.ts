@@ -312,6 +312,26 @@ test('boardStoreToStaticData renders ellipse, diamond, text, arrow, point/region
   assert.deepEqual(missing.pages, []);
 });
 
+test('committed demo/board.json converts cleanly to multi-page static data with specs and comments', () => {
+  const data = boardFileToStaticData('demo/board.json', 'demo/specs');
+  assert.equal(data.missingBoard, undefined);
+  assert.equal(data.pages.length, 2);
+
+  const [designSystem, specsReview] = data.pages;
+  assert.equal(designSystem.id, 'page:design-system');
+  assert.equal(designSystem.frames.length, 5);
+  assert.equal(designSystem.specs.length, 1);
+  assert.match(designSystem.specs[0].markdown, /Bounded LRU \+ LOD iframe pool/);
+  assert.equal(designSystem.comments.length, 3);
+  assert.ok(designSystem.svg.includes('<svg '));
+
+  assert.equal(specsReview.id, 'page:specs-review');
+  assert.equal(specsReview.frames.length, 3);
+  assert.equal(specsReview.specs.length, 1);
+  assert.match(specsReview.specs[0].markdown, /Collaborative Review Workflow/);
+  assert.equal(specsReview.comments.length, 1);
+});
+
 test('boardStoreToStaticData renders triangle, draw, highlight, curved arrow, line, image, and rotated shapes', () => {
   const schema = createCanvasTLSchema();
   const page = PageRecordType.create({

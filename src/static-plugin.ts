@@ -23,7 +23,7 @@ export function canvasStaticBuild(boardPath: string, specsDir?: string): Plugin 
       if (source === 'storybook-addon-stories-canvas/canvas') {
         return staticCanvasPath;
       }
-      if (importer && (source === './Canvas.js' || source === './Canvas.tsx')) {
+      if (importer && (source.endsWith('/Canvas.js') || source.endsWith('/Canvas.tsx'))) {
         const resolved = resolve(dirname(importer), source);
         if (resolved === devCanvasJsPath || resolved === devCanvasTsxPath) {
           return staticCanvasPath;

@@ -80,6 +80,9 @@ importers:
       '@eslint/js':
         specifier: 9.39.5
         version: 9.39.5
+      '@storybook/addon-docs':
+        specifier: 11.0.1
+        version: 11.0.1(@types/react@19.3.3)(storybook@11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))
       '@storybook/react-vite':
         specifier: 11.0.1
         version: 11.0.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(typescript@6.0.3)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2))
@@ -1547,6 +1550,15 @@ packages:
         integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==,
       }
 
+  '@mdx-js/react@3.1.1':
+    resolution:
+      {
+        integrity: sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw==,
+      }
+    peerDependencies:
+      '@types/react': '>=16'
+      react: '>=16'
+
   '@modelcontextprotocol/sdk@1.30.0':
     resolution:
       {
@@ -2965,6 +2977,18 @@ packages:
         integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==,
       }
 
+  '@storybook/addon-docs@11.0.1':
+    resolution:
+      {
+        integrity: sha512-J0D2Sn11TYbP3Rbx/AlK5M6JJ/w4AckNX/GaXojZFOOv33U1rhS6Jd4wgkxybVaC4l78517NCgBm9eGN2+YsBw==,
+      }
+    peerDependencies:
+      '@types/react': ^18.0.0 || ^19.0.0
+      storybook: ^11.0.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   '@storybook/builder-vite@11.0.1':
     resolution:
       {
@@ -3616,6 +3640,12 @@ packages:
     resolution:
       {
         integrity: sha512-QaVU2sMLnt82PvkXq4jy6UP4aHEPHAhEMSUqNFdABVkYk6QOpKSsHNt6HeCeITt3mLS2t3SO5FKrvXRl+QM62w==,
+      }
+
+  '@types/mdx@2.0.14':
+    resolution:
+      {
+        integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==,
       }
 
   '@types/node@22.20.7':
@@ -6940,6 +6970,13 @@ packages:
       }
     engines: { node: '>= 0.8' }
 
+  unplugin@2.3.11:
+    resolution:
+      {
+        integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==,
+      }
+    engines: { node: '>=18.12.0' }
+
   update-browserslist-db@1.4.0:
     resolution:
       {
@@ -7130,6 +7167,12 @@ packages:
         integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==,
       }
     engines: { node: '>=20' }
+
+  webpack-virtual-modules@0.6.2:
+    resolution:
+      {
+        integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==,
+      }
 
   whatwg-mimetype@5.0.0:
     resolution:
@@ -8327,6 +8370,12 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@mdx-js/react@3.1.1(@types/react@19.3.3)(react@19.3.1)':
+    dependencies:
+      '@types/mdx': 2.0.14
+      '@types/react': 19.3.3
+      react: 19.3.1
+
   '@modelcontextprotocol/sdk@1.30.0(zod@4.5.4)':
     dependencies:
       '@hono/node-server': 2.1.11(hono@4.13.23)
@@ -9294,6 +9343,17 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
+  '@storybook/addon-docs@11.0.1(@types/react@19.3.3)(storybook@11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))':
+    dependencies:
+      '@mdx-js/react': 3.1.1(@types/react@19.3.3)(react@19.3.1)
+      '@storybook/icons': 2.2.0(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      storybook: 11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
+      unplugin: 2.3.11
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   '@storybook/builder-vite@11.0.1(storybook@11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2))':
     dependencies:
       storybook: 11.0.1(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1)
@@ -9793,6 +9853,8 @@ snapshots:
       '@types/keygrip': 1.0.6
       '@types/koa-compose': 3.2.9
       '@types/node': 22.20.7
+
+  '@types/mdx@2.0.14': {}
 
   '@types/node@22.20.7':
     dependencies:
@@ -11918,6 +11980,13 @@ snapshots:
 
   unpipe@1.0.0: {}
 
+  unplugin@2.3.11:
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      acorn: 8.19.0
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+
   update-browserslist-db@1.4.0(browserslist@4.29.6):
     dependencies:
       browserslist: 4.29.6
@@ -12008,6 +12077,8 @@ snapshots:
   webidl-conversions@3.0.1: {}
 
   webidl-conversions@8.0.1: {}
+
+  webpack-virtual-modules@0.6.2: {}
 
   whatwg-mimetype@5.0.0: {}
 

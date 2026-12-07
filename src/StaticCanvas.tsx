@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkHollowIcon, DocumentIcon, ExpandIcon } from '@storybook/icons';
 import rawBoardData from 'virtual:stories-canvas-static-data';
 import './ui/canvas-shell.css';
+import { buildCanvasDeepLink, readCurrentDeepLink, resolveShareBaseUrl } from './deep-link.ts';
 import type { ViewportInsets } from './editor/camera-insets.ts';
 import { markdownToHtml } from './markdown.ts';
 import { preventBrowserPinch } from './pinch.ts';
@@ -46,6 +47,26 @@ function storyManagerHref(storyId: string): string {
 }
 
 function initialPageId(pages: StaticBoardPage[]): string {
+  const link = readCurrentDeepLink();
+  if (link) {
+    if (link.pageId && pages.some((p) => p.id === link.pageId)) {
+      return link.pageId;
+    }
+    if (link.threadId) {
+      const threadPage = pages.find((p) => p.comments.some((c) => c.id === link.threadId));
+      if (threadPage) return threadPage.id;
+    }
+    if (link.shapeIds && link.shapeIds.length > 0) {
+      const targetId = link.shapeIds[0];
+      const nodePage = pages.find(
+        (p) =>
+          p.frames.some((f) => f.id === targetId) ||
+          (p.specs ?? []).some((s) => s.id === targetId) ||
+          Boolean(findOutlineBounds(p.outline ?? [], targetId)),
+      );
+      if (nodePage) return nodePage.id;
+    }
+  }
   const withFrames = pages.filter((page) => page.frames.length > 0);
   const preferred = withFrames.find((page) => page.name === 'Pages') ?? withFrames[0] ?? pages[0];
   return preferred?.id ?? '';
@@ -80,6 +101,7 @@ export function CanvasRoute() {
   const insetsRef = useRef<ViewportInsets>({ left: 24, right: 24, top: 64, bottom: 24 });
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 0.5 });
+  const deepLinkAppliedRef = useRef(false);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -147,8 +169,44 @@ export function CanvasRoute() {
   );
 
   useEffect(() => {
+    if (!activePage) return;
+    if (!deepLinkAppliedRef.current) {
+      const link = readCurrentDeepLink();
+      if (link) {
+        deepLinkAppliedRef.current = true;
+        if (link.threadId) {
+          const thread = activePage.comments.find((c) => c.id === link.threadId);
+          if (thread) {
+            setCommentsHidden(false);
+            setOpenCommentId(thread.id);
+            focusBox({ x: thread.x - 240, y: thread.y - 180, w: 480, h: 360 });
+            return;
+          }
+        }
+        if (link.shapeIds && link.shapeIds.length > 0) {
+          const targetId = link.shapeIds[0];
+          const frame = activePage.frames.find((f) => f.id === targetId);
+          if (frame) {
+            setSelectedFrameId(frame.id);
+            focusBox({ x: frame.x, y: frame.y, w: frame.w, h: frame.h });
+            return;
+          }
+          const spec = (activePage.specs ?? []).find((s) => s.id === targetId);
+          if (spec) {
+            focusBox({ x: spec.x, y: spec.y, w: spec.w, h: spec.h });
+            return;
+          }
+          const outlineBox = findOutlineBounds(activePage.outline ?? [], targetId);
+          if (outlineBox) {
+            focusBox(outlineBox);
+            return;
+          }
+        }
+      }
+      deepLinkAppliedRef.current = true;
+    }
     fitToPage(activePage);
-  }, [activePage, fitToPage]);
+  }, [activePage, fitToPage, focusBox]);
 
   // Lazily mark frames as mounted once they enter view so they never reload on subsequent pan/zoom.
   useEffect(() => {
@@ -374,6 +432,10 @@ export function CanvasRoute() {
       setSelectedFrameId(null);
       setActivePageId(pageId);
     },
+    onCopyPageLink: (pageId) => {
+      const url = buildCanvasDeepLink(resolveShareBaseUrl(), { pageId });
+      void navigator.clipboard?.writeText(url);
+    },
     outline: shellOutline,
     showAnnotationsInOutline: showAnnotations,
     onToggleAnnotationsInOutline: () => setShowAnnotations((prev) => !prev),
@@ -403,6 +465,13 @@ export function CanvasRoute() {
       setCommentsHidden(false);
       setOpenCommentId(threadId);
       focusBox({ x: target.x - 220, y: target.y - 160, w: 440, h: 320 });
+    },
+    onCopyCommentLink: (threadId) => {
+      const url = buildCanvasDeepLink(resolveShareBaseUrl(), {
+        pageId: activePage.id,
+        threadId,
+      });
+      void navigator.clipboard?.writeText(url);
     },
     status: {
       state: 'static',

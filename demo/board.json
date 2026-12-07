@@ -1,0 +1,650 @@
+{
+  "formatVersion": 1,
+  "document": {
+    "schema": {
+      "schemaVersion": 2,
+      "sequences": {
+        "com.tldraw.store": 5,
+        "com.tldraw.asset": 1,
+        "com.tldraw.camera": 1,
+        "com.tldraw.document": 2,
+        "com.tldraw.instance": 26,
+        "com.tldraw.instance_page_state": 5,
+        "com.tldraw.page": 1,
+        "com.tldraw.instance_presence": 6,
+        "com.tldraw.pointer": 1,
+        "com.tldraw.shape": 4,
+        "com.tldraw.user": 1,
+        "com.tldraw.asset.image": 6,
+        "com.tldraw.asset.video": 5,
+        "com.tldraw.asset.bookmark": 2,
+        "com.tldraw.shape.arrow": 8,
+        "com.tldraw.shape.bookmark": 4,
+        "com.tldraw.shape.draw": 5,
+        "com.tldraw.shape.embed": 4,
+        "com.tldraw.shape.frame": 1,
+        "com.tldraw.shape.geo": 14,
+        "com.tldraw.shape.group": 0,
+        "com.tldraw.shape.highlight": 4,
+        "com.tldraw.shape.image": 7,
+        "com.tldraw.shape.line": 5,
+        "com.tldraw.shape.note": 15,
+        "com.tldraw.shape.text": 4,
+        "com.tldraw.shape.video": 6,
+        "com.tldraw.shape.spec": 0,
+        "com.tldraw.binding.arrow": 1,
+        "com.tldraw.comment-thread": 3,
+        "com.tldraw.comment": 1,
+        "com.tldraw.comment-reaction": 1
+      }
+    },
+    "store": {
+      "document:document": {
+        "gridSize": 10,
+        "name": "",
+        "meta": {},
+        "id": "document:document",
+        "typeName": "document"
+      },
+      "page:design-system": {
+        "meta": {},
+        "id": "page:design-system",
+        "name": "Design System",
+        "index": "a1",
+        "typeName": "page"
+      },
+      "page:specs-review": {
+        "meta": {},
+        "id": "page:specs-review",
+        "name": "Specs & Review",
+        "index": "a2",
+        "typeName": "page"
+      },
+      "shape:sec-primitives": {
+        "x": 40,
+        "y": 40,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:sec-primitives",
+        "type": "frame",
+        "parentId": "page:design-system",
+        "index": "a1",
+        "props": {
+          "w": 940,
+          "h": 680,
+          "name": "UI Kit Primitives",
+          "color": "light-blue"
+        },
+        "typeName": "shape"
+      },
+      "shape:story-buttons": {
+        "x": 32,
+        "y": 56,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-buttons",
+        "type": "embed",
+        "parentId": "shape:sec-primitives",
+        "index": "a1",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-primitives--buttons&viewMode=story",
+          "w": 420,
+          "h": 280
+        },
+        "typeName": "shape"
+      },
+      "shape:story-controls": {
+        "x": 488,
+        "y": 56,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-controls",
+        "type": "embed",
+        "parentId": "shape:sec-primitives",
+        "index": "a2",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-primitives--controls&viewMode=story",
+          "w": 416,
+          "h": 280
+        },
+        "typeName": "shape"
+      },
+      "shape:story-icons": {
+        "x": 32,
+        "y": 384,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-icons",
+        "type": "embed",
+        "parentId": "shape:sec-primitives",
+        "index": "a3",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-primitives--icons&viewMode=story",
+          "w": 420,
+          "h": 260
+        },
+        "typeName": "shape"
+      },
+      "shape:note-dogfood": {
+        "x": 520,
+        "y": 410,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:note-dogfood",
+        "type": "note",
+        "parentId": "shape:sec-primitives",
+        "index": "a4",
+        "props": {
+          "color": "yellow",
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Every card here is a live Storybook iframe of our own addon UI kit!"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:sec-collab": {
+        "x": 40,
+        "y": 780,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:sec-collab",
+        "type": "frame",
+        "parentId": "page:design-system",
+        "index": "a2",
+        "props": {
+          "w": 940,
+          "h": 360,
+          "name": "Collaboration Chrome",
+          "color": "violet"
+        },
+        "typeName": "shape"
+      },
+      "shape:story-presence": {
+        "x": 32,
+        "y": 56,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-presence",
+        "type": "embed",
+        "parentId": "shape:sec-collab",
+        "index": "a1",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-presence-spotlight--collaborators&viewMode=story",
+          "w": 420,
+          "h": 260
+        },
+        "typeName": "shape"
+      },
+      "shape:story-picker": {
+        "x": 488,
+        "y": 56,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-picker",
+        "type": "embed",
+        "parentId": "shape:sec-collab",
+        "index": "a2",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-story-picker--interactive&viewMode=story",
+          "w": 416,
+          "h": 260
+        },
+        "typeName": "shape"
+      },
+      "shape:spec-arch": {
+        "x": 1080,
+        "y": 80,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:spec-arch",
+        "type": "spec",
+        "parentId": "page:design-system",
+        "index": "a3",
+        "props": {
+          "w": 540,
+          "h": 620,
+          "title": "Canvas Architecture",
+          "markdown": "## Overview\n\n**Stories Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-stories-canvas']\n```\n",
+          "docId": "spec-canvas-architecture",
+          "file": "canvas-architecture.md"
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-to-spec": {
+        "x": 985,
+        "y": 240,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-to-spec",
+        "type": "arrow",
+        "parentId": "page:design-system",
+        "index": "a4",
+        "props": {
+          "color": "blue",
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 85,
+            "y": 0
+          },
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Spec"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "comment_thread:demo-1": {
+        "id": "comment_thread:demo-1",
+        "typeName": "comment-thread",
+        "pageId": "page:design-system",
+        "anchor": {
+          "type": "shape",
+          "shapeId": "shape:story-buttons",
+          "x": 0.92,
+          "y": 0.14,
+          "isPrecise": true
+        },
+        "createdBy": "Maria",
+        "createdAt": 1796648701304,
+        "resolved": null,
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:demo-1a": {
+        "id": "comment:demo-1a",
+        "typeName": "comment",
+        "threadId": "comment_thread:demo-1",
+        "pageId": "page:design-system",
+        "authorId": "Maria",
+        "createdAt": 1796646181304,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Love the Storybook 11 theme token sync on these buttons! Can we confirm delete actions always show a confirmation dialog?"
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:demo-1b": {
+        "id": "comment:demo-1b",
+        "typeName": "comment",
+        "threadId": "comment_thread:demo-1",
+        "pageId": "page:design-system",
+        "authorId": "canvas-agent",
+        "createdAt": 1796647981304,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Verified — destructive thread actions open a confirmation dialog before deleting."
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment_thread:demo-2": {
+        "id": "comment_thread:demo-2",
+        "typeName": "comment-thread",
+        "pageId": "page:design-system",
+        "anchor": {
+          "type": "shape",
+          "shapeId": "shape:spec-arch",
+          "x": 0.94,
+          "y": 0.22,
+          "isPrecise": true
+        },
+        "createdBy": "Alex",
+        "createdAt": 1796648701305,
+        "resolved": null,
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:demo-2a": {
+        "id": "comment:demo-2a",
+        "typeName": "comment",
+        "threadId": "comment_thread:demo-2",
+        "pageId": "page:design-system",
+        "authorId": "Alex",
+        "createdAt": 1796643001304,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> \"Bounded LRU + LOD iframe pool\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tested with 100 story frames — panning stays smooth with zero reloads on warm frames."
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment_thread:demo-3": {
+        "id": "comment_thread:demo-3",
+        "typeName": "comment-thread",
+        "pageId": "page:design-system",
+        "anchor": {
+          "type": "shape",
+          "shapeId": "shape:story-controls",
+          "x": 0.88,
+          "y": 0.18,
+          "isPrecise": true
+        },
+        "createdBy": "Sam",
+        "createdAt": 1796648701305,
+        "resolved": null,
+        "isDeleted": false,
+        "meta": {},
+        "resolvedAt": 1796646901304,
+        "resolvedBy": "Sam"
+      },
+      "comment:demo-3a": {
+        "id": "comment:demo-3a",
+        "typeName": "comment",
+        "threadId": "comment_thread:demo-3",
+        "pageId": "page:design-system",
+        "authorId": "Sam",
+        "createdAt": 1796637901304,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Dark mode contrast on the number inputs looks super crisp now."
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      },
+      "shape:sec-review": {
+        "x": 40,
+        "y": 40,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:sec-review",
+        "type": "frame",
+        "parentId": "page:specs-review",
+        "index": "a1",
+        "props": {
+          "w": 860,
+          "h": 620,
+          "name": "Threaded Review UI",
+          "color": "light-green"
+        },
+        "typeName": "shape"
+      },
+      "shape:story-comment-card": {
+        "x": 32,
+        "y": 56,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-comment-card",
+        "type": "embed",
+        "parentId": "shape:sec-review",
+        "index": "a1",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-comments--comment-card&viewMode=story",
+          "w": 380,
+          "h": 520
+        },
+        "typeName": "shape"
+      },
+      "shape:story-comments-drawer": {
+        "x": 448,
+        "y": 56,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-comments-drawer",
+        "type": "embed",
+        "parentId": "shape:sec-review",
+        "index": "a2",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-comments--comments-drawer&viewMode=story",
+          "w": 380,
+          "h": 520
+        },
+        "typeName": "shape"
+      },
+      "shape:story-spec-card": {
+        "x": 40,
+        "y": 720,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:story-spec-card",
+        "type": "embed",
+        "parentId": "page:specs-review",
+        "index": "a2",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-spec-card--default&viewMode=story",
+          "w": 480,
+          "h": 460
+        },
+        "typeName": "shape"
+      },
+      "shape:spec-review": {
+        "x": 980,
+        "y": 80,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:spec-review",
+        "type": "spec",
+        "parentId": "page:specs-review",
+        "index": "a3",
+        "props": {
+          "w": 540,
+          "h": 560,
+          "title": "Review Workflow",
+          "markdown": "## Collaborative Review Workflow\n\nDesigners, engineers, and AI agents review real rendered components instead of stale screenshots.\n\n## How Teams & Agents Work Together\n\n1. **Arrange live stories** — insert single stories or multi-viewport responsive rows directly from Storybook's catalog.\n2. **Write linked specs** — open any Spec card into a collaborative TipTap + Yjs Markdown editor backed by `.md` files in Git.\n3. **Comment in context** — pin comments directly on story frames, or highlight text inside a Spec to link a thread on the right rail.\n4. **Automate with CLI & MCP** — AI agents read comments with component context, reply, resolve threads, and arrange layouts via `stories-canvas` CLI or `stories-canvas-mcp`.\n\n## Checklist\n\n- [x] Threaded comments with Resolve / Reopen and confirmed Delete\n- [x] Highlighted quoted passages linked to right-rail comment cards\n- [x] Agent badge and MCP/CLI integration for automated review loops\n",
+          "docId": "spec-review-workflow",
+          "file": "review-workflow.md"
+        },
+        "typeName": "shape"
+      },
+      "shape:note-expand-tip": {
+        "x": 580,
+        "y": 780,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:note-expand-tip",
+        "type": "note",
+        "parentId": "page:specs-review",
+        "index": "a4",
+        "props": {
+          "color": "light-green",
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Tip: Click the expand icon on any Spec or Story header to open the full focus view with docked comments."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "comment_thread:demo-4": {
+        "id": "comment_thread:demo-4",
+        "typeName": "comment-thread",
+        "pageId": "page:specs-review",
+        "anchor": {
+          "type": "shape",
+          "shapeId": "shape:spec-review",
+          "x": 0.94,
+          "y": 0.25,
+          "isPrecise": true
+        },
+        "createdBy": "Maria",
+        "createdAt": 1796648701305,
+        "resolved": null,
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:demo-4a": {
+        "id": "comment:demo-4a",
+        "typeName": "comment",
+        "threadId": "comment_thread:demo-4",
+        "pageId": "page:specs-review",
+        "authorId": "Maria",
+        "createdAt": 1796647261304,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "> \"highlight text inside a Spec\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Clicking a highlighted passage scrolls straight to this card in the right rail."
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:demo-4b": {
+        "id": "comment:demo-4b",
+        "typeName": "comment",
+        "threadId": "comment_thread:demo-4",
+        "pageId": "page:specs-review",
+        "authorId": "canvas-agent",
+        "createdAt": 1796648401304,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Confirmed — works both ways between inline highlights and right-rail comment cards."
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      }
+    }
+  }
+}

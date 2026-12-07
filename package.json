@@ -134,6 +134,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@storybook/addon-docs": "11.0.1",
     "@storybook/react-vite": "11.0.1",
     "@testing-library/react": "^16.3.3",
     "@tldraw/state": "5.7.0",

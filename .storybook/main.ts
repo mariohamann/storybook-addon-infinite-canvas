@@ -1,8 +1,18 @@
 import type { StorybookConfig } from '@storybook/react-vite';
 
 const config: StorybookConfig = {
-  stories: ['../stories/**/*.stories.@(ts|tsx)'],
-  addons: ['../preset.js'],
+  stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(ts|tsx)'],
+  addons: [
+    '@storybook/addon-docs',
+    {
+      name: '../preset.js',
+      options: {
+        boardPath: 'demo/board.json',
+        specsDir: 'demo/specs',
+        defaultStory: false,
+      },
+    },
+  ],
   framework: {
     name: '@storybook/react-vite',
     options: {},

@@ -1,0 +1,419 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+
+<Meta title="Welcome" />
+
+<Unstyled>
+  <style>{`
+    .sc-landing {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      color: #1c2026;
+      line-height: 1.55;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing {
+        color: #e6eaf0;
+      }
+    }
+
+    .sc-landing-hero {
+      position: relative;
+      padding: 44px 40px;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background:
+        radial-gradient(120% 100% at 100% 0%, rgba(2, 156, 253, 0.14) 0%, rgba(2, 156, 253, 0) 58%),
+        radial-gradient(90% 90% at 0% 100%, rgba(255, 71, 133, 0.1) 0%, rgba(255, 71, 133, 0) 55%),
+        linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 32px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-hero {
+        border-color: rgba(255, 255, 255, 0.12);
+        background:
+          radial-gradient(120% 100% at 100% 0%, rgba(2, 156, 253, 0.22) 0%, rgba(2, 156, 253, 0) 58%),
+          radial-gradient(90% 90% at 0% 100%, rgba(255, 71, 133, 0.16) 0%, rgba(255, 71, 133, 0) 55%),
+          linear-gradient(180deg, #1d2026 0%, #16191e 100%);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    .sc-landing-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0275c7;
+      background: rgba(2, 156, 253, 0.12);
+      margin-bottom: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-eyebrow {
+        color: #66c2ff;
+        background: rgba(2, 156, 253, 0.2);
+      }
+    }
+
+    .sc-landing-title {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .sc-landing-subtitle {
+      margin: 0 0 26px;
+      font-size: 16px;
+      max-width: 660px;
+      color: #4b5563;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-subtitle {
+        color: #aeb7c4;
+      }
+    }
+
+    .sc-landing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sc-landing-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      background: #029cfd;
+      color: #ffffff !important;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(2, 156, 253, 0.35);
+      transition: transform 120ms ease, background-color 120ms ease;
+    }
+
+    .sc-landing-cta:hover {
+      background: #0082d9;
+      transform: translateY(-1px);
+    }
+
+    .sc-landing-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      background: rgba(255, 255, 255, 0.75);
+      color: inherit !important;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .sc-landing-secondary:hover {
+      border-color: #029cfd;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-secondary {
+        border-color: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    .sc-landing-section-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sc-landing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .sc-landing-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: #ffffff;
+      color: inherit !important;
+      text-decoration: none;
+      transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .sc-landing-card:hover {
+      border-color: #029cfd;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-card {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: #1d2026;
+      }
+      .sc-landing-card:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    .sc-landing-card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #029cfd;
+    }
+
+    .sc-landing-card h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sc-landing-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #5b6472;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-card p {
+        color: #9fa8b5;
+      }
+    }
+
+    .sc-landing-card-link {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #029cfd;
+    }
+
+    .sc-landing-callout {
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(2, 156, 253, 0.25);
+      background: rgba(2, 156, 253, 0.06);
+      font-size: 13.5px;
+      margin-bottom: 32px;
+    }
+
+    .sc-landing-code {
+      margin: 10px 0 0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      overflow-x: auto;
+    }
+
+    .sc-landing-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sc-landing-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      font-size: 13px;
+      font-weight: 600;
+      color: inherit !important;
+      text-decoration: none;
+    }
+
+    .sc-landing-pill:hover {
+      border-color: #029cfd;
+      color: #029cfd !important;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .sc-landing-pill {
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+    }
+
+`}</style>
+
+  <div className="sc-landing">
+    <section className="sc-landing-hero">
+      <div className="sc-landing-eyebrow">Storybook 11 Addon · Infinite Collaborative Canvas</div>
+      <h1 className="sc-landing-title">Review live Storybook stories on an infinite canvas.</h1>
+      <p className="sc-landing-subtitle">
+        Arrange real interactive components side by side, write collaborative Markdown specs synced
+        to Git, pin threaded comments with AI agents, and export zero-dependency read-only boards.
+      </p>
+      <div className="sc-landing-actions">
+        <a className="sc-landing-cta" href="./?path=/story/demo--board" target="_top">
+          Open Live Demo →
+        </a>
+        <a
+          className="sc-landing-secondary"
+          href="https://github.com/mariohamann/storybook-addon-stories-canvas"
+          target="_blank"
+          rel="noreferrer"
+        >
+          View on GitHub
+        </a>
+      </div>
+    </section>
+
+    <h2 className="sc-landing-section-title">Jump straight into the Demo</h2>
+    <div className="sc-landing-grid">
+      <a
+        className="sc-landing-card"
+        href="./?path=/story/demo--board&canvasPage=page:design-system"
+        target="_top"
+      >
+        <span className="sc-landing-card-tag">Page 1 · Design System</span>
+        <h3>Live Component Canvas</h3>
+        <p>
+          Our own addon UI primitives, controls, icons, and presence widgets arranged as live
+          embedded Storybook frames inside sections.
+        </p>
+        <span className="sc-landing-card-link">Explore Design System →</span>
+      </a>
+
+      <a
+        className="sc-landing-card"
+        href="./?path=/story/demo--board&canvasPage=page:specs-review&canvasNode=shape:spec-review"
+        target="_top"
+      >
+        <span className="sc-landing-card-tag">Page 2 · Specs &amp; Review</span>
+        <h3>Markdown Specs &amp; Review UI</h3>
+        <p>
+          Inspect Git-backed Markdown spec cards right next to the comment thread and drawer
+          components that power review workflows.
+        </p>
+        <span className="sc-landing-card-link">Jump to Spec card →</span>
+      </a>
+
+      <a
+        className="sc-landing-card"
+        href="./?path=/story/demo--board&canvasPage=page:design-system&canvasThread=comment_thread:demo-1"
+        target="_top"
+      >
+        <span className="sc-landing-card-tag">Deep Link · Comment Thread</span>
+        <h3>Threaded &amp; Agent Comments</h3>
+        <p>
+          Jump directly to a pinned review conversation between a human reviewer and the Canvas
+          Agent anchored on a live story frame.
+        </p>
+        <span className="sc-landing-card-link">Open pinned thread →</span>
+      </a>
+    </div>
+
+    <div className="sc-landing-callout">
+      <strong>Read-only static export vs. local dev:</strong> When published with{' '}
+      <code>storybook build</code>, the Demo runs in lightweight <strong>read-only mode</strong>{' '}
+      (zero tldraw runtime bundled, SVG annotations, live story iframes, pan/zoom, multi-page
+      navigation, and deep links). Running locally with <code>storybook dev</code> unlocks full
+      multiplayer editing, collaborative TipTap/Yjs specs, CLI, and MCP agent tooling.
+    </div>
+
+    <h2 className="sc-landing-section-title">Quick Start</h2>
+    <pre className="sc-landing-code">{`pnpm add -D storybook-addon-stories-canvas
+
+// .storybook/main.ts
+export default {
+addons: ['storybook-addon-stories-canvas'],
+};`}</pre>
+
+    <h2 className="sc-landing-section-title" style={{ marginTop: 32 }}>
+      Dogfooded Component Stories
+    </h2>
+    <p style={{ margin: 0, fontSize: 14, opacity: 0.8 }}>
+      Every story frame on the Demo board is rendered from this Storybook&apos;s own UI kit:
+    </p>
+    <div className="sc-landing-pills">
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-primitives--buttons"
+        target="_top"
+      >
+        Buttons
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-primitives--controls"
+        target="_top"
+      >
+        Controls
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-primitives--icons"
+        target="_top"
+      >
+        Icons
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-comments--comment-card"
+        target="_top"
+      >
+        Comment Card
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-comments--comments-drawer"
+        target="_top"
+      >
+        Comments Drawer
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-presence-spotlight--collaborators"
+        target="_top"
+      >
+        Presence &amp; Spotlight
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-spec-card--default"
+        target="_top"
+      >
+        Spec Card
+      </a>
+      <a
+        className="sc-landing-pill"
+        href="./?path=/story/components-story-picker--interactive"
+        target="_top"
+      >
+        Story Picker
+      </a>
+    </div>
+
+  </div>
+</Unstyled>

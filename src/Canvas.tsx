@@ -8,6 +8,7 @@ import {
   focusThread,
   getLiveCommentThreads,
   openThreadId,
+  startCommentAt,
 } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import { t } from 'ttag';
@@ -43,7 +44,11 @@ import '@tldraw/commenting/commenting.css';
 import './ui/canvas-shell.css';
 import { buildCanvasDeepLink, readCurrentDeepLink, resolveShareBaseUrl } from './deep-link.ts';
 import { EditorShellOverlay } from './editor/EditorShellOverlay.tsx';
-import { ExpandSpecContext, SpecShapeUtil } from './editor/SpecShapeUtil.tsx';
+import {
+  ExpandSpecContext,
+  setActiveExpandSpecHandler,
+  SpecShapeUtil,
+} from './editor/SpecShapeUtil.tsx';
 import {
   computeIframePoolStates,
   quantizeViewportKey,
@@ -389,6 +394,11 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
       );
       if (local.y < 0 && activeExpandStoryHandler) {
         activeExpandStoryHandler(shape.id);
+        window.requestAnimationFrame(() => {
+          if (this.editor.getEditingShapeId() === shape.id) {
+            this.editor.setEditingShape(null);
+          }
+        });
         return;
       }
     }
@@ -461,7 +471,11 @@ function CanvasContextMenu() {
           label={hasSelection ? t`Copy link` : t`Copy link to page`}
           onSelect={copySelectionLink}
         />
-        <TldrawUiMenuActionItem actionId="add-comment" />
+        <TldrawUiMenuItem
+          id="comment-here"
+          label={t`Comment`}
+          onSelect={() => startCommentAt(editor, editor.inputs.getCurrentPagePoint())}
+        />
       </TldrawUiMenuGroup>
 
       {(storyToEdit || specToEdit || hasStorySelection) && (
@@ -771,8 +785,10 @@ function CanvasWorkspace({
 
   useEffect(() => {
     activeExpandStoryHandler = (shapeId) => setExpandedShapeId(shapeId);
+    setActiveExpandSpecHandler((shapeId) => setExpandedShapeId(shapeId));
     return () => {
       activeExpandStoryHandler = null;
+      setActiveExpandSpecHandler(null);
     };
   }, []);
   const [editorReady, setEditorReady] = useState(false);

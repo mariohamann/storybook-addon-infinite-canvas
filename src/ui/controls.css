@@ -534,6 +534,8 @@
 /* Align tldraw's right-click context menu with the compact Storybook main menu */
 .sc-shell .tlui-menu {
   min-width: 184px;
+  max-height: min(75vh, 460px);
+  overflow-y: auto;
   padding: 4px;
   border-radius: var(--sc-radius-md);
   border: 1px solid var(--sc-border);
@@ -546,6 +548,7 @@
 .sc-shell .tlui-menu__group {
   padding: 0;
   gap: 1px;
+  border-bottom: 0;
 }
 
 .sc-shell .tlui-menu__group + .tlui-menu__group {

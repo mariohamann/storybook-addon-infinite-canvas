@@ -12,6 +12,12 @@ export const DEFAULT_SPEC_MARKDOWN =
 
 export const ExpandSpecContext = createContext<(shapeId: TLSpecShape['id']) => void>(() => {});
 
+let activeExpandSpecHandler: ((shapeId: TLSpecShape['id']) => void) | null = null;
+
+export function setActiveExpandSpecHandler(handler: ((shapeId: TLSpecShape['id']) => void) | null) {
+  activeExpandSpecHandler = handler;
+}
+
 export function SpecCardView({
   shapeId,
   title,
@@ -19,6 +25,7 @@ export function SpecCardView({
   w,
   zoom,
   selected = false,
+  editing = false,
   interactive = true,
   onSelect,
   onExpand,
@@ -29,6 +36,7 @@ export function SpecCardView({
   w: number;
   zoom?: number;
   selected?: boolean;
+  editing?: boolean;
   interactive?: boolean;
   onSelect?: () => void;
   onExpand?: () => void;
@@ -83,7 +91,21 @@ export function SpecCardView({
       </div>
 
       <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
-        <div className="sc-card-frame-body sc-card-frame-body--spec">
+        <div
+          className="sc-card-frame-body sc-card-frame-body--spec"
+          data-editing={editing ? 'true' : undefined}
+          style={
+            editing ? { pointerEvents: 'auto', userSelect: 'text', overflow: 'auto' } : undefined
+          }
+          onPointerDown={
+            editing
+              ? (event) => {
+                  if (event.button !== 2) event.stopPropagation();
+                }
+              : undefined
+          }
+          onWheel={editing ? (event) => event.stopPropagation() : undefined}
+        >
           <h2 className="sc-spec-card-h1">{displayTitle}</h2>
           {html ? (
             <div className="sc-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
@@ -104,6 +126,10 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
     () => editor.getSelectedShapeIds().includes(shape.id),
     [editor, shape.id],
   );
+  const isEditing = useValue('spec editing', () => editor.getEditingShapeId() === shape.id, [
+    editor,
+    shape.id,
+  ]);
 
   return (
     <HTMLContainer
@@ -120,6 +146,7 @@ function SpecCardComponent({ shape }: { shape: TLSpecShape }) {
         markdown={shape.props.markdown}
         w={shape.props.w}
         selected={isSelected}
+        editing={isEditing}
         onSelect={() => editor.select(shape.id)}
         onExpand={() => onExpand(shape.id)}
       />
@@ -134,6 +161,18 @@ export class SpecShapeUtil extends BaseBoxShapeUtil<TLSpecShape> {
 
   override canEdit() {
     return true;
+  }
+
+  override onDoubleClick(shape: TLSpecShape) {
+    const local = this.editor.getPointInShapeSpace(shape, this.editor.inputs.getCurrentPagePoint());
+    if (local.y < 0 && activeExpandSpecHandler) {
+      activeExpandSpecHandler(shape.id);
+      window.requestAnimationFrame(() => {
+        if (this.editor.getEditingShapeId() === shape.id) {
+          this.editor.setEditingShape(null);
+        }
+      });
+    }
   }
 
   override getGeometry(shape: TLSpecShape) {

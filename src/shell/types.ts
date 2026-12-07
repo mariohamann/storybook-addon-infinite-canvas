@@ -127,6 +127,7 @@ export interface CanvasShellModel {
   onReplyComment?: (threadId: string, text: string) => void;
   onResolveComment?: (threadId: string) => void;
   onReopenComment?: (threadId: string) => void;
+  onDeleteComment?: (threadId: string) => void;
 
   status: {
     state: 'connected' | 'saving' | 'error' | 'static';

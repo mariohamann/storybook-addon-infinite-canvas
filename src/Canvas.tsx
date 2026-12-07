@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { BookmarkHollowIcon, ExpandIcon } from '@storybook/icons';
-import { CanvasComments, commentTools, commentToolOverrides } from '@tldraw/commenting';
+import { CanvasComments, CommentTool, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import {
   commentSchemaRecords,
@@ -133,6 +133,12 @@ function CanvasInFront() {
     </>
   );
 }
+
+const canvasCommentTools = [
+  CommentTool.configure({
+    canModifyComment: () => true,
+  }),
+];
 
 const IFRAME_MOUNT_MARGIN = 450;
 const IFRAME_UNMOUNT_MARGIN = 1400;
@@ -702,10 +708,11 @@ function CanvasWorkspace({
             onExpandShape: setExpandedShapeId,
           }}
         >
+          anvasC
           <Tldraw
             store={store}
             shapeUtils={canvasShapeUtils}
-            tools={commentTools}
+            tools={canvasCommentTools}
             overrides={canvasOverrides}
             components={canvasComponents}
             options={{ zoomToFitPadding: 220 }}

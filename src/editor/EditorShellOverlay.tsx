@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   commentsHidden,
+  deleteThread,
   focusThread,
   getLiveComments,
   getLiveCommentThreads,
@@ -120,24 +121,31 @@ export function EditorShellOverlay({
     insetsRef.current = next;
   }, []);
 
-  // Double-clicking a Spec card (or pressing Enter while selected) enters tldraw edit mode;
-  // intercept that transition to automatically open the expanded collaborative Spec editor.
-  const editingSpecId = useValue(
-    'editing spec shape',
+  // Double-clicking a Spec card (or pressing Enter while selected), or double-clicking
+  // a Story card's title header (local.y < 0), enters tldraw edit mode; intercept that
+  // transition to open the expanded focus view cleanly.
+  const editingExpandId = useValue(
+    'editing expandable shape',
     () => {
       const id = editor.getEditingShapeId();
       if (!id) return null;
       const shape = editor.getShape(id);
-      return shape && (shape.type as string) === 'spec' ? id : null;
+      if (!shape) return null;
+      if ((shape.type as string) === 'spec') return id;
+      if (shape.type === 'embed' && isStoryEmbed((shape.props as { url: string }).url)) {
+        const local = editor.getPointInShapeSpace(shape, editor.inputs.getCurrentPagePoint());
+        if (local.y < 0) return id;
+      }
+      return null;
     },
-    [editor],
+    [editor, isStoryEmbed],
   );
 
   useEffect(() => {
-    if (!editingSpecId) return;
+    if (!editingExpandId) return;
     editor.setEditingShape(null);
-    onExpandShape(editingSpecId);
-  }, [editor, editingSpecId, onExpandShape]);
+    onExpandShape(editingExpandId);
+  }, [editor, editingExpandId, onExpandShape]);
 
   // Blur tldraw while an element is expanded so Backspace/Delete and canvas shortcuts
   // never affect underlying shapes on the board.
@@ -829,6 +837,10 @@ export function EditorShellOverlay({
     onReopenComment: (threadId) => {
       const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
       if (raw) reopenThread(editor, raw);
+    },
+    onDeleteComment: (threadId) => {
+      const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
+      if (raw) deleteThread(editor, raw);
     },
 
     status,

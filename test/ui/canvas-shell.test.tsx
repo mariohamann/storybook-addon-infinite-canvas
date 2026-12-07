@@ -117,6 +117,7 @@ function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellMode
     onSelectComment: vi.fn(),
     onResolveComment: vi.fn(),
     onReopenComment: vi.fn(),
+    onDeleteComment: vi.fn(),
     status: { state: 'connected', message: 'Connected' },
     collaborators: [{ id: 'u2', name: 'Bob', color: '#006DEB', following: false }],
     onFollowCollaborator: vi.fn(),
@@ -319,8 +320,14 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(filterBtn);
     fireEvent.click(await screen.findByText('Show resolved comments'));
     expect(screen.getByText('Fixed spacing')).toBeTruthy();
-    fireEvent.click(screen.getByText('Reopen'));
+    fireEvent.click(screen.getByLabelText('Reopen comment'));
     expect(model.onReopenComment).toHaveBeenCalledWith('thread:2');
+
+    // Open three-dots menu on a comment card -> Delete
+    const moreBtns = screen.getAllByLabelText('More comment actions');
+    fireEvent.pointerDown(moreBtns[0], { button: 0 });
+    fireEvent.click(await screen.findByText('Delete'));
+    expect(model.onDeleteComment).toHaveBeenCalled();
 
     fireEvent.pointerDown(filterBtn);
     fireEvent.click(filterBtn);
@@ -431,7 +438,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onStopFollowing).toHaveBeenCalledTimes(1);
   });
 
-  it('renders ExpandedOverlay for both Spec and Story targets and closes on Escape', () => {
+  it('renders ExpandedOverlay for both Spec and Story targets and closes on Escape', async () => {
     const onClose = vi.fn();
     const onTitleChange = vi.fn();
     const model = createMockModel();
@@ -592,10 +599,16 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.keyDown(replyInput, { key: 'Enter' });
     expect(onReplyComment).toHaveBeenCalledWith('thread:frame1', 'Second reply');
 
-    fireEvent.click(screen.getByText('Resolve'));
+    fireEvent.click(screen.getByLabelText('Resolve comment'));
     expect(storyModel.onResolveComment).toHaveBeenCalledWith('thread:frame1');
-    fireEvent.click(screen.getByText('Reopen'));
+    fireEvent.click(screen.getByLabelText('Reopen comment'));
     expect(storyModel.onReopenComment).toHaveBeenCalledWith('thread:frame2');
+
+    // Delete via three-dots menu in expanded sidebar
+    const frameMoreBtns = screen.getAllByLabelText('More comment actions');
+    fireEvent.pointerDown(frameMoreBtns[0], { button: 0 });
+    fireEvent.click(await screen.findByText('Delete'));
+    expect(storyModel.onDeleteComment).toHaveBeenCalledWith('thread:frame1');
 
     const composer = screen.getByLabelText('Add comment on frame');
     fireEvent.change(composer, { target: { value: 'Check mobile padding' } });
@@ -793,7 +806,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
     // Open Comments drawer: resolve, keyboard select, Hide comments via ... menu, close drawer
     fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
-    fireEvent.click(screen.getByText('Resolve'));
+    fireEvent.click(screen.getByLabelText('Resolve comment'));
     expect(model.onResolveComment).toHaveBeenCalledWith('thread:anchored');
     fireEvent.click(screen.getByText('First msg'));
     expect(model.onSelectComment).toHaveBeenCalledWith('thread:anchored');

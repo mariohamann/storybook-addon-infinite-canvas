@@ -532,6 +532,13 @@
   gap: 8px;
 }
 
+.sc-comment-thread-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
 .sc-doc-comment-author {
   display: inline-flex;
   align-items: center;

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CloseIcon, EllipsisIcon, FilterIcon, SearchIcon } from '@storybook/icons';
+import { parseCommentQuote } from '../markdown.ts';
 import {
   ScButton,
   ScDropdownMenu,
@@ -10,31 +11,13 @@ import {
   ScDropdownMenuTrigger,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
+import {
+  CommentAvatar,
+  CommentQuoteChip,
+  CommentThreadActions,
+  formatRelativeTime,
+} from './CommentParts.tsx';
 import type { CanvasShellModel, ShellCommentThread } from './types.ts';
-
-const AVATAR_PALETTE = ['#e04f33', '#006deb', '#0d9488', '#7c3aed', '#d97706', '#db2777'];
-
-function avatarColorFor(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i += 1) {
-    hash = (hash * 31 + name.charCodeAt(i)) | 0;
-  }
-  return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
-}
-
-function formatRelativeTime(timestamp?: number): string {
-  if (!timestamp) return '';
-  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return 'Just now';
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-  const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
-  const diffDays = Math.floor(diffHr / 24);
-  if (diffDays < 30) return `${diffDays}d ago`;
-  const diffMonths = Math.floor(diffDays / 30);
-  return diffMonths === 1 ? '1 month ago' : `${diffMonths} months ago`;
-}
 
 function threadTimestamp(thread: ShellCommentThread): number {
   const last = thread.messages[thread.messages.length - 1];
@@ -165,6 +148,7 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
           <div className="sc-comments-list">
             {visibleComments.map((thread, idx) => {
               const first = thread.messages[0];
+              const parsedFirst = parseCommentQuote(first?.text ?? '');
               const replyCount = Math.max(0, thread.messages.length - 1);
               const uniqueAuthors = Array.from(
                 new Set(thread.messages.map((m) => m.author || 'Reviewer')),
@@ -189,30 +173,20 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
                   <div className="sc-comment-head">
                     <div className="sc-comment-avatars">
                       {uniqueAuthors.map((author) => (
-                        <span
-                          key={author}
-                          className="sc-comment-avatar"
-                          style={{ background: avatarColorFor(author) }}
-                        >
-                          {author.slice(0, 1).toUpperCase()}
-                        </span>
+                        <CommentAvatar key={author} name={author} size={22} />
                       ))}
                     </div>
                     {model.mode === 'edit' && (
-                      <ScButton
-                        size="sm"
-                        variant="subtle"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          if (thread.resolved) {
-                            model.onReopenComment?.(thread.id);
-                          } else {
-                            model.onResolveComment?.(thread.id);
-                          }
-                        }}
-                      >
-                        {thread.resolved ? 'Reopen' : 'Resolve'}
-                      </ScButton>
+                      <CommentThreadActions
+                        resolved={thread.resolved}
+                        onResolve={() => model.onResolveComment?.(thread.id)}
+                        onReopen={() => model.onReopenComment?.(thread.id)}
+                        onDelete={
+                          model.onDeleteComment
+                            ? () => model.onDeleteComment?.(thread.id)
+                            : undefined
+                        }
+                      />
                     )}
                   </div>
                   {thread.anchorLabel && (
@@ -227,7 +201,8 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
                     </span>
                     {relativeTime && <span className="sc-comment-time">{relativeTime}</span>}
                   </div>
-                  <p className="sc-comment-body">{first?.text || '(Empty comment)'}</p>
+                  {parsedFirst.quote && <CommentQuoteChip quote={parsedFirst.quote} />}
+                  <p className="sc-comment-body">{parsedFirst.body || '(Empty comment)'}</p>
                   {replyCount > 0 && (
                     <div className="sc-comment-replies">
                       {replyCount} {replyCount === 1 ? 'reply' : 'replies'}

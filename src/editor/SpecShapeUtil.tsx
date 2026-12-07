@@ -12,12 +12,6 @@ export const DEFAULT_SPEC_MARKDOWN =
 
 export const ExpandSpecContext = createContext<(shapeId: TLSpecShape['id']) => void>(() => {});
 
-let activeExpandSpecHandler: ((shapeId: TLSpecShape['id']) => void) | null = null;
-
-export function setActiveExpandSpecHandler(handler: ((shapeId: TLSpecShape['id']) => void) | null) {
-  activeExpandSpecHandler = handler;
-}
-
 export function SpecCardView({
   shapeId,
   title,
@@ -161,18 +155,6 @@ export class SpecShapeUtil extends BaseBoxShapeUtil<TLSpecShape> {
 
   override canEdit() {
     return true;
-  }
-
-  override onDoubleClick(shape: TLSpecShape) {
-    const local = this.editor.getPointInShapeSpace(shape, this.editor.inputs.getCurrentPagePoint());
-    if (local.y < 0 && activeExpandSpecHandler) {
-      activeExpandSpecHandler(shape.id);
-      window.requestAnimationFrame(() => {
-        if (this.editor.getEditingShapeId() === shape.id) {
-          this.editor.setEditingShape(null);
-        }
-      });
-    }
   }
 
   override getGeometry(shape: TLSpecShape) {

@@ -44,11 +44,7 @@ import '@tldraw/commenting/commenting.css';
 import './ui/canvas-shell.css';
 import { buildCanvasDeepLink, readCurrentDeepLink, resolveShareBaseUrl } from './deep-link.ts';
 import { EditorShellOverlay } from './editor/EditorShellOverlay.tsx';
-import {
-  ExpandSpecContext,
-  setActiveExpandSpecHandler,
-  SpecShapeUtil,
-} from './editor/SpecShapeUtil.tsx';
+import { ExpandSpecContext, SpecShapeUtil } from './editor/SpecShapeUtil.tsx';
 import {
   computeIframePoolStates,
   quantizeViewportKey,
@@ -243,8 +239,6 @@ const canvasCommentTools = [
   }),
 ];
 
-let activeExpandStoryHandler: ((shapeId: TLShapeId) => void) | null = null;
-
 function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
   const { stories, onExpandShape } = useContext(CanvasOverlayContext);
   const editor = useEditor();
@@ -384,25 +378,6 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
         }),
       ],
     });
-  }
-
-  override onDoubleClick(shape: TLEmbedShape) {
-    if (storybookEmbed.toEmbedUrl(shape.props.url)) {
-      const local = this.editor.getPointInShapeSpace(
-        shape,
-        this.editor.inputs.getCurrentPagePoint(),
-      );
-      if (local.y < 0 && activeExpandStoryHandler) {
-        activeExpandStoryHandler(shape.id);
-        window.requestAnimationFrame(() => {
-          if (this.editor.getEditingShapeId() === shape.id) {
-            this.editor.setEditingShape(null);
-          }
-        });
-        return;
-      }
-    }
-    return super.onDoubleClick?.(shape);
   }
 
   override component(shape: TLEmbedShape) {
@@ -782,15 +757,6 @@ function CanvasWorkspace({
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [pickerRequest, setPickerRequest] = useState<PickerRequest>(null);
   const [expandedShapeId, setExpandedShapeId] = useState<TLShapeId | null>(null);
-
-  useEffect(() => {
-    activeExpandStoryHandler = (shapeId) => setExpandedShapeId(shapeId);
-    setActiveExpandSpecHandler((shapeId) => setExpandedShapeId(shapeId));
-    return () => {
-      activeExpandStoryHandler = null;
-      setActiveExpandSpecHandler(null);
-    };
-  }, []);
   const [editorReady, setEditorReady] = useState(false);
   const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
   const [saveMessage, setSaveMessage] = useState('Connecting');

@@ -122,6 +122,42 @@ export function EditorShellOverlay({
     insetsRef.current = next;
   }, []);
 
+  // Double-clicking a Story or Spec card's title bar (28px header above y=0) expands it
+  // full-screen, even when the card is selected (where tldraw's top resize handle overlaps
+  // the header) or already in inline edit mode. Double-clicking the card body stays inline.
+  useEffect(() => {
+    if (expandedShapeId) return undefined;
+    const container = editor.getContainer();
+    const onDoubleClick = (event: MouseEvent) => {
+      if (editor.getCurrentToolId() !== 'select') return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('button, input, textarea, [role="menu"], [role="dialog"]')) return;
+      const pagePoint = editor.screenToPage({ x: event.clientX, y: event.clientY });
+      const zoom = Math.max(0.1, editor.getZoomLevel());
+      const headerH = 28 / zoom;
+      const shapes = editor.getCurrentPageShapesSorted();
+      for (let i = shapes.length - 1; i >= 0; i -= 1) {
+        const shape = shapes[i];
+        const isSpec = (shape.type as string) === 'spec';
+        const isStory =
+          shape.type === 'embed' && isStoryEmbed((shape.props as { url: string }).url);
+        if (!isSpec && !isStory) continue;
+        const w = (shape.props as { w?: number }).w ?? 0;
+        const local = editor.getPointInShapeSpace(shape, pagePoint);
+        if (local.x >= 0 && local.x <= w && local.y >= -headerH && local.y <= 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          editor.setEditingShape(null);
+          editor.select(shape.id);
+          onExpandShape(shape.id);
+          return;
+        }
+      }
+    };
+    container.addEventListener('dblclick', onDoubleClick, true);
+    return () => container.removeEventListener('dblclick', onDoubleClick, true);
+  }, [editor, expandedShapeId, isStoryEmbed, onExpandShape]);
+
   // Blur tldraw while an element is expanded so Backspace/Delete and canvas shortcuts
   // never affect underlying shapes on the board.
   useEffect(() => {

@@ -509,6 +509,19 @@ export function CanvasRoute() {
             transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
           }}
         >
+          {activePage.svg && (
+            <div
+              className="static-canvas-svg"
+              style={{
+                left: activePage.bounds.minX,
+                top: activePage.bounds.minY,
+                width: activePage.bounds.width,
+                height: activePage.bounds.height,
+              }}
+              dangerouslySetInnerHTML={{ __html: activePage.svg }}
+            />
+          )}
+
           {activePage.frames.map((frame) => {
             const story = stories[frame.storyId];
             const label = story ? storyDisplayName(story) : frame.storyId;
@@ -673,19 +686,6 @@ export function CanvasRoute() {
             </div>
           ))}
 
-          {activePage.svg && (
-            <div
-              className="static-canvas-svg"
-              style={{
-                left: activePage.bounds.minX,
-                top: activePage.bounds.minY,
-                width: activePage.bounds.width,
-                height: activePage.bounds.height,
-              }}
-              dangerouslySetInnerHTML={{ __html: activePage.svg }}
-            />
-          )}
-
           {!commentsHidden &&
             activePage.comments.map((thread, index) => (
               <button
@@ -775,10 +775,12 @@ export function CanvasRoute() {
         .static-canvas-frame-wrap,
         .static-canvas-spec {
           position: absolute;
+          z-index: 2;
           transform-origin: 0 0;
         }
         .static-canvas-svg {
           position: absolute;
+          z-index: 1;
           pointer-events: none;
         }
         .static-canvas-pin {

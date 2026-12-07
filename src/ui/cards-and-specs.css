@@ -156,7 +156,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--sc-surface-elevated);
   contain: layout style paint;
 }
 

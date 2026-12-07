@@ -12,24 +12,48 @@ export function StoryShellWrapper({
 }) {
   const theme = useCanvasTheme();
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
+  const styleTokens = themeTokensToStyle(theme);
 
   return (
-    <div
-      ref={setPortalContainer}
-      className="sc-shell sb-unstyled"
-      data-theme={theme.mode}
-      style={{
-        ...themeTokensToStyle(theme),
-        padding: padded ? 20 : 0,
-        background: 'var(--sc-surface-elevated)',
-        color: 'var(--sc-text)',
-        minHeight: padded ? '100%' : undefined,
-        boxSizing: 'border-box',
-      }}
-    >
-      <ScPortalProvider value={portalContainer}>
-        <ScTooltipProvider>{children}</ScTooltipProvider>
-      </ScPortalProvider>
-    </div>
+    <>
+      <style>{`
+        html,
+        body,
+        #storybook-root {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100%;
+          min-height: 100vh;
+          background: ${theme.surfaceElevated};
+          color: ${theme.text};
+        }
+        #storybook-root {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      `}</style>
+      <div
+        ref={setPortalContainer}
+        className="sc-shell sb-unstyled"
+        data-theme={theme.mode}
+        style={{
+          ...styleTokens,
+          width: '100%',
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: padded ? 20 : 0,
+          background: 'var(--sc-surface-elevated)',
+          color: 'var(--sc-text)',
+          boxSizing: 'border-box',
+        }}
+      >
+        <ScPortalProvider value={portalContainer}>
+          <ScTooltipProvider>{children}</ScTooltipProvider>
+        </ScPortalProvider>
+      </div>
+    </>
   );
 }

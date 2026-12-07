@@ -149,6 +149,32 @@ function decodeSegmentPoints(segment: AnyRecord): { x: number; y: number }[] {
   return [];
 }
 
+function wrapTextLines(text: string, maxCharsPerLine?: number): string[] {
+  const rawLines = text.split('\n');
+  if (!maxCharsPerLine || maxCharsPerLine <= 0) return rawLines;
+  const wrapped: string[] = [];
+  for (const rawLine of rawLines) {
+    if (rawLine.length <= maxCharsPerLine) {
+      wrapped.push(rawLine);
+      continue;
+    }
+    const words = rawLine.split(/\s+/);
+    let current = '';
+    for (const word of words) {
+      if (!current) {
+        current = word;
+      } else if (current.length + 1 + word.length <= maxCharsPerLine) {
+        current += ` ${word}`;
+      } else {
+        wrapped.push(current);
+        current = word;
+      }
+    }
+    if (current) wrapped.push(current);
+  }
+  return wrapped;
+}
+
 function renderMultilineText(
   text: string,
   x: number,
@@ -156,11 +182,12 @@ function renderMultilineText(
   fontSize: number,
   color: string,
   anchor: 'start' | 'middle' = 'start',
+  maxCharsPerLine?: number,
 ): string {
-  const lines = text.split('\n');
-  const lineHeight = fontSize * 1.3;
+  const lines = wrapTextLines(text, maxCharsPerLine);
+  const lineHeight = fontSize * 1.32;
   const startY = anchor === 'middle' ? y - ((lines.length - 1) * lineHeight) / 2 : y;
-  return `<text x="${x}" y="${startY}" fill="${color}" font-size="${fontSize}" text-anchor="${anchor}" dominant-baseline="central">${lines
+  return `<text x="${x}" y="${startY}" fill="${color}" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="${fontSize}" text-anchor="${anchor}" dominant-baseline="central">${lines
     .map(
       (line, index) =>
         `<tspan x="${x}" dy="${index === 0 ? 0 : lineHeight}">${escapeXml(line || ' ')}</tspan>`,
@@ -353,8 +380,8 @@ function renderShapeToSvg(
     const h = size + growY;
     const text = extractShapeText(props);
     return {
-      svg: `<g transform="${transform}" opacity="${opacity}"><rect x="0" y="0" width="${size}" height="${h}" rx="4" fill="${palette.note}" stroke="rgba(0,0,0,0.12)" stroke-width="1" />${
-        text ? renderMultilineText(text, size / 2, h / 2, 16, '#1d1d1d', 'middle') : ''
+      svg: `<g transform="${transform}" opacity="${opacity}"><rect x="0" y="0" width="${size}" height="${h}" rx="6" fill="${palette.note}" stroke="rgba(0,0,0,0.12)" stroke-width="1" />${
+        text ? renderMultilineText(text, size / 2, h / 2, 15, '#1d1d1d', 'middle', 20) : ''
       }</g>`,
       minX: world.x,
       minY: world.y,
@@ -368,7 +395,7 @@ function renderShapeToSvg(
     const h = typeof props.h === 'number' ? props.h : 300;
     const name = typeof props.name === 'string' && props.name ? props.name : 'Frame';
     return {
-      svg: `<g transform="${transform}" opacity="${opacity}"><text x="0" y="-10" fill="#52525b" font-size="13" font-weight="600">${escapeXml(name)}</text><rect x="0" y="0" width="${w}" height="${h}" rx="6" fill="rgba(255,255,255,0.5)" stroke="#a1a1aa" stroke-width="1.5" /></g>`,
+      svg: `<g transform="${transform}" opacity="${opacity}"><text x="4" y="-10" fill="var(--sc-text-muted, #52525b)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">${escapeXml(name)}</text><rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="var(--sc-surface, rgba(128,128,128,0.08))" fill-opacity="0.55" stroke="var(--sc-border-strong, #a1a1aa)" stroke-width="1.5" /></g>`,
       minX: world.x,
       minY: world.y - 24,
       maxX: world.x + w,

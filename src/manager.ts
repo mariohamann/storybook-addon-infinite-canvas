@@ -55,24 +55,6 @@ function readActiveManagerTheme(): StorybookThemePayload {
   };
 }
 
-const TOOLBAR_STYLE_ID = 'stories-canvas-hide-toolbar';
-
-function setCanvasToolbarHidden(hidden: boolean) {
-  if (typeof document === 'undefined') return;
-  const existing = document.getElementById(TOOLBAR_STYLE_ID);
-  if (hidden) {
-    if (!existing) {
-      const style = document.createElement('style');
-      style.id = TOOLBAR_STYLE_ID;
-      style.textContent =
-        '[aria-label="Toolbar"], section:has([role="toolbar"]) { display: none !important; }';
-      document.head.appendChild(style);
-    }
-  } else {
-    existing?.remove();
-  }
-}
-
 addons.register(ADDON_ID, (api) => {
   let hidToolbarForCanvas = false;
   let lastFullscreen: boolean | null = null;
@@ -102,15 +84,11 @@ addons.register(ADDON_ID, (api) => {
     const activeId = storyId ?? withLayoutApi.getUrlState?.()?.storyId;
     if (activeId && isCanvasStory({ storyId: activeId }, discoveredCanvasIds)) {
       hidToolbarForCanvas = true;
-      setCanvasToolbarHidden(true);
       void withLayoutApi.toggleToolbar?.(false);
       void withLayoutApi.togglePanel?.(false);
-    } else {
-      setCanvasToolbarHidden(false);
-      if (hidToolbarForCanvas) {
-        hidToolbarForCanvas = false;
-        void withLayoutApi.toggleToolbar?.(true);
-      }
+    } else if (hidToolbarForCanvas) {
+      hidToolbarForCanvas = false;
+      void withLayoutApi.toggleToolbar?.(true);
     }
   };
 

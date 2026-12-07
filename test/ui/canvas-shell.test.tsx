@@ -37,6 +37,7 @@ function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellMode
     onCreatePage: vi.fn(),
     onRenamePage: vi.fn(),
     onDuplicatePage: vi.fn(),
+    onCopyPageLink: vi.fn(),
     onDeletePage: vi.fn(),
     onMovePage: vi.fn(),
     onReorderPage: vi.fn(),
@@ -117,6 +118,7 @@ function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellMode
     onSelectComment: vi.fn(),
     onResolveComment: vi.fn(),
     onReopenComment: vi.fn(),
+    onCopyCommentLink: vi.fn(),
     onDeleteComment: vi.fn(),
     status: { state: 'connected', message: 'Connected' },
     collaborators: [{ id: 'u2', name: 'Bob', color: '#006DEB', following: false }],
@@ -323,8 +325,12 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Reopen thread'));
     expect(model.onReopenComment).toHaveBeenCalledWith('thread:2');
 
-    // Open three-dots menu on a comment card -> Delete thread… -> Cancel, then confirm Delete thread
+    // Open three-dots menu on a comment card -> Copy link, then Delete thread… -> Cancel, then confirm Delete thread
     const moreBtns = screen.getAllByLabelText('More comment actions');
+    fireEvent.pointerDown(moreBtns[0], { button: 0 });
+    fireEvent.click(await screen.findByText('Copy link'));
+    expect(model.onCopyCommentLink).toHaveBeenCalled();
+
     fireEvent.pointerDown(moreBtns[0], { button: 0 });
     fireEvent.click(await screen.findByText('Delete thread…'));
     expect(await screen.findByText('Delete thread?')).toBeTruthy();

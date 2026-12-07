@@ -1,13 +1,21 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { BookmarkHollowIcon, ExpandIcon } from '@storybook/icons';
-import { CanvasComments, CommentTool, commentToolOverrides } from '@tldraw/commenting';
+import {
+  CanvasComments,
+  commentsHidden,
+  CommentTool,
+  commentToolOverrides,
+  focusThread,
+  getLiveCommentThreads,
+  openThreadId,
+} from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
 import { t } from 'ttag';
 import {
+  atom,
   commentSchemaRecords,
   DEFAULT_EMBED_DEFINITIONS,
   DefaultContextMenu,
-  DefaultContextMenuContent,
   defaultShapeUtils,
   EmbedShapeUtil,
   getUserPreferences,
@@ -17,24 +25,35 @@ import {
   loadSnapshot,
   Rectangle2d,
   Tldraw,
+  TldrawUiMenuActionItem,
   TldrawUiMenuGroup,
   TldrawUiMenuItem,
+  TldrawUiMenuSubmenu,
   useEditor,
   useValue,
   type Editor,
   type TLEditorSnapshot,
   type TLEmbedShape,
   type TLEmbedDefinition,
+  type TLPageId,
   type TLShapeId,
 } from 'tldraw';
 import 'tldraw/tldraw.css';
 import '@tldraw/commenting/commenting.css';
 import './ui/canvas-shell.css';
+import { buildCanvasDeepLink, readCurrentDeepLink, resolveShareBaseUrl } from './deep-link.ts';
 import { EditorShellOverlay } from './editor/EditorShellOverlay.tsx';
 import { ExpandSpecContext, SpecShapeUtil } from './editor/SpecShapeUtil.tsx';
+import {
+  computeIframePoolStates,
+  quantizeViewportKey,
+  type IframeBounds,
+  type IframeMountState,
+} from './iframe-pool.ts';
 import { preventBrowserPinch } from './pinch.ts';
 import { isEmbeddableStory } from './story-catalog.ts';
 import { themeTokensToStyle, useCanvasTheme, type CanvasColorMode } from './theme-bridge.ts';
+import { useViewportPresets } from './viewport-presets.ts';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
 
 type StoryEntry = { id: string; title: string; name: string };
@@ -43,11 +62,7 @@ type StoryIndex = {
   entries: Record<string, { title: string; name: string; type: string; tags?: string[] }>;
 };
 
-const frameSizePresets: { id: string; label: string; width: number; height: number }[] = [
-  { id: 'mobile', label: 'Mobile · 390 × 844', width: 390, height: 844 },
-  { id: 'tablet', label: 'Tablet · 768 × 1024', width: 768, height: 1024 },
-  { id: 'desktop', label: 'Desktop · 1280 × 800', width: 1280, height: 800 },
-];
+const iframePoolStatesAtom = atom<Map<string, IframeMountState>>('iframePoolStates', new Map());
 
 const storybookOrigin = window.location.origin;
 const storybookHost = new URL(storybookOrigin).host;
@@ -93,6 +108,71 @@ function isStoryEmbedUrl(url: string): boolean {
   return Boolean(storybookEmbed.toEmbedUrl(url));
 }
 
+function IframePoolController() {
+  const editor = useEditor();
+  const lastActiveRef = useRef<Map<string, number>>(new Map());
+  const tickRef = useRef(0);
+
+  // Quantized viewport key avoids recalculating on sub-pixel pan jitter.
+  const viewportKey = useValue(
+    'iframe pool viewport key',
+    () => quantizeViewportKey(editor.getViewportPageBounds(), editor.getZoomLevel()),
+    [editor],
+  );
+  const pageId = useValue('iframe pool page', () => editor.getCurrentPageId(), [editor]);
+  const selectedKey = useValue(
+    'iframe pool selected',
+    () => editor.getSelectedShapeIds().join(','),
+    [editor],
+  );
+  const editingId = useValue('iframe pool editing', () => editor.getEditingShapeId(), [editor]);
+  const storyCountKey = useValue(
+    'iframe pool stories',
+    () => {
+      let count = 0;
+      for (const id of editor.getCurrentPageShapeIds()) {
+        const s = editor.getShape(id);
+        if (s?.type === 'embed' && storybookEmbed.toEmbedUrl(s.props.url)) count += 1;
+      }
+      return count;
+    },
+    [editor],
+  );
+
+  useEffect(() => {
+    const items: IframeBounds[] = [];
+    for (const id of editor.getCurrentPageShapeIds()) {
+      const shape = editor.getShape(id);
+      if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) continue;
+      const bounds = editor.getShapePageBounds(shape.id);
+      if (!bounds) continue;
+      items.push({
+        id: shape.id,
+        minX: bounds.minX,
+        minY: bounds.minY,
+        maxX: bounds.maxX,
+        maxY: bounds.maxY,
+      });
+    }
+    const vp = editor.getViewportPageBounds();
+    const zoom = editor.getZoomLevel();
+    const selectedIds = new Set(editor.getSelectedShapeIds());
+    const next = computeIframePoolStates(items, vp, zoom, {
+      selectedIds,
+      editingId,
+      lastActiveAt: lastActiveRef.current,
+    });
+    tickRef.current += 1;
+    const nowTick = tickRef.current;
+    for (const [id, state] of next.entries()) {
+      if (state === 'live') lastActiveRef.current.set(id, nowTick);
+    }
+    iframePoolStatesAtom.set(next);
+  }, [editor, viewportKey, pageId, selectedKey, editingId, storyCountKey]);
+
+  return null;
+}
+
 function CanvasInFront() {
   const {
     stories,
@@ -107,6 +187,7 @@ function CanvasInFront() {
   const user = getUserPreferences();
   return (
     <>
+      <IframePoolController />
       <CanvasComments
         currentUserId={user.id}
         resolveAuthor={(id) =>
@@ -141,15 +222,11 @@ const canvasCommentTools = [
   }),
 ];
 
-const IFRAME_MOUNT_MARGIN = 450;
-const IFRAME_UNMOUNT_MARGIN = 1400;
-
 let activeExpandStoryHandler: ((shapeId: TLShapeId) => void) | null = null;
 
 function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
   const { stories, onExpandShape } = useContext(CanvasOverlayContext);
   const editor = useEditor();
-  const [hasEntered, setHasEntered] = useState(false);
 
   const embedUrl = storybookEmbed.toEmbedUrl(shape.props.url);
   const storyId = embedUrl ? new URL(shape.props.url).searchParams.get('id') : null;
@@ -174,35 +251,14 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
     [editor],
   );
 
-  // Viewport culling so off-screen story iframes stay paused while zoomed-out in-view frames stay visible.
-  const visibility = useValue(
-    'story viewport visibility',
-    () => {
-      const vp = editor.getViewportPageBounds();
-      const bounds = editor.getShapePageBounds(shape.id);
-      if (!bounds) return 'near' as const;
-      const near =
-        bounds.maxX >= vp.minX - IFRAME_MOUNT_MARGIN &&
-        bounds.minX <= vp.maxX + IFRAME_MOUNT_MARGIN &&
-        bounds.maxY >= vp.minY - IFRAME_MOUNT_MARGIN &&
-        bounds.minY <= vp.maxY + IFRAME_MOUNT_MARGIN;
-      if (near) return 'near' as const;
-      const keepWarm =
-        bounds.maxX >= vp.minX - IFRAME_UNMOUNT_MARGIN &&
-        bounds.minX <= vp.maxX + IFRAME_UNMOUNT_MARGIN &&
-        bounds.maxY >= vp.minY - IFRAME_UNMOUNT_MARGIN &&
-        bounds.minY <= vp.maxY + IFRAME_UNMOUNT_MARGIN;
-      return keepWarm ? ('warm' as const) : ('far' as const);
-    },
-    [editor, shape.id],
+  const mountState = useValue(
+    'story pool state',
+    () => iframePoolStatesAtom.get().get(shape.id) ?? 'unmounted',
+    [shape.id],
   );
 
-  useEffect(() => {
-    if (visibility === 'near') setHasEntered(true);
-  }, [visibility]);
-
-  const isMounted = Boolean(embedUrl) && hasEntered;
-  const isPaused = visibility === 'far';
+  const isMounted = Boolean(embedUrl) && mountState !== 'unmounted';
+  const isPaused = mountState === 'warm';
 
   return (
     <HTMLContainer
@@ -324,7 +380,13 @@ class StoryEmbedShapeUtil extends EmbedShapeUtil {
 
 function CanvasContextMenu() {
   const editor = useEditor();
-  const { onRequestPicker } = useContext(CanvasOverlayContext);
+  const { onRequestPicker, onExpandShape } = useContext(CanvasOverlayContext);
+  const viewportPresets = useViewportPresets();
+
+  const selectedIds = useValue('context selected ids', () => editor.getSelectedShapeIds(), [
+    editor,
+  ]);
+  const hasSelection = selectedIds.length > 0;
   const hasStorySelection = useValue(
     'selected story embed',
     () =>
@@ -341,60 +403,153 @@ function CanvasContextMenu() {
     },
     [editor],
   );
+  const specToEdit = useValue(
+    'spec card to edit',
+    () => {
+      const shape = editor.getOnlySelectedShape();
+      return shape && (shape.type as string) === 'spec' ? shape : null;
+    },
+    [editor],
+  );
+  const otherPages = useValue(
+    'other pages',
+    () => {
+      const current = editor.getCurrentPageId();
+      return editor.getPages().filter((page) => page.id !== current);
+    },
+    [editor],
+  );
+
+  const copySelectionLink = () => {
+    const url = buildCanvasDeepLink(resolveShareBaseUrl(), {
+      pageId: editor.getCurrentPageId(),
+      shapeIds: selectedIds.length > 0 ? selectedIds : undefined,
+    });
+    void navigator.clipboard?.writeText(url);
+  };
+
   return (
     <DefaultContextMenu>
-      <DefaultContextMenuContent />
-      {storyToEdit && (
-        <TldrawUiMenuGroup id="story-frame-edit">
-          <TldrawUiMenuItem
-            id="story-edit"
-            label="story-edit.change"
-            onSelect={() => {
-              const shape = editor.getOnlySelectedShape();
-              if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) return;
-              onRequestPicker({ mode: 'change', shapeId: shape.id });
-            }}
-          />
-          <TldrawUiMenuItem
-            id="story-open-storybook"
-            label="story-edit.open-storybook"
-            onSelect={() => {
-              const id = new URL(storyToEdit.props.url).searchParams.get('id');
-              if (!id) return;
-              window.open(storyManagerHref(id), '_top', 'noopener,noreferrer');
-            }}
-          />
-          <TldrawUiMenuItem
-            id="story-open-isolation"
-            label="story-edit.open-isolation"
-            onSelect={() => {
-              const id = new URL(storyToEdit.props.url).searchParams.get('id');
-              if (!id) return;
-              window.open(storyUrl(id), '_blank', 'noopener,noreferrer');
-            }}
-          />
+      <TldrawUiMenuGroup id="context-quick">
+        <TldrawUiMenuItem
+          id="copy-deep-link"
+          label={hasSelection ? t`Copy link` : t`Copy link to page`}
+          onSelect={copySelectionLink}
+        />
+        <TldrawUiMenuActionItem actionId="add-comment" />
+      </TldrawUiMenuGroup>
+
+      {(storyToEdit || specToEdit || hasStorySelection) && (
+        <TldrawUiMenuGroup id="context-card">
+          {storyToEdit && (
+            <>
+              <TldrawUiMenuItem
+                id="story-expand"
+                label={t`Expand story`}
+                onSelect={() => onExpandShape(storyToEdit.id)}
+              />
+              <TldrawUiMenuItem
+                id="story-edit"
+                label={t`Change story…`}
+                onSelect={() => onRequestPicker({ mode: 'change', shapeId: storyToEdit.id })}
+              />
+              <TldrawUiMenuItem
+                id="story-open-storybook"
+                label={t`Open in Storybook`}
+                onSelect={() => {
+                  const id = new URL(storyToEdit.props.url).searchParams.get('id');
+                  if (!id) return;
+                  window.open(storyManagerHref(id), '_top', 'noopener,noreferrer');
+                }}
+              />
+              <TldrawUiMenuItem
+                id="story-open-isolation"
+                label={t`Open in isolation mode`}
+                onSelect={() => {
+                  const id = new URL(storyToEdit.props.url).searchParams.get('id');
+                  if (!id) return;
+                  window.open(storyUrl(id), '_blank', 'noopener,noreferrer');
+                }}
+              />
+            </>
+          )}
+          {specToEdit && (
+            <TldrawUiMenuItem
+              id="spec-expand"
+              label={t`Expand & edit spec`}
+              onSelect={() => onExpandShape(specToEdit.id)}
+            />
+          )}
+          {hasStorySelection && (
+            <TldrawUiMenuSubmenu id="story-viewport-submenu" label={t`Viewport`}>
+              {viewportPresets.map((preset) => (
+                <TldrawUiMenuItem
+                  key={preset.id}
+                  id={`story-frame-${preset.id}`}
+                  label={`${preset.label} · ${preset.width}×${preset.height}`}
+                  onSelect={() => {
+                    for (const shape of editor.getSelectedShapes()) {
+                      if (shape.type === 'embed' && storybookEmbed.toEmbedUrl(shape.props.url)) {
+                        editor.updateShape({
+                          id: shape.id,
+                          type: 'embed',
+                          props: { w: preset.width, h: preset.height },
+                        });
+                      }
+                    }
+                  }}
+                />
+              ))}
+            </TldrawUiMenuSubmenu>
+          )}
         </TldrawUiMenuGroup>
       )}
-      {hasStorySelection && (
-        <TldrawUiMenuGroup id="story-frame-size">
-          {frameSizePresets.map((preset) => (
-            <TldrawUiMenuItem
-              key={preset.id}
-              id={`story-frame-${preset.id}`}
-              label={`story-frame.${preset.id}`}
-              onSelect={() => {
-                for (const shape of editor.getSelectedShapes()) {
-                  if (shape.type === 'embed' && storybookEmbed.toEmbedUrl(shape.props.url)) {
-                    editor.updateShape({
-                      id: shape.id,
-                      type: 'embed',
-                      props: { w: preset.width, h: preset.height },
-                    });
-                  }
-                }
-              }}
-            />
-          ))}
+
+      <TldrawUiMenuGroup id="context-clipboard">
+        {hasSelection && <TldrawUiMenuActionItem actionId="cut" />}
+        {hasSelection && <TldrawUiMenuActionItem actionId="copy" />}
+        <TldrawUiMenuActionItem actionId="paste" />
+        {hasSelection && <TldrawUiMenuActionItem actionId="duplicate" />}
+        {!hasSelection && <TldrawUiMenuActionItem actionId="select-all" />}
+      </TldrawUiMenuGroup>
+
+      {hasSelection && (
+        <TldrawUiMenuGroup id="context-arrange">
+          <TldrawUiMenuSubmenu id="context-arrange-sub" label={t`Arrange`}>
+            <TldrawUiMenuActionItem actionId="bring-to-front" />
+            <TldrawUiMenuActionItem actionId="bring-forward" />
+            <TldrawUiMenuActionItem actionId="send-backward" />
+            <TldrawUiMenuActionItem actionId="send-to-back" />
+            <TldrawUiMenuActionItem actionId="group" />
+            <TldrawUiMenuActionItem actionId="ungroup" />
+            <TldrawUiMenuActionItem actionId="toggle-lock" />
+          </TldrawUiMenuSubmenu>
+          {otherPages.length > 0 && (
+            <TldrawUiMenuSubmenu id="context-move-page" label={t`Move to page`}>
+              {otherPages.map((page) => (
+                <TldrawUiMenuItem
+                  key={page.id}
+                  id={`move-to-${page.id}`}
+                  label={page.name}
+                  onSelect={() => {
+                    editor.moveShapesToPage(editor.getSelectedShapeIds(), page.id);
+                  }}
+                />
+              ))}
+            </TldrawUiMenuSubmenu>
+          )}
+          <TldrawUiMenuSubmenu id="context-export-sub" label={t`Export`}>
+            <TldrawUiMenuActionItem actionId="copy-as-png" />
+            <TldrawUiMenuActionItem actionId="copy-as-svg" />
+            <TldrawUiMenuActionItem actionId="export-as-png" />
+            <TldrawUiMenuActionItem actionId="export-as-svg" />
+          </TldrawUiMenuSubmenu>
+        </TldrawUiMenuGroup>
+      )}
+
+      {hasSelection && (
+        <TldrawUiMenuGroup id="context-delete">
+          <TldrawUiMenuActionItem actionId="delete" />
         </TldrawUiMenuGroup>
       )}
     </DefaultContextMenu>
@@ -599,6 +754,7 @@ function CanvasWorkspace({
   const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
   const [saveMessage, setSaveMessage] = useState('Connecting');
   const editorRef = useRef<Editor | null>(null);
+  const deepLinkAppliedRef = useRef(false);
   const socketUrl = new URL('/__canvas/sync', storybookOrigin);
   socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:';
   const store = useSync({
@@ -608,8 +764,54 @@ function CanvasWorkspace({
     assets: inlineBase64AssetStore,
   });
 
+  const applyDeepLinkIfPresent = (editor: Editor) => {
+    if (deepLinkAppliedRef.current) return false;
+    const link = readCurrentDeepLink();
+    if (!link) return false;
+    let handled = false;
+    if (link.pageId && editor.getPages().some((page) => page.id === link.pageId)) {
+      editor.setCurrentPage(link.pageId as TLPageId);
+      handled = true;
+    }
+    if (link.shapeIds && link.shapeIds.length > 0) {
+      const existing = link.shapeIds.filter((id) => Boolean(editor.getShape(id as TLShapeId)));
+      if (existing.length > 0) {
+        const firstShape = editor.getShape(existing[0] as TLShapeId);
+        if (firstShape) {
+          const ancestorPage = editor.getAncestorPageId(firstShape.id);
+          if (ancestorPage && ancestorPage !== editor.getCurrentPageId()) {
+            editor.setCurrentPage(ancestorPage);
+          }
+        }
+        editor.setSelectedShapes(existing as TLShapeId[]);
+        editor.zoomToSelection({ animation: { duration: 0 } });
+        handled = true;
+      }
+    }
+    if (link.threadId) {
+      const thread = getLiveCommentThreads(editor).find((item) => item.id === link.threadId);
+      if (thread) {
+        if (thread.pageId !== editor.getCurrentPageId()) {
+          editor.setCurrentPage(thread.pageId);
+        }
+        if (commentsHidden.get(editor)) commentsHidden.set(editor, false);
+        openThreadId.set(editor, thread.id);
+        focusThread(editor, thread);
+        handled = true;
+      }
+    }
+    if (handled) {
+      deepLinkAppliedRef.current = true;
+    }
+    return handled;
+  };
+
   function onMount(editor: Editor) {
     editorRef.current = editor;
+    if (applyDeepLinkIfPresent(editor)) {
+      setEditorReady(true);
+      return;
+    }
     if (session) {
       loadSnapshot(editor.store, { session });
     } else {
@@ -631,6 +833,14 @@ function CanvasWorkspace({
     }
     setEditorReady(true);
   }
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor || !editorReady || deepLinkAppliedRef.current) return;
+    if (store.status === 'synced-remote') {
+      applyDeepLinkIfPresent(editor);
+    }
+  }, [editorReady, store.status]);
 
   useEffect(() => {
     const editor = editorRef.current;

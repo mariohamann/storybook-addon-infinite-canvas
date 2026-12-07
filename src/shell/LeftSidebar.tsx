@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { CopyIcon, EllipsisIcon, PlusIcon, SidebarToggleIcon, TrashIcon } from '@storybook/icons';
+import {
+  CopyIcon,
+  EllipsisIcon,
+  LinkIcon,
+  PlusIcon,
+  SidebarToggleIcon,
+  TrashIcon,
+} from '@storybook/icons';
 import { t } from 'ttag';
 import {
   ScButton,
@@ -249,6 +256,11 @@ export function LeftSidebar({
                         {model.onDuplicatePage && (
                           <ScDropdownMenuItem onSelect={() => model.onDuplicatePage?.(page.id)}>
                             <CopyIcon size={12} /> {t`Duplicate`}
+                          </ScDropdownMenuItem>
+                        )}
+                        {model.onCopyPageLink && (
+                          <ScDropdownMenuItem onSelect={() => model.onCopyPageLink?.(page.id)}>
+                            <LinkIcon size={12} /> {t`Copy link`}
                           </ScDropdownMenuItem>
                         )}
                         {model.onMovePage && index > 0 && (

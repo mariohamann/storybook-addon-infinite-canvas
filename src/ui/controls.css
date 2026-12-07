@@ -531,6 +531,54 @@
   color: var(--sc-danger);
 }
 
+/* Align tldraw's right-click context menu with the compact Storybook main menu */
+.sc-shell .tlui-menu {
+  min-width: 184px;
+  padding: 4px;
+  border-radius: var(--sc-radius-md);
+  border: 1px solid var(--sc-border);
+  background: var(--sc-bar-bg);
+  color: var(--sc-text);
+  box-shadow: var(--sc-shadow-popover);
+  font-family: var(--sc-font-sans);
+}
+
+.sc-shell .tlui-menu__group {
+  padding: 0;
+  gap: 1px;
+}
+
+.sc-shell .tlui-menu__group + .tlui-menu__group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--sc-border);
+}
+
+.sc-shell .tlui-menu .tlui-button__menu {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--sc-radius-sm);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sc-text);
+  gap: 8px;
+}
+
+.sc-shell .tlui-menu .tlui-button__menu:hover:not(:disabled),
+.sc-shell .tlui-menu .tlui-button__menu[data-highlighted] {
+  background: var(--sc-menu-hover);
+}
+
+.sc-shell .tlui-menu .tlui-button__menu[data-testid='context-menu.delete'] {
+  color: var(--sc-danger);
+}
+
+.sc-shell .tlui-menu .tlui-kbd {
+  font-size: 11px;
+  color: var(--sc-text-muted);
+}
+
 .sc-menu-label {
   padding: 5px 8px 3px;
   font-size: 10px;

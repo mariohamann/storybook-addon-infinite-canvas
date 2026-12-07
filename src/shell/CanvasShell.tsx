@@ -450,6 +450,7 @@ export function CanvasShell({
               onReplyComment={model.onReplyComment}
               onResolveComment={model.onResolveComment}
               onReopenComment={model.onReopenComment}
+              onCopyCommentLink={model.onCopyCommentLink}
               onDeleteComment={model.onDeleteComment}
               onClose={onCloseExpanded}
               onTitleChange={onExpandedTitleChange}

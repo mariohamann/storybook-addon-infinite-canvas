@@ -77,6 +77,7 @@ export interface CanvasShellModel {
   onCreatePage?: () => void;
   onRenamePage?: (pageId: string, name: string) => void;
   onDuplicatePage?: (pageId: string) => void;
+  onCopyPageLink?: (pageId: string) => void;
   onDeletePage?: (pageId: string) => void;
   onMovePage?: (pageId: string, direction: 'up' | 'down') => void;
   onReorderPage?: (
@@ -127,6 +128,7 @@ export interface CanvasShellModel {
   onReplyComment?: (threadId: string, text: string) => void;
   onResolveComment?: (threadId: string) => void;
   onReopenComment?: (threadId: string) => void;
+  onCopyCommentLink?: (threadId: string) => void;
   onDeleteComment?: (threadId: string) => void;
 
   status: {

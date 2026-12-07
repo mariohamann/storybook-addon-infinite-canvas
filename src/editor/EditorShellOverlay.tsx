@@ -27,6 +27,7 @@ import {
   type TLShapeId,
   type TLUserId,
 } from 'tldraw';
+import { buildCanvasDeepLink, resolveShareBaseUrl } from '../deep-link.ts';
 import { slugifySpecFile } from '../markdown.ts';
 import { CanvasShell } from '../shell/CanvasShell.tsx';
 import type { ExpandedTarget } from '../shell/ExpandedOverlay.tsx';
@@ -732,6 +733,10 @@ export function EditorShellOverlay({
     onCreatePage: handleCreatePage,
     onRenamePage: (pageId, name) => editor.renamePage(pageId as TLPageId, name),
     onDuplicatePage: (pageId) => editor.duplicatePage(pageId as TLPageId),
+    onCopyPageLink: (pageId) => {
+      const url = buildCanvasDeepLink(resolveShareBaseUrl(), { pageId });
+      void navigator.clipboard?.writeText(url);
+    },
     onDeletePage: (pageId) => editor.deletePage(pageId as TLPageId),
     onMovePage: handleMovePage,
     onReorderPage: handleReorderPage,
@@ -837,6 +842,14 @@ export function EditorShellOverlay({
     onReopenComment: (threadId) => {
       const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
       if (raw) reopenThread(editor, raw);
+    },
+    onCopyCommentLink: (threadId) => {
+      const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);
+      const url = buildCanvasDeepLink(resolveShareBaseUrl(), {
+        pageId: raw?.pageId ?? activePageId,
+        threadId,
+      });
+      void navigator.clipboard?.writeText(url);
     },
     onDeleteComment: (threadId) => {
       const raw = getLiveCommentThreads(editor).find((t) => t.id === threadId);

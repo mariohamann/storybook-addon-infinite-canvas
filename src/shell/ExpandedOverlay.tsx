@@ -88,6 +88,7 @@ export function ExpandedOverlay({
   onReplyComment,
   onResolveComment,
   onReopenComment,
+  onCopyCommentLink,
   onDeleteComment,
   onClose,
   onTitleChange,
@@ -102,6 +103,7 @@ export function ExpandedOverlay({
   onReplyComment?: (threadId: string, text: string) => void;
   onResolveComment?: (threadId: string) => void;
   onReopenComment?: (threadId: string) => void;
+  onCopyCommentLink?: (threadId: string) => void;
   onDeleteComment?: (threadId: string) => void;
   onClose: () => void;
   onTitleChange?: (nextTitle: string) => void;
@@ -553,6 +555,9 @@ export function ExpandedOverlay({
                               resolved={thread.resolved}
                               onResolve={() => onResolveComment?.(thread.id)}
                               onReopen={() => onReopenComment?.(thread.id)}
+                              onCopyLink={
+                                onCopyCommentLink ? () => onCopyCommentLink(thread.id) : undefined
+                              }
                               onDelete={
                                 onDeleteComment ? () => onDeleteComment(thread.id) : undefined
                               }

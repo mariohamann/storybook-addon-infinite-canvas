@@ -182,6 +182,11 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
                         resolved={thread.resolved}
                         onResolve={() => model.onResolveComment?.(thread.id)}
                         onReopen={() => model.onReopenComment?.(thread.id)}
+                        onCopyLink={
+                          model.onCopyCommentLink
+                            ? () => model.onCopyCommentLink?.(thread.id)
+                            : undefined
+                        }
                         onDelete={
                           model.onDeleteComment
                             ? () => model.onDeleteComment?.(thread.id)

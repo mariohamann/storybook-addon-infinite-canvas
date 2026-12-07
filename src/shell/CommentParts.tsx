@@ -4,6 +4,7 @@ import {
   CheckIcon,
   CloseIcon,
   EllipsisIcon,
+  LinkIcon,
   TrashIcon,
   UndoIcon,
 } from '@storybook/icons';
@@ -66,11 +67,13 @@ export function CommentThreadActions({
   resolved,
   onResolve,
   onReopen,
+  onCopyLink,
   onDelete,
 }: {
   resolved: boolean;
   onResolve?: () => void;
   onReopen?: () => void;
+  onCopyLink?: () => void;
   onDelete?: () => void;
 }) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -101,6 +104,11 @@ export function CommentThreadActions({
           >
             {resolved ? t`Reopen thread` : t`Resolve thread`}
           </ScDropdownMenuItem>
+          {onCopyLink && (
+            <ScDropdownMenuItem onSelect={onCopyLink}>
+              <LinkIcon size={12} /> {t`Copy link`}
+            </ScDropdownMenuItem>
+          )}
           {onDelete && (
             <>
               <ScDropdownMenuSeparator />

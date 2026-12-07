@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronDownIcon, FolderIcon } from '@storybook/icons';
+import { ChevronDownIcon } from '@storybook/icons';
 import {
   ArrowShapeArrowheadEndStyle,
   ArrowShapeArrowheadStartStyle,
@@ -19,7 +19,7 @@ import {
   type TLShapeId,
   type TLUiIconType,
 } from 'tldraw';
-import { FitToContentIcon } from '../ui/icons.tsx';
+import { FitToContentIcon, SectionIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -304,7 +304,7 @@ export function SelectionToolbar({
           )}
 
           <ScButton tooltip="Wrap selection in a Section" onClick={onWrapInSection}>
-            <FolderIcon size={13} />
+            <SectionIcon size={14} />
             <span>Section</span>
           </ScButton>
 

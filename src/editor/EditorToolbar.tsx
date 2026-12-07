@@ -4,12 +4,12 @@ import {
   DefaultColorStyle,
   DefaultSizeStyle,
   TldrawUiIcon,
-  useActions,
   useEditor,
   useTools,
   useValue,
   type TLUiIconType,
 } from 'tldraw';
+import { SectionIcon } from '../ui/icons.tsx';
 import {
   ScButton,
   ScDropdownMenu,
@@ -82,14 +82,11 @@ export function EditorToolbar({
 }) {
   const editor = useEditor();
   const tools = useTools();
-  const actions = useActions();
   const [lastShapeTool, setLastShapeTool] = useState<string>('rectangle');
   const [lastDrawTool, setLastDrawTool] = useState<'draw' | 'highlight' | 'eraser'>('draw');
   const [lastConnectorTool, setLastConnectorTool] = useState<'arrow' | 'line'>('arrow');
 
   const currentToolId = useValue('current tool', () => editor.getCurrentToolId(), [editor]);
-  const canUndo = useValue('can undo', () => editor.getCanUndo(), [editor]);
-  const canRedo = useValue('can redo', () => editor.getCanRedo(), [editor]);
   const currentColor = useValue(
     'next draw color',
     () => editor.getStyleForNextShape(DefaultColorStyle),
@@ -359,7 +356,7 @@ export function EditorToolbar({
 
         <div className="sc-sep-v" />
 
-        {/* Group 3: Text (T), Section (⇧S), Spec (D), Comment (C) */}
+        {/* Group 3: Text (T), Section (⇧S), Story, Spec (D), Comment (C) */}
         <ScButton
           iconOnly
           active={currentToolId === 'text'}
@@ -379,7 +376,18 @@ export function EditorToolbar({
           shortcut="⇧S"
           onClick={() => selectTool('frame')}
         >
-          <TlIcon icon="tool-frame" />
+          <SectionIcon size={16} />
+        </ScButton>
+
+        <ScButton
+          iconOnly
+          aria-label="Add story"
+          tooltip="Add Storybook story"
+          onClick={onAddStory}
+        >
+          <span className="sc-storybook-outline-icon" aria-hidden="true">
+            <StorybookIcon size={15} />
+          </span>
         </ScButton>
 
         <ScButton
@@ -412,48 +420,6 @@ export function EditorToolbar({
           {openCommentCount > 0 && currentToolId !== 'comment' && (
             <span className="sc-unread-dot" aria-hidden="true" />
           )}
-        </ScButton>
-
-        <div className="sc-sep-v" />
-
-        {/* Group 4: Storybook Story, Media, Undo/Redo */}
-        <ScButton aria-label="Add story" tooltip="Add Storybook story" onClick={onAddStory}>
-          <span style={{ color: 'var(--sc-accent)', display: 'inline-flex' }}>
-            <StorybookIcon size={14} />
-          </span>
-          <span>Story</span>
-        </ScButton>
-
-        <ScButton
-          iconOnly
-          aria-label="Insert image or media"
-          tooltip="Insert image / media"
-          onClick={() => actions['insert-media']?.onSelect('toolbar')}
-        >
-          <TlIcon icon="tool-media" />
-        </ScButton>
-
-        <div className="sc-sep-v" />
-
-        <ScButton
-          iconOnly
-          disabled={!canUndo}
-          aria-label="Undo"
-          tooltip="Undo"
-          shortcut="⌘Z"
-          onClick={() => editor.undo()}
-        >
-          <TlIcon icon="undo" />
-        </ScButton>
-        <ScButton
-          iconOnly
-          disabled={!canRedo}
-          aria-label="Redo"
-          tooltip="Redo"
-          shortcut="⇧⌘Z"
-          onClick={() => editor.redo()}
-        >
-          <TlIcon icon="redo" />
         </ScButton>
       </div>
     </div>

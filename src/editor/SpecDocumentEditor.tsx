@@ -21,6 +21,7 @@ import * as decoding from 'lib0/decoding';
 import * as syncProtocol from 'y-protocols/sync';
 import * as awarenessProtocol from 'y-protocols/awareness';
 import * as Y from 'yjs';
+import { t } from 'ttag';
 import { markdownToHtml, parseCommentQuote, tiptapJsonToMarkdown } from '../markdown.ts';
 import { SpecCommentContext } from '../shell/ExpandedOverlay.tsx';
 import type { ShellCollaborator } from '../shell/types.ts';
@@ -271,7 +272,7 @@ export function SpecDocumentEditor(props: SpecDocumentEditorProps) {
   }, [props.docId]);
 
   if (!session) {
-    return <div className="sc-spec-card-placeholder">Connecting to collaborative editor…</div>;
+    return <div className="sc-spec-card-placeholder">{t`Connecting to collaborative editor…`}</div>;
   }
 
   return <SpecDocumentEditorInner {...props} ydoc={session.ydoc} provider={session.provider} />;
@@ -384,7 +385,7 @@ function SpecDocumentEditorInner({
         TaskList,
         TaskItem.configure({ nested: true }),
         Placeholder.configure({
-          placeholder: 'Write specs, requirements, or type / for blocks…',
+          placeholder: t`Write specs, requirements, or type / for blocks…`,
         }),
         commentHighlightExtension,
         Collaboration.configure({
@@ -635,13 +636,13 @@ function SpecDocumentEditorInner({
         }}
       />
 
-      <div className="sc-spec-format-bar" role="toolbar" aria-label="Formatting">
+      <div className="sc-spec-format-bar" role="toolbar" aria-label={t`Formatting`}>
         <ScButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 1 })}
-          tooltip="Heading 1"
-          aria-label="Heading 1"
+          tooltip={t`Heading 1`}
+          aria-label={t`Heading 1`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         >
           <span className="sc-fmt-heading">H1</span>
@@ -650,8 +651,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 2 })}
-          tooltip="Heading 2"
-          aria-label="Heading 2"
+          tooltip={t`Heading 2`}
+          aria-label={t`Heading 2`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
         >
           <span className="sc-fmt-heading">H2</span>
@@ -660,8 +661,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 3 })}
-          tooltip="Heading 3"
-          aria-label="Heading 3"
+          tooltip={t`Heading 3`}
+          aria-label={t`Heading 3`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
         >
           <span className="sc-fmt-heading">H3</span>
@@ -674,9 +675,9 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('bold')}
-          tooltip="Bold"
+          tooltip={t`Bold`}
           shortcut="⌘B"
-          aria-label="Bold"
+          aria-label={t`Bold`}
           onClick={() => editor.chain().focus().toggleBold().run()}
         >
           <BoldIcon size={13} />
@@ -686,9 +687,9 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('italic')}
-          tooltip="Italic"
+          tooltip={t`Italic`}
           shortcut="⌘I"
-          aria-label="Italic"
+          aria-label={t`Italic`}
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
           <ItalicIcon size={13} />
@@ -698,8 +699,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('strike')}
-          tooltip="Strikethrough"
-          aria-label="Strikethrough"
+          tooltip={t`Strikethrough`}
+          aria-label={t`Strikethrough`}
           onClick={() => editor.chain().focus().toggleStrike().run()}
         >
           <StrikethroughIcon size={14} />
@@ -709,9 +710,9 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('code')}
-          tooltip="Inline code"
+          tooltip={t`Inline code`}
           shortcut="⌘E"
-          aria-label="Inline code"
+          aria-label={t`Inline code`}
           onClick={() => editor.chain().focus().toggleCode().run()}
         >
           <InlineCodeIcon size={14} />
@@ -724,8 +725,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('bulletList')}
-          tooltip="Bullet list"
-          aria-label="Bullet list"
+          tooltip={t`Bullet list`}
+          aria-label={t`Bullet list`}
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
           <ListUnorderedIcon size={13} />
@@ -735,8 +736,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('orderedList')}
-          tooltip="Numbered list"
-          aria-label="Numbered list"
+          tooltip={t`Numbered list`}
+          aria-label={t`Numbered list`}
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
         >
           <ListOrderedIcon size={13} />
@@ -746,8 +747,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('taskList')}
-          tooltip="Checklist"
-          aria-label="Checklist"
+          tooltip={t`Checklist`}
+          aria-label={t`Checklist`}
           onClick={() => editor.chain().focus().toggleTaskList().run()}
         >
           <ChecklistIcon size={13} />
@@ -757,8 +758,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('blockquote')}
-          tooltip="Blockquote"
-          aria-label="Blockquote"
+          tooltip={t`Blockquote`}
+          aria-label={t`Blockquote`}
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
         >
           <BlockquoteIcon size={14} />
@@ -768,8 +769,8 @@ function SpecDocumentEditorInner({
           size="sm"
           softActive
           active={editor.isActive('codeBlock')}
-          tooltip="Code block"
-          aria-label="Code block"
+          tooltip={t`Code block`}
+          aria-label={t`Code block`}
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         >
           <CodeBlockIcon size={14} />
@@ -777,8 +778,8 @@ function SpecDocumentEditorInner({
         <ScButton
           iconOnly
           size="sm"
-          tooltip="Divider"
-          aria-label="Divider"
+          tooltip={t`Divider`}
+          aria-label={t`Divider`}
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
         >
           <DividerIcon size={14} />
@@ -789,8 +790,8 @@ function SpecDocumentEditorInner({
         <ScButton
           iconOnly
           size="sm"
-          tooltip="Insert image (or drag & paste)"
-          aria-label="Insert image"
+          tooltip={t`Insert image (or drag & paste)`}
+          aria-label={t`Insert image`}
           onClick={() => fileInputRef.current?.click()}
         >
           <PhotoIcon size={13} />
@@ -805,73 +806,73 @@ function SpecDocumentEditorInner({
               active={Boolean(selectedText)}
               tooltip={
                 selectedText
-                  ? 'Comment on selected text'
-                  : 'Select text to link a comment, or click to add a comment'
+                  ? t`Comment on selected text`
+                  : t`Select text to link a comment, or click to add a comment`
               }
-              aria-label="Comment on selection"
+              aria-label={t`Comment on selection`}
               onClick={() => commentCtx.onRequestCommentOnQuote(selectedText)}
             >
               <CommentIcon size={13} />
-              <span>Comment</span>
+              <span>{t`Comment`}</span>
             </ScButton>
           </>
         )}
       </div>
 
       {slashOpen && (
-        <div className="sc-spec-slash-bar" role="menu" aria-label="Insert block">
-          <span className="sc-panel-subtitle">Insert:</span>
+        <div className="sc-spec-slash-bar" role="menu" aria-label={t`Insert block`}>
+          <span className="sc-panel-subtitle">{t`Insert:`}</span>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleHeading({ level: 1 }).run())}
           >
-            Heading 1
+            {t`Heading 1`}
           </ScButton>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleHeading({ level: 2 }).run())}
           >
-            Heading 2
+            {t`Heading 2`}
           </ScButton>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleTaskList().run())}
           >
-            Checklist
+            {t`Checklist`}
           </ScButton>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleBulletList().run())}
           >
-            Bullet list
+            {t`Bullet list`}
           </ScButton>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleCodeBlock().run())}
           >
-            Code block
+            {t`Code block`}
           </ScButton>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().setHorizontalRule().run())}
           >
-            Divider
+            {t`Divider`}
           </ScButton>
           <ScButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => fileInputRef.current?.click())}
           >
-            Image
+            {t`Image`}
           </ScButton>
           <ScButton size="sm" onClick={() => setSlashOpen(false)}>
-            Dismiss
+            {t`Dismiss`}
           </ScButton>
         </div>
       )}

@@ -8,6 +8,7 @@ import {
   TabletIcon,
 } from '@storybook/icons';
 import { useEditor, type TLEmbedShape, type TLShape, type TLShapeId } from 'tldraw';
+import { t } from 'ttag';
 import { FitToContentIcon } from '../ui/icons.tsx';
 import {
   ScButton,
@@ -66,11 +67,11 @@ export function StorySelectionBar({
   };
 
   return (
-    <div className="sc-pill" role="toolbar" aria-label="Story frame actions">
+    <div className="sc-pill" role="toolbar" aria-label={t`Story frame actions`}>
       <ScButton
         iconOnly
-        aria-label="Change story"
-        tooltip={`Change story (${displayName})`}
+        aria-label={t`Change story`}
+        tooltip={t`Change story (${displayName})`}
         onClick={() => onChangeStory(shape.id)}
       >
         <BookmarkHollowIcon size={13} className="sc-icon-story" />
@@ -90,8 +91,8 @@ export function StorySelectionBar({
             iconOnly
             softActive
             active={openPopover === 'viewport'}
-            aria-label="Change viewport"
-            tooltip={`Change viewport (${roundedW}×${roundedH})`}
+            aria-label={t`Change viewport`}
+            tooltip={t`Change viewport (${roundedW}×${roundedH})`}
           >
             <GrowIcon size={14} />
           </ScButton>
@@ -127,7 +128,7 @@ export function StorySelectionBar({
             onClick={() => setCustomOpen((prev) => !prev)}
           >
             <GrowIcon size={13} />
-            <span>Custom</span>
+            <span>{t`Custom`}</span>
             <span className="sc-menu-shortcut">
               {roundedW}×{roundedH}
             </span>
@@ -136,14 +137,14 @@ export function StorySelectionBar({
             <div className="sc-viewport-custom-fields">
               <ScNumberField
                 prefix="W"
-                ariaLabel="Custom width"
+                ariaLabel={t`Custom width`}
                 value={roundedW}
                 min={240}
                 onCommit={(nextW) => commitStorySize(nextW, roundedH)}
               />
               <ScNumberField
                 prefix="H"
-                ariaLabel="Custom height"
+                ariaLabel={t`Custom height`}
                 value={roundedH}
                 min={120}
                 onCommit={(nextH) => commitStorySize(roundedW, nextH)}
@@ -153,9 +154,9 @@ export function StorySelectionBar({
         </ScPopoverContent>
       </ScPopover>
 
-      <ScButton tooltip="Resize frame height to fit story content" onClick={onFitToContent}>
+      <ScButton tooltip={t`Resize frame to fit content`} onClick={onFitToContent}>
         <FitToContentIcon size={14} />
-        <span>Fit to content</span>
+        <span>{t`Fit to content`}</span>
       </ScButton>
 
       <a
@@ -163,16 +164,16 @@ export function StorySelectionBar({
         href={storyHref}
         target="_top"
         rel="noreferrer"
-        title="Open story in Storybook"
-        aria-label="Open story in Storybook"
+        title={t`Open in Storybook`}
+        aria-label={t`Open in Storybook`}
       >
         <ShareAltIcon size={13} />
       </a>
 
       <ScButton
         iconOnly
-        aria-label="Expand story full-screen"
-        tooltip="Expand story full-screen"
+        aria-label={t`Expand story`}
+        tooltip={t`Expand story`}
         onClick={() => onExpandShape(shape.id)}
       >
         <ExpandIcon size={13} />
@@ -193,21 +194,21 @@ export function SpecSelectionBar({
   const specProps = shape.props as { title?: string; file?: string; markdown?: string };
 
   return (
-    <div className="sc-pill" role="toolbar" aria-label="Spec document actions">
-      <ScButton onClick={onFitToContent} tooltip="Resize card to fit content">
+    <div className="sc-pill" role="toolbar" aria-label={t`Spec document actions`}>
+      <ScButton onClick={onFitToContent} tooltip={t`Resize card to fit content`}>
         <FitToContentIcon size={14} />
-        <span>Fit to content</span>
+        <span>{t`Fit to content`}</span>
       </ScButton>
       <ScButton
         iconOnly
-        tooltip="Expand & edit spec"
-        aria-label="Expand & edit spec"
+        tooltip={t`Expand & edit spec`}
+        aria-label={t`Expand & edit spec`}
         onClick={() => onExpandShape(shape.id)}
       >
         <ExpandIcon size={13} />
       </ScButton>
       {specProps.file && (
-        <span className="sc-badge" title={`Saved in repo as ${specProps.file}`}>
+        <span className="sc-badge" title={t`Saved in repo as ${specProps.file}`}>
           {specProps.file}
         </span>
       )}

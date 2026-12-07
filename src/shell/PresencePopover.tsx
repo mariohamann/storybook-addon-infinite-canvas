@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDownIcon, SearchIcon } from '@storybook/icons';
+import { t } from 'ttag';
 import {
   ScButton,
   ScPopover,
@@ -24,6 +25,8 @@ export function SpotlightStatusBanner({
 }) {
   if (!spotlighting && !followingPerson) return null;
 
+  const followingName = followingPerson?.name ?? '';
+
   return (
     <div
       className="sc-spotlight-banner sc-interactive"
@@ -31,7 +34,7 @@ export function SpotlightStatusBanner({
       onPointerDown={stopCanvasEvent}
     >
       <span>
-        {spotlighting ? 'Spotlighting everyone to your view' : `Following ${followingPerson?.name}`}
+        {spotlighting ? t`Spotlighting everyone to your view` : t`Following ${followingName}`}
       </span>
       <ScButton
         size="sm"
@@ -46,7 +49,7 @@ export function SpotlightStatusBanner({
           }
         }}
       >
-        Stop
+        {t`Stop`}
       </ScButton>
     </div>
   );
@@ -91,8 +94,8 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
           type="button"
           className="sc-presence-trigger"
           data-active={open || model.spotlighting ? 'true' : undefined}
-          aria-label="Presence and spotlight"
-          title="People on this board"
+          aria-label={t`Presence and spotlight`}
+          title={t`People on this board`}
         >
           <span className="sc-presence-avatars">
             {collaborators.slice(0, 3).map((person) => (
@@ -125,7 +128,12 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
             <span className="sc-avatar" style={{ background: model.currentUser.color }}>
               {(model.currentUser.name || 'Y').slice(0, 1).toUpperCase()}
             </span>
-            <span className="sc-presence-me-name">{model.currentUser.name || 'You'} (You)</span>
+            <span className="sc-presence-me-name">
+              {(() => {
+                const me = model.currentUser.name || t`You`;
+                return t`${me} (You)`;
+              })()}
+            </span>
           </div>
         )}
 
@@ -138,7 +146,7 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
               setOpen(false);
             }}
           >
-            {model.spotlighting ? 'Stop spotlighting' : 'Spotlight me'}
+            {model.spotlighting ? t`Stop spotlighting` : t`Spotlight me`}
           </ScButton>
         )}
 
@@ -153,14 +161,14 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
             className="sc-input sc-input--search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find someone…"
-            aria-label="Find someone"
+            placeholder={t`Find someone…`}
+            aria-label={t`Find someone`}
           />
         </div>
 
         {filteredCollaborators.length === 0 ? (
           <div className="sc-empty" style={{ padding: '10px 6px' }}>
-            {query.trim() ? 'No matching people.' : 'Only you on this board right now.'}
+            {query.trim() ? t`No matching people.` : t`Only you on this board right now.`}
           </div>
         ) : (
           <div className="sc-presence-list">
@@ -180,9 +188,9 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
                 </span>
                 <span className="sc-row-label">{person.name}</span>
                 {person.spotlighting ? (
-                  <span className="sc-badge sc-badge--accent">Spotlighting</span>
+                  <span className="sc-badge sc-badge--accent">{t`Spotlighting`}</span>
                 ) : person.following ? (
-                  <span className="sc-badge sc-badge--accent">Following</span>
+                  <span className="sc-badge sc-badge--accent">{t`Following`}</span>
                 ) : null}
               </button>
             ))}

@@ -14,6 +14,7 @@ import {
   SearchIcon,
   TabletIcon,
 } from '@storybook/icons';
+import { t } from 'ttag';
 import {
   ScButton,
   ScDialog,
@@ -271,8 +272,8 @@ function StoryTreeBranch({
                             iconOnly
                             softActive
                             active={isMenuOpen}
-                            aria-label={`Choose viewports for ${story.name}`}
-                            tooltip="Add responsive viewports"
+                            aria-label={t`Choose viewports for ${story.name}`}
+                            tooltip={t`Add responsive viewports`}
                             onClick={(event) => event.stopPropagation()}
                           >
                             <GrowIcon size={12} />
@@ -293,7 +294,7 @@ function StoryTreeBranch({
                             }}
                           >
                             <span className="sc-menu-label" style={{ padding: 0 }}>
-                              Viewports
+                              {t`Viewports`}
                             </span>
                             <ScButton
                               size="sm"
@@ -306,7 +307,7 @@ function StoryTreeBranch({
                               }
                               onClick={onSelectAllViewports}
                             >
-                              Select all
+                              {t`Select all`}
                             </ScButton>
                           </div>
                           {viewportPresets.map((preset) => {
@@ -343,8 +344,8 @@ function StoryTreeBranch({
                               }}
                             >
                               {chosenViewports.length > 1
-                                ? `Add (${chosenViewports.length})`
-                                : 'Add'}
+                                ? t`Add (${chosenViewports.length})`
+                                : t`Add`}
                             </ScButton>
                           </div>
                         </ScPopoverContent>
@@ -353,8 +354,8 @@ function StoryTreeBranch({
                     <ScButton
                       size="sm"
                       iconOnly
-                      tooltip="Add to board"
-                      aria-label={`Add ${story.name}`}
+                      tooltip={t`Add to board`}
+                      aria-label={t`Add ${story.name}`}
                       onClick={(event) => {
                         event.stopPropagation();
                         onSelectStory(story.id);
@@ -463,11 +464,11 @@ export function StoryPickerDialog({
           <div className="sc-panel-title-group">
             <BookmarkHollowIcon size={14} className="sc-icon-story" />
             <ScDialogTitle className="sc-panel-title">
-              {picker.mode === 'change' ? 'Change story' : 'Add story'}
+              {picker.mode === 'change' ? t`Change story` : t`Add story`}
             </ScDialogTitle>
             <span className="sc-badge">{stories.length}</span>
           </div>
-          <ScButton iconOnly size="sm" aria-label="Close story picker" onClick={picker.onClose}>
+          <ScButton iconOnly size="sm" aria-label={t`Close story picker`} onClick={picker.onClose}>
             <CloseIcon size={13} />
           </ScButton>
         </div>
@@ -481,8 +482,8 @@ export function StoryPickerDialog({
               ref={inputRef}
               className="sc-input sc-input--search"
               type="search"
-              placeholder="Find components or stories…"
-              aria-label="Search stories"
+              placeholder={t`Find components or stories…`}
+              aria-label={t`Search stories`}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -491,7 +492,7 @@ export function StoryPickerDialog({
 
         <div className="sc-panel-body sc-story-picker-body">
           {tree.length === 0 ? (
-            <div className="sc-empty">No matching stories found.</div>
+            <div className="sc-empty">{t`No matching stories found.`}</div>
           ) : (
             tree.map((node) => (
               <StoryTreeBranch

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CopyIcon, EllipsisIcon, PlusIcon, SidebarToggleIcon, TrashIcon } from '@storybook/icons';
+import { t } from 'ttag';
 import {
   ScButton,
   ScDropdownMenu,
@@ -98,19 +99,19 @@ export function LeftSidebar({
   return (
     <aside
       className="sc-sidebar-left sc-interactive"
-      aria-label="Canvas navigation"
+      aria-label={t`Canvas navigation`}
       onPointerDown={stopCanvasEvent}
       onWheel={stopCanvasEvent}
     >
       <div className="sc-panel-header" style={{ minHeight: 40, padding: '6px 6px 6px 8px' }}>
         <div className="sc-panel-title-group">
           {model.mainMenuTrigger}
-          <span className="sc-panel-title">{model.boardTitle ?? 'Infinite Canvas'}</span>
+          <span className="sc-panel-title">{model.boardTitle ?? t`Infinite Canvas`}</span>
         </div>
         <ScButton
           iconOnly
-          aria-label="Collapse sidebar"
-          tooltip="Collapse sidebar"
+          aria-label={t`Collapse sidebar`}
+          tooltip={t`Collapse sidebar`}
           shortcut="⌘\"
           onClick={onCollapse}
         >
@@ -122,14 +123,14 @@ export function LeftSidebar({
         <div className="sc-section">
           <div className="sc-section-header">
             <span className="sc-menu-label" style={{ paddingLeft: 4 }}>
-              Pages
+              {t`Pages`}
             </span>
             {model.mode === 'edit' && model.onCreatePage && (
               <ScButton
                 size="sm"
                 iconOnly
-                aria-label="Add page"
-                tooltip="Add page"
+                aria-label={t`Add page`}
+                tooltip={t`Add page`}
                 onClick={model.onCreatePage}
               >
                 <PlusIcon size={13} />
@@ -147,7 +148,7 @@ export function LeftSidebar({
                   <input
                     key={page.id}
                     className="sc-input"
-                    aria-label="Rename page"
+                    aria-label={t`Rename page`}
                     autoFocus
                     value={renameDraft}
                     onChange={(event) => setRenameDraft(event.target.value)}
@@ -223,7 +224,7 @@ export function LeftSidebar({
                         <ScButton
                           size="sm"
                           iconOnly
-                          aria-label={`Page options for ${page.name}`}
+                          aria-label={t`Page options for ${page.name}`}
                           style={
                             !isActive && isMenuOpen
                               ? { width: 1, opacity: 0, padding: 0, overflow: 'hidden' }
@@ -242,22 +243,22 @@ export function LeftSidebar({
                               setRenameDraft(page.name);
                             }}
                           >
-                            Rename
+                            {t`Rename`}
                           </ScDropdownMenuItem>
                         )}
                         {model.onDuplicatePage && (
                           <ScDropdownMenuItem onSelect={() => model.onDuplicatePage?.(page.id)}>
-                            <CopyIcon size={12} /> Duplicate
+                            <CopyIcon size={12} /> {t`Duplicate`}
                           </ScDropdownMenuItem>
                         )}
                         {model.onMovePage && index > 0 && (
                           <ScDropdownMenuItem onSelect={() => model.onMovePage?.(page.id, 'up')}>
-                            Move up
+                            {t`Move up`}
                           </ScDropdownMenuItem>
                         )}
                         {model.onMovePage && index < model.pages.length - 1 && (
                           <ScDropdownMenuItem onSelect={() => model.onMovePage?.(page.id, 'down')}>
-                            Move down
+                            {t`Move down`}
                           </ScDropdownMenuItem>
                         )}
                         {model.onDeletePage && model.pages.length > 1 && (
@@ -267,7 +268,7 @@ export function LeftSidebar({
                               danger
                               onSelect={() => model.onDeletePage?.(page.id)}
                             >
-                              <TrashIcon size={12} /> Delete page
+                              <TrashIcon size={12} /> {t`Delete page`}
                             </ScDropdownMenuItem>
                           </>
                         )}

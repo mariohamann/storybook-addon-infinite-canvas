@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { DocumentIcon, ExpandIcon } from '@storybook/icons';
 import { BaseBoxShapeUtil, Group2d, HTMLContainer, Rectangle2d, useEditor, useValue } from 'tldraw';
+import { t } from 'ttag';
 import { markdownToHtml } from '../markdown.ts';
 import { specShapeMigrations, specShapeProps, type TLSpecShape } from '../spec-shape.ts';
 
@@ -33,7 +34,7 @@ export function SpecCardView({
   onExpand?: () => void;
 }) {
   const html = markdownToHtml(markdown || '');
-  const displayTitle = title || 'Untitled Spec';
+  const displayTitle = title || t`Untitled Spec`;
   const headerStyle =
     zoom !== undefined
       ? {
@@ -63,8 +64,8 @@ export function SpecCardView({
           <button
             type="button"
             className="sc-card-action-btn"
-            title="Expand & edit spec"
-            aria-label={`Expand ${displayTitle}`}
+            title={t`Expand & edit spec`}
+            aria-label={t`Expand ${displayTitle}`}
             onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
             onClick={
               interactive
@@ -87,7 +88,7 @@ export function SpecCardView({
           {html ? (
             <div className="sc-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
           ) : (
-            <p className="sc-spec-card-placeholder">Double-click to edit spec…</p>
+            <p className="sc-spec-card-placeholder">{t`Double-click to edit spec…`}</p>
           )}
         </div>
       </div>

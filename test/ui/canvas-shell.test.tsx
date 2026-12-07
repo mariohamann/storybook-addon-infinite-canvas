@@ -320,13 +320,20 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(filterBtn);
     fireEvent.click(await screen.findByText('Show resolved comments'));
     expect(screen.getByText('Fixed spacing')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('Reopen comment'));
+    fireEvent.click(screen.getByLabelText('Reopen thread'));
     expect(model.onReopenComment).toHaveBeenCalledWith('thread:2');
 
-    // Open three-dots menu on a comment card -> Delete
+    // Open three-dots menu on a comment card -> Delete thread… -> Cancel, then confirm Delete thread
     const moreBtns = screen.getAllByLabelText('More comment actions');
     fireEvent.pointerDown(moreBtns[0], { button: 0 });
-    fireEvent.click(await screen.findByText('Delete'));
+    fireEvent.click(await screen.findByText('Delete thread…'));
+    expect(await screen.findByText('Delete thread?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(model.onDeleteComment).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(moreBtns[0], { button: 0 });
+    fireEvent.click(await screen.findByText('Delete thread…'));
+    fireEvent.click(await screen.findByText('Delete thread'));
     expect(model.onDeleteComment).toHaveBeenCalled();
 
     fireEvent.pointerDown(filterBtn);
@@ -355,7 +362,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.queryByLabelText('Toggle comments drawer')).toBeNull();
     expect(screen.getByLabelText('Comments')).toBeTruthy();
 
-    fireEvent.click(screen.getByLabelText('Close right drawer'));
+    fireEvent.click(screen.getByLabelText('Close comments'));
     expect(onCommentsOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -514,7 +521,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByText('Trigger quote'));
     fireEvent.click(screen.getByLabelText('Clear quoted text'));
     fireEvent.click(screen.getByText('Trigger quote'));
-    const specComposer = screen.getByLabelText('Add comment on frame');
+    const specComposer = screen.getByLabelText('Add comment');
     fireEvent.change(specComposer, { target: { value: 'Needs owner' } });
     fireEvent.keyDown(specComposer, { key: 'Enter' });
     expect(onAddSpecComment).toHaveBeenCalledWith('shape:spec1', '> "Details here"\n\nNeeds owner');
@@ -599,18 +606,19 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.keyDown(replyInput, { key: 'Enter' });
     expect(onReplyComment).toHaveBeenCalledWith('thread:frame1', 'Second reply');
 
-    fireEvent.click(screen.getByLabelText('Resolve comment'));
+    fireEvent.click(screen.getByLabelText('Resolve thread'));
     expect(storyModel.onResolveComment).toHaveBeenCalledWith('thread:frame1');
-    fireEvent.click(screen.getByLabelText('Reopen comment'));
+    fireEvent.click(screen.getByLabelText('Reopen thread'));
     expect(storyModel.onReopenComment).toHaveBeenCalledWith('thread:frame2');
 
-    // Delete via three-dots menu in expanded sidebar
+    // Delete via three-dots menu in expanded sidebar -> confirm dialog
     const frameMoreBtns = screen.getAllByLabelText('More comment actions');
     fireEvent.pointerDown(frameMoreBtns[0], { button: 0 });
-    fireEvent.click(await screen.findByText('Delete'));
+    fireEvent.click(await screen.findByText('Delete thread…'));
+    fireEvent.click(await screen.findByText('Delete thread'));
     expect(storyModel.onDeleteComment).toHaveBeenCalledWith('thread:frame1');
 
-    const composer = screen.getByLabelText('Add comment on frame');
+    const composer = screen.getByLabelText('Add comment');
     fireEvent.change(composer, { target: { value: 'Check mobile padding' } });
     fireEvent.keyDown(composer, { key: 'Enter' });
     expect(onAddCommentForShape).toHaveBeenCalledWith('shape:story1', 'Check mobile padding');
@@ -756,7 +764,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByLabelText('Comments')).toBeTruthy();
 
     // Fullscreen emits to Storybook channel and switches to Exit full screen when active
-    fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
+    fireEvent.click(screen.getByLabelText('Enter full screen'));
     expect(emit).toHaveBeenCalledWith('stories-canvas/toggle-fullscreen');
     act(() => {
       fsListener?.(true);
@@ -806,7 +814,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
     // Open Comments drawer: resolve, keyboard select, Hide comments via ... menu, close drawer
     fireEvent.click(screen.getByLabelText('Toggle comments drawer'));
-    fireEvent.click(screen.getByLabelText('Resolve comment'));
+    fireEvent.click(screen.getByLabelText('Resolve thread'));
     expect(model.onResolveComment).toHaveBeenCalledWith('thread:anchored');
     fireEvent.click(screen.getByText('First msg'));
     expect(model.onSelectComment).toHaveBeenCalledWith('thread:anchored');
@@ -819,11 +827,11 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(model.onToggleCommentsHidden).toHaveBeenCalledTimes(1);
 
     // Fullscreen button without Storybook channel falls back to requestFullscreen
-    fireEvent.click(screen.getByLabelText('Toggle fullscreen'));
+    fireEvent.click(screen.getByLabelText('Enter full screen'));
     expect(reqFs).toHaveBeenCalledTimes(1);
 
     // Close right drawer
-    fireEvent.click(screen.getByLabelText('Close right drawer'));
+    fireEvent.click(screen.getByLabelText('Close comments'));
     expect(screen.queryByLabelText('Comments')).toBeNull();
 
     // Readonly ExpandedOverlay spec copy MD & back button

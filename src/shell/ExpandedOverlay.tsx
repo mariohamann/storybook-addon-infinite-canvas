@@ -22,6 +22,7 @@ import {
   StorybookIcon,
   TabletIcon,
 } from '@storybook/icons';
+import { t } from 'ttag';
 import { formatCommentWithQuote, markdownToHtml, parseCommentQuote } from '../markdown.ts';
 import {
   ScButton,
@@ -255,7 +256,7 @@ export function ExpandedOverlay({
     >
       <header className="sc-expanded-header">
         <div className="sc-expanded-breadcrumb">
-          <ScButton onClick={onClose} tooltip="Back to canvas" shortcut="Esc">
+          <ScButton onClick={onClose} tooltip={t`Back to canvas`} shortcut="Esc">
             <ChevronLeftIcon size={13} />
             <span>{pageName}</span>
           </ScButton>
@@ -265,7 +266,7 @@ export function ExpandedOverlay({
             <span>{target.title}</span>
           </span>
           {target.kind === 'spec' && target.file && (
-            <span className="sc-badge" title={`Saved in repo as ${target.file}`}>
+            <span className="sc-badge" title={t`Saved in repo as ${target.file}`}>
               {target.file}
             </span>
           )}
@@ -301,11 +302,11 @@ export function ExpandedOverlay({
                     iconOnly
                     softActive
                     active={viewportOpen || viewportMode !== 'full'}
-                    aria-label="Change viewport"
+                    aria-label={t`Change viewport`}
                     tooltip={
                       activeDims
-                        ? `Change viewport (${activeDims.w}×${activeDims.h})`
-                        : 'Change viewport (Full)'
+                        ? t`Change viewport (${activeDims.w}×${activeDims.h})`
+                        : t`Change viewport (Full)`
                     }
                   >
                     <GrowIcon size={14} />
@@ -323,7 +324,7 @@ export function ExpandedOverlay({
                     }}
                   >
                     <RefreshIcon size={13} />
-                    <span>Reset viewport</span>
+                    <span>{t`Reset viewport`}</span>
                   </button>
                   {viewportPresets.map((p) => (
                     <button
@@ -355,7 +356,7 @@ export function ExpandedOverlay({
                     }}
                   >
                     <GrowIcon size={13} />
-                    <span>Custom</span>
+                    <span>{t`Custom`}</span>
                     <span className="sc-menu-shortcut">
                       {customSize.w}×{customSize.h}
                     </span>
@@ -364,7 +365,7 @@ export function ExpandedOverlay({
                     <div className="sc-viewport-custom-fields">
                       <ScNumberField
                         prefix="W"
-                        ariaLabel="Custom width"
+                        ariaLabel={t`Custom width`}
                         value={customSize.w}
                         min={240}
                         onCommit={(w) => {
@@ -374,7 +375,7 @@ export function ExpandedOverlay({
                       />
                       <ScNumberField
                         prefix="H"
-                        ariaLabel="Custom height"
+                        ariaLabel={t`Custom height`}
                         value={customSize.h}
                         min={120}
                         onCommit={(h) => {
@@ -392,16 +393,16 @@ export function ExpandedOverlay({
                 href={target.storyHref}
                 target="_top"
                 rel="noreferrer"
-                title="Open in Storybook"
-                aria-label="Open in Storybook"
+                title={t`Open in Storybook`}
+                aria-label={t`Open in Storybook`}
               >
                 <StorybookIcon size={14} />
               </a>
 
               <ScButton
                 iconOnly
-                aria-label="Open story in isolation mode"
-                tooltip="Open in isolation mode (new tab)"
+                aria-label={t`Open story in isolation mode`}
+                tooltip={t`Open in isolation mode`}
                 onClick={openStoryInIsolation}
               >
                 <PopOutIcon size={14} />
@@ -410,17 +411,17 @@ export function ExpandedOverlay({
           )}
 
           {target.kind === 'spec' && (
-            <ScButton onClick={copyMarkdown} tooltip="Copy Markdown">
+            <ScButton onClick={copyMarkdown} tooltip={t`Copy Markdown`}>
               {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-              <span>{copied ? 'Copied' : 'Copy MD'}</span>
+              <span>{copied ? t`Copied` : t`Copy MD`}</span>
             </ScButton>
           )}
 
           <ScButton
             softActive
             active={commentsOpen}
-            aria-label="Toggle frame comments"
-            tooltip="Comments on this frame"
+            aria-label={t`Toggle frame comments`}
+            tooltip={t`Comments`}
             onClick={() => setCommentsOpen((prev) => !prev)}
           >
             <CommentIcon size={14} />
@@ -439,8 +440,8 @@ export function ExpandedOverlay({
                 <input
                   className="sc-expanded-spec-title-input"
                   value={target.title}
-                  aria-label="Spec title"
-                  placeholder="Untitled Spec"
+                  aria-label={t`Spec title`}
+                  placeholder={t`Untitled Spec`}
                   onChange={(event) => onTitleChange(event.target.value)}
                 />
               ) : (
@@ -490,11 +491,11 @@ export function ExpandedOverlay({
         </div>
 
         {commentsOpen && (
-          <aside className="sc-expanded-comments" aria-label="Frame comments">
+          <aside className="sc-expanded-comments" aria-label={t`Frame comments`}>
             <div className="sc-panel-header">
               <div className="sc-panel-title-group">
                 <CommentIcon size={14} />
-                <span className="sc-panel-title">Comments</span>
+                <span className="sc-panel-title">{t`Comments`}</span>
                 {openFrameCommentCount > 0 && (
                   <span className="sc-badge sc-badge--accent">{openFrameCommentCount}</span>
                 )}
@@ -502,8 +503,8 @@ export function ExpandedOverlay({
               <ScButton
                 iconOnly
                 size="sm"
-                aria-label="Close frame comments"
-                tooltip="Close"
+                aria-label={t`Close frame comments`}
+                tooltip={t`Close`}
                 onClick={() => setCommentsOpen(false)}
               >
                 <CloseIcon size={13} />
@@ -514,8 +515,8 @@ export function ExpandedOverlay({
               {frameComments.length === 0 ? (
                 <div className="sc-empty">
                   {target.kind === 'spec'
-                    ? 'Select text in the document and click Comment, or add a comment below.'
-                    : 'No comments on this story yet.'}
+                    ? t`Select text in the document and click Comment, or add a comment below.`
+                    : t`No comments on this story yet.`}
                 </div>
               ) : (
                 <div className="sc-expanded-comments-stack">
@@ -538,12 +539,12 @@ export function ExpandedOverlay({
                       >
                         <div className="sc-doc-comment-head">
                           <span className="sc-doc-comment-author">
-                            <CommentAvatar name={firstMsg?.author ?? 'Reviewer'} size={22} />
+                            <CommentAvatar name={firstMsg?.author ?? t`Reviewer`} size={22} />
                             <span className="sc-doc-comment-name">
-                              {firstMsg?.author ?? 'Reviewer'}
+                              {firstMsg?.author ?? t`Reviewer`}
                             </span>
                             {firstMsg?.isAgent && (
-                              <span className="sc-badge sc-badge--agent">Agent</span>
+                              <span className="sc-badge sc-badge--agent">{t`Agent`}</span>
                             )}
                             {firstTime && <span className="sc-comment-time">{firstTime}</span>}
                           </span>
@@ -568,10 +569,10 @@ export function ExpandedOverlay({
                           return (
                             <div key={msg.id} className="sc-doc-comment-reply-msg">
                               <span className="sc-doc-comment-author">
-                                <CommentAvatar name={msg.author || 'Reviewer'} size={20} />
+                                <CommentAvatar name={msg.author || t`Reviewer`} size={20} />
                                 <span className="sc-doc-comment-name">{msg.author}</span>
                                 {msg.isAgent && (
-                                  <span className="sc-badge sc-badge--agent">Agent</span>
+                                  <span className="sc-badge sc-badge--agent">{t`Agent`}</span>
                                 )}
                                 {replyTime && <span className="sc-comment-time">{replyTime}</span>}
                               </span>
@@ -606,8 +607,10 @@ export function ExpandedOverlay({
                 onClearQuote={() => setPendingQuote(null)}
                 placeholder={
                   pendingQuote
-                    ? 'Comment on highlighted text…'
-                    : `Add a comment on this ${target.kind === 'spec' ? 'spec' : 'frame'}…`
+                    ? t`Comment on highlighted text…`
+                    : target.kind === 'spec'
+                      ? t`Add a comment on this spec…`
+                      : t`Add a comment on this story…`
                 }
               />
             )}

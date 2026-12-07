@@ -79,6 +79,17 @@
   color: var(--sc-danger);
 }
 
+.sc-btn--danger-solid {
+  background: var(--sc-danger);
+  color: var(--sc-text-inverse);
+}
+
+.sc-btn--danger-solid:hover:not(:disabled) {
+  background: var(--sc-danger);
+  filter: brightness(0.92);
+  color: var(--sc-text-inverse);
+}
+
 .sc-btn[data-active='true'],
 .sc-btn[aria-pressed='true'] {
   background: var(--sc-accent);

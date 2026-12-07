@@ -20,6 +20,7 @@ import {
   type TLUiIconType,
 } from 'tldraw';
 import { FitToContentIcon, SectionIcon } from '../ui/icons.tsx';
+import { t } from 'ttag';
 import {
   ScButton,
   ScDropdownMenu,
@@ -289,23 +290,23 @@ export function SelectionToolbar({
   };
 
   return wrapAnchored(
-    <div className="sc-pill" role="toolbar" aria-label="Selection actions">
+    <div className="sc-pill" role="toolbar" aria-label={t`Selection actions`}>
       {/* Multi-selection Fit to content, Wrap in Section & Tidy Up */}
       {selectedShapes.length >= 2 && (
         <>
           {fittableShapes.length > 0 && (
             <ScButton
-              tooltip="Resize selected cards to fit content"
+              tooltip={t`Resize selected cards to fit content`}
               onClick={() => fitShapesToContent(fittableShapes)}
             >
               <FitToContentIcon size={14} />
-              <span>Fit to content</span>
+              <span>{t`Fit to content`}</span>
             </ScButton>
           )}
 
-          <ScButton tooltip="Wrap selection in a Section" onClick={onWrapInSection}>
+          <ScButton tooltip={t`Wrap selection in a section`} onClick={onWrapInSection}>
             <SectionIcon size={14} />
-            <span>Section</span>
+            <span>{t`Section`}</span>
           </ScButton>
 
           <ScDropdownMenu
@@ -316,52 +317,52 @@ export function SelectionToolbar({
               <ScButton
                 softActive
                 active={openPopover === 'tidy'}
-                tooltip="Align, distribute, and stack"
+                tooltip={t`Align, distribute, and stack`}
               >
-                <span>Tidy up</span>
+                <span>{t`Tidy up`}</span>
                 <ChevronDownIcon size={10} />
               </ScButton>
             </ScDropdownMenuTrigger>
             <ScDropdownMenuContent side="top" align="center">
-              <ScDropdownMenuLabel>Stack & Distribute</ScDropdownMenuLabel>
+              <ScDropdownMenuLabel>{t`Stack & Distribute`}</ScDropdownMenuLabel>
               <ScDropdownMenuItem onSelect={() => runAction('stack-horizontal')}>
-                Stack horizontally
+                {t`Stack horizontally`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('stack-vertical')}>
-                Stack vertically
+                {t`Stack vertically`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('distribute-horizontal')}>
-                Distribute horizontally
+                {t`Distribute horizontally`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('distribute-vertical')}>
-                Distribute vertically
+                {t`Distribute vertically`}
               </ScDropdownMenuItem>
               <ScDropdownMenuSeparator />
-              <ScDropdownMenuLabel>Align</ScDropdownMenuLabel>
+              <ScDropdownMenuLabel>{t`Align`}</ScDropdownMenuLabel>
               <ScDropdownMenuItem onSelect={() => runAction('align-left')}>
-                Align left
+                {t`Align left`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('align-center-horizontal')}>
-                Align center
+                {t`Align center`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('align-right')}>
-                Align right
+                {t`Align right`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('align-top')}>
-                Align top
+                {t`Align top`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('align-center-vertical')}>
-                Align middle
+                {t`Align middle`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem onSelect={() => runAction('align-bottom')}>
-                Align bottom
+                {t`Align bottom`}
               </ScDropdownMenuItem>
               <ScDropdownMenuSeparator />
               <ScDropdownMenuItem shortcut="⌘G" onSelect={() => runAction('group')}>
-                Group
+                {t`Group`}
               </ScDropdownMenuItem>
               <ScDropdownMenuItem shortcut="⇧⌘G" onSelect={() => runAction('ungroup')}>
-                Ungroup
+                {t`Ungroup`}
               </ScDropdownMenuItem>
             </ScDropdownMenuContent>
           </ScDropdownMenu>
@@ -380,8 +381,8 @@ export function SelectionToolbar({
             <ScButton
               softActive
               active={openPopover === 'color'}
-              aria-label="Color"
-              tooltip="Color"
+              aria-label={t`Color`}
+              tooltip={t`Color`}
             >
               <span
                 style={{

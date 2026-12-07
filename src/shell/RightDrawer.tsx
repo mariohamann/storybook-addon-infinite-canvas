@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CloseIcon, EllipsisIcon, FilterIcon, SearchIcon } from '@storybook/icons';
+import { msgid, ngettext, t } from 'ttag';
 import { parseCommentQuote } from '../markdown.ts';
 import {
   ScButton,
@@ -48,7 +49,7 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
   return (
     <aside
       className="sc-drawer-right sc-interactive"
-      aria-label="Comments"
+      aria-label={t`Comments`}
       onPointerDown={stopCanvasEvent}
       onWheel={stopCanvasEvent}
     >
@@ -63,8 +64,8 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
             className="sc-input sc-input--search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search comments…"
-            aria-label="Search comments"
+            placeholder={t`Search comments…`}
+            aria-label={t`Search comments`}
           />
         </div>
 
@@ -75,8 +76,8 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
               size="sm"
               softActive
               active={showResolved || sortOrder === 'oldest'}
-              aria-label="Filter and sort comments"
-              tooltip="Filter & sort"
+              aria-label={t`Filter and sort comments`}
+              tooltip={t`Filter & sort`}
             >
               <FilterIcon size={13} />
             </ScButton>
@@ -86,20 +87,20 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
               checked={sortOrder === 'newest'}
               onSelect={() => setSortOrder('newest')}
             >
-              Sort by newest
+              {t`Sort by newest`}
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuCheckboxItem
               checked={sortOrder === 'oldest'}
               onSelect={() => setSortOrder('oldest')}
             >
-              Sort by oldest
+              {t`Sort by oldest`}
             </ScDropdownMenuCheckboxItem>
             <ScDropdownMenuSeparator />
             <ScDropdownMenuCheckboxItem
               checked={showResolved}
               onSelect={() => setShowResolved((prev) => !prev)}
             >
-              Show resolved comments
+              {t`Show resolved comments`}
             </ScDropdownMenuCheckboxItem>
           </ScDropdownMenuContent>
         </ScDropdownMenu>
@@ -111,15 +112,15 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
               size="sm"
               softActive
               active={model.commentsHidden}
-              aria-label="Comment options"
-              tooltip="Comment options"
+              aria-label={t`Comment options`}
+              tooltip={t`Comment options`}
             >
               <EllipsisIcon size={13} />
             </ScButton>
           </ScDropdownMenuTrigger>
           <ScDropdownMenuContent align="end">
             <ScDropdownMenuItem onSelect={model.onToggleCommentsHidden}>
-              {model.commentsHidden ? 'Show comments' : 'Hide comments'}
+              {model.commentsHidden ? t`Show comments` : t`Hide comments`}
             </ScDropdownMenuItem>
           </ScDropdownMenuContent>
         </ScDropdownMenu>
@@ -127,8 +128,8 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
         <ScButton
           iconOnly
           size="sm"
-          aria-label="Close right drawer"
-          tooltip="Close"
+          aria-label={t`Close comments`}
+          tooltip={t`Close`}
           onClick={onClose}
         >
           <CloseIcon size={13} />
@@ -139,10 +140,10 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
         {visibleComments.length === 0 ? (
           <div className="sc-empty">
             {query.trim()
-              ? 'No matching comments.'
+              ? t`No matching comments.`
               : showResolved
-                ? 'No comments on this page yet.'
-                : 'No open comment threads on this page.'}
+                ? t`No comments on this page yet.`
+                : t`No open comment threads on this page.`}
           </div>
         ) : (
           <div className="sc-comments-list">
@@ -151,7 +152,7 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
               const parsedFirst = parseCommentQuote(first?.text ?? '');
               const replyCount = Math.max(0, thread.messages.length - 1);
               const uniqueAuthors = Array.from(
-                new Set(thread.messages.map((m) => m.author || 'Reviewer')),
+                new Set(thread.messages.map((m) => m.author || t`Reviewer`)),
               ).slice(0, 3);
               const relativeTime = formatRelativeTime(first?.createdAt);
               return (
@@ -196,16 +197,18 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
                   )}
                   <div className="sc-comment-author-row">
                     <span className="sc-comment-author">
-                      <span>{first?.author ?? 'Reviewer'}</span>
-                      {first?.isAgent && <span className="sc-badge sc-badge--agent">Agent</span>}
+                      <span>{first?.author ?? t`Reviewer`}</span>
+                      {first?.isAgent && (
+                        <span className="sc-badge sc-badge--agent">{t`Agent`}</span>
+                      )}
                     </span>
                     {relativeTime && <span className="sc-comment-time">{relativeTime}</span>}
                   </div>
                   {parsedFirst.quote && <CommentQuoteChip quote={parsedFirst.quote} />}
-                  <p className="sc-comment-body">{parsedFirst.body || '(Empty comment)'}</p>
+                  <p className="sc-comment-body">{parsedFirst.body || t`(Empty comment)`}</p>
                   {replyCount > 0 && (
                     <div className="sc-comment-replies">
-                      {replyCount} {replyCount === 1 ? 'reply' : 'replies'}
+                      {ngettext(msgid`${replyCount} reply`, `${replyCount} replies`, replyCount)}
                     </div>
                   )}
                 </div>

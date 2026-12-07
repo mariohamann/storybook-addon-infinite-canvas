@@ -9,6 +9,7 @@ import {
   SidebarToggleIcon,
   StorybookIcon,
 } from '@storybook/icons';
+import { t } from 'ttag';
 import type { ViewportInsets } from '../editor/camera-insets.ts';
 import {
   CANVAS_ACTIVE_EVENT,
@@ -233,7 +234,7 @@ export function CanvasShell({
           ) : (
             <div
               className="sc-pill sc-top-left-pill sc-interactive"
-              aria-label="Board navigation"
+              aria-label={t`Board navigation`}
               onPointerDown={stopCanvasEvent}
               onWheel={stopCanvasEvent}
             >
@@ -252,7 +253,7 @@ export function CanvasShell({
 
               <ScDropdownMenu>
                 <ScDropdownMenuTrigger asChild>
-                  <ScButton aria-label="Switch page">
+                  <ScButton aria-label={t`Switch page`}>
                     <span
                       style={{
                         maxWidth: 148,
@@ -260,7 +261,7 @@ export function CanvasShell({
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      {activePage?.name ?? 'Pages'}
+                      {activePage?.name ?? t`Pages`}
                     </span>
                     <ChevronDownIcon size={11} />
                   </ScButton>
@@ -279,7 +280,7 @@ export function CanvasShell({
                     <>
                       <ScDropdownMenuSeparator />
                       <ScDropdownMenuItem onSelect={model.onCreatePage}>
-                        <PlusIcon size={12} /> New page
+                        <PlusIcon size={12} /> {t`New page`}
                       </ScDropdownMenuItem>
                     </>
                   )}
@@ -290,8 +291,8 @@ export function CanvasShell({
 
               <ScButton
                 iconOnly
-                aria-label="Expand sidebar"
-                tooltip="Show pages"
+                aria-label={t`Expand sidebar`}
+                tooltip={t`Show pages`}
                 shortcut="⌘\"
                 onClick={() => setPersisted((prev) => ({ ...prev, leftOpen: true }))}
               >
@@ -318,14 +319,14 @@ export function CanvasShell({
           <div
             className="sc-pill sc-top-right-pill sc-interactive"
             style={{ right: topRightOffset }}
-            aria-label="Board controls"
+            aria-label={t`Board controls`}
             onPointerDown={stopCanvasEvent}
             onWheel={stopCanvasEvent}
           >
             {model.status.state === 'error' ? (
               <>
                 <span className="sc-offline-badge" title={model.status.message}>
-                  Offline
+                  {t`Offline`}
                 </span>
                 <div className="sc-sep-v" />
               </>
@@ -340,8 +341,8 @@ export function CanvasShell({
               <ScButton
                 softActive
                 active={rightOpen}
-                aria-label="Toggle comments drawer"
-                tooltip="Comments"
+                aria-label={t`Toggle comments drawer`}
+                tooltip={t`Comments`}
                 onClick={toggleRightDrawer}
               >
                 <CommentIcon size={13} />
@@ -353,8 +354,8 @@ export function CanvasShell({
 
             <ScButton
               iconOnly
-              aria-label="Open canvas in isolation mode"
-              tooltip="Open in isolation mode (new tab)"
+              aria-label={t`Open canvas in isolation mode`}
+              tooltip={t`Open in isolation mode`}
               onClick={openInIsolationMode}
             >
               <PopOutIcon size={14} />
@@ -362,8 +363,8 @@ export function CanvasShell({
 
             <ScButton
               iconOnly
-              aria-label={isFullscreen ? 'Exit full screen' : 'Toggle fullscreen'}
-              tooltip={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+              aria-label={isFullscreen ? t`Exit full screen` : t`Enter full screen`}
+              tooltip={isFullscreen ? t`Exit full screen` : t`Enter full screen`}
               shortcut="F"
               onClick={triggerFullscreen}
             >
@@ -376,13 +377,13 @@ export function CanvasShell({
             <div
               className="sc-pill sc-bottom-right-pill sc-interactive"
               style={{ right: topRightOffset }}
-              aria-label="Zoom controls"
+              aria-label={t`Zoom controls`}
               onPointerDown={stopCanvasEvent}
               onWheel={stopCanvasEvent}
             >
               <ScDropdownMenu>
                 <ScDropdownMenuTrigger asChild>
-                  <ScButton aria-label="Zoom options">
+                  <ScButton aria-label={t`Zoom options`}>
                     <span style={{ fontFamily: 'var(--sc-font-mono)', fontSize: 11 }}>
                       {Math.round(model.zoomPercent)}%
                     </span>
@@ -391,20 +392,20 @@ export function CanvasShell({
                 </ScDropdownMenuTrigger>
                 <ScDropdownMenuContent side="top" align="end">
                   <ScDropdownMenuItem shortcut="⌘+" onSelect={model.onZoomIn}>
-                    Zoom in
+                    {t`Zoom in`}
                   </ScDropdownMenuItem>
                   <ScDropdownMenuItem shortcut="⌘-" onSelect={model.onZoomOut}>
-                    Zoom out
+                    {t`Zoom out`}
                   </ScDropdownMenuItem>
                   <ScDropdownMenuItem shortcut="⇧0" onSelect={model.onZoom100}>
-                    Zoom to 100%
+                    {t`Zoom to 100%`}
                   </ScDropdownMenuItem>
                   <ScDropdownMenuItem shortcut="⇧1" onSelect={model.onZoomFit}>
-                    Zoom to fit
+                    {t`Zoom to fit`}
                   </ScDropdownMenuItem>
                   {model.onZoomSelection && (
                     <ScDropdownMenuItem shortcut="⇧2" onSelect={model.onZoomSelection}>
-                      Zoom to selection
+                      {t`Zoom to selection`}
                     </ScDropdownMenuItem>
                   )}
                   {model.onToggleMinimap && (
@@ -414,7 +415,7 @@ export function CanvasShell({
                         checked={Boolean(model.minimapVisible)}
                         onSelect={model.onToggleMinimap}
                       >
-                        Show minimap
+                        {t`Show minimap`}
                       </ScDropdownMenuCheckboxItem>
                     </>
                   )}

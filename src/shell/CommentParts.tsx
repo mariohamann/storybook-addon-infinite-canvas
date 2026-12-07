@@ -1,7 +1,18 @@
-import type { RefObject } from 'react';
-import { ArrowUpIcon, CheckIcon, CloseIcon, EllipsisIcon, UndoIcon } from '@storybook/icons';
+import { useState, type RefObject } from 'react';
+import {
+  ArrowUpIcon,
+  CheckIcon,
+  CloseIcon,
+  EllipsisIcon,
+  TrashIcon,
+  UndoIcon,
+} from '@storybook/icons';
+import { msgid, ngettext, t } from 'ttag';
 import {
   ScButton,
+  ScDialog,
+  ScDialogContent,
+  ScDialogTitle,
   ScDropdownMenu,
   ScDropdownMenuContent,
   ScDropdownMenuItem,
@@ -22,19 +33,19 @@ export function authorAvatarColor(name: string): string {
 export function formatRelativeTime(timestamp?: number): string {
   if (!timestamp) return '';
   const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return 'Just now';
+  if (diffSec < 60) return t`Just now`;
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 60) return t`${diffMin}m ago`;
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffHr < 24) return t`${diffHr}h ago`;
   const diffDays = Math.floor(diffHr / 24);
-  if (diffDays < 30) return `${diffDays}d ago`;
+  if (diffDays < 30) return t`${diffDays}d ago`;
   const diffMonths = Math.floor(diffDays / 30);
-  return diffMonths === 1 ? '1 month ago' : `${diffMonths} months ago`;
+  return ngettext(msgid`${diffMonths} month ago`, `${diffMonths} months ago`, diffMonths);
 }
 
 export function CommentAvatar({ name, size = 22 }: { name: string; size?: number }) {
-  const display = name || 'Reviewer';
+  const display = name || t`Reviewer`;
   return (
     <span
       className="sc-comment-avatar"
@@ -62,28 +73,22 @@ export function CommentThreadActions({
   onReopen?: () => void;
   onDelete?: () => void;
 }) {
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
   return (
     <div
       className="sc-comment-thread-actions"
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <ScButton
-        iconOnly
-        size="sm"
-        aria-label={resolved ? 'Reopen comment' : 'Resolve comment'}
-        tooltip={resolved ? 'Reopen' : 'Resolve'}
-        onClick={() => {
-          if (resolved) onReopen?.();
-          else onResolve?.();
-        }}
-      >
-        {resolved ? <UndoIcon size={12} /> : <CheckIcon size={13} />}
-      </ScButton>
-
       <ScDropdownMenu>
         <ScDropdownMenuTrigger asChild>
-          <ScButton iconOnly size="sm" aria-label="More comment actions" tooltip="More actions">
+          <ScButton
+            iconOnly
+            size="sm"
+            aria-label={t`More comment actions`}
+            tooltip={t`More actions`}
+          >
             <EllipsisIcon size={13} />
           </ScButton>
         </ScDropdownMenuTrigger>
@@ -94,18 +99,56 @@ export function CommentThreadActions({
               else onResolve?.();
             }}
           >
-            {resolved ? 'Reopen thread' : 'Resolve thread'}
+            {resolved ? t`Reopen thread` : t`Resolve thread`}
           </ScDropdownMenuItem>
           {onDelete && (
             <>
               <ScDropdownMenuSeparator />
-              <ScDropdownMenuItem danger onSelect={onDelete}>
-                Delete
+              <ScDropdownMenuItem danger onSelect={() => setConfirmDeleteOpen(true)}>
+                <TrashIcon size={12} /> {t`Delete thread…`}
               </ScDropdownMenuItem>
             </>
           )}
         </ScDropdownMenuContent>
       </ScDropdownMenu>
+
+      <ScButton
+        iconOnly
+        size="sm"
+        aria-label={resolved ? t`Reopen thread` : t`Resolve thread`}
+        tooltip={resolved ? t`Reopen thread` : t`Resolve thread`}
+        onClick={() => {
+          if (resolved) onReopen?.();
+          else onResolve?.();
+        }}
+      >
+        {resolved ? <UndoIcon size={12} /> : <CheckIcon size={13} />}
+      </ScButton>
+
+      {onDelete && (
+        <ScDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+          <ScDialogContent className="sc-confirm-dialog">
+            <ScDialogTitle className="sc-confirm-dialog-title">{t`Delete thread?`}</ScDialogTitle>
+            <p className="sc-confirm-dialog-body">
+              {t`This will permanently delete this comment thread and all its replies.`}
+            </p>
+            <div className="sc-confirm-dialog-actions">
+              <ScButton variant="subtle" onClick={() => setConfirmDeleteOpen(false)}>
+                {t`Cancel`}
+              </ScButton>
+              <ScButton
+                variant="danger-solid"
+                onClick={() => {
+                  setConfirmDeleteOpen(false);
+                  onDelete();
+                }}
+              >
+                {t`Delete thread`}
+              </ScButton>
+            </div>
+          </ScDialogContent>
+        </ScDialog>
+      )}
     </div>
   );
 }
@@ -122,7 +165,7 @@ export function CommentQuoteChip({ quote, onClear }: { quote: string; onClear?: 
         <button
           type="button"
           className="sc-doc-quote-clear"
-          aria-label="Clear quoted text"
+          aria-label={t`Clear quoted text`}
           onClick={onClear}
         >
           <CloseIcon size={11} />
@@ -136,7 +179,7 @@ export function CommentReplyInput({
   value,
   onChange,
   onSubmit,
-  placeholder = 'Reply',
+  placeholder,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -152,8 +195,8 @@ export function CommentReplyInput({
       <input
         type="text"
         className="sc-doc-reply-pill-input"
-        placeholder={placeholder}
-        aria-label="Reply to thread"
+        placeholder={placeholder ?? t`Reply`}
+        aria-label={t`Reply to thread`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
@@ -166,7 +209,7 @@ export function CommentReplyInput({
       <button
         type="button"
         className="sc-doc-reply-send"
-        aria-label="Send reply"
+        aria-label={t`Send reply`}
         disabled={!value.trim()}
         onClick={onSubmit}
       >
@@ -201,7 +244,7 @@ export function CommentComposer({
         rows={2}
         className="sc-comment-composer-input"
         placeholder={placeholder}
-        aria-label="Add comment on frame"
+        aria-label={t`Add comment`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
@@ -213,7 +256,7 @@ export function CommentComposer({
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <ScButton size="sm" variant="primary" disabled={!value.trim()} onClick={onSubmit}>
-          Comment
+          {t`Comment`}
         </ScButton>
       </div>
     </div>

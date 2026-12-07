@@ -5,3 +5,4 @@ storybook-static/
 boards/
 *.tgz
 .DS_Store
+i18n/

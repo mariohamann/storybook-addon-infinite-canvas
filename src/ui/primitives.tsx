@@ -30,7 +30,7 @@ export function stopCanvasEvent(event: { stopPropagation: () => void }) {
 }
 
 export interface ScButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'ghost' | 'primary' | 'subtle' | 'danger';
+  variant?: 'ghost' | 'primary' | 'subtle' | 'danger' | 'danger-solid';
   size?: 'md' | 'sm';
   iconOnly?: boolean;
   active?: boolean;

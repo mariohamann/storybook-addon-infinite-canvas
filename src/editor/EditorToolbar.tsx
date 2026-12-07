@@ -9,6 +9,7 @@ import {
   useValue,
   type TLUiIconType,
 } from 'tldraw';
+import { t } from 'ttag';
 import { SectionIcon } from '../ui/icons.tsx';
 import {
   ScButton,
@@ -125,13 +126,13 @@ export function EditorToolbar({
     <div className="sc-toolbar-stack">
       {/* Stacked FigJam-style contextual drawing sub-bar */}
       {isDrawActive && (
-        <div className="sc-pill sc-subtoolbar" role="toolbar" aria-label="Drawing options">
+        <div className="sc-pill sc-subtoolbar" role="toolbar" aria-label={t`Drawing options`}>
           <ScButton
             iconOnly
             softActive
             active={currentToolId === 'draw'}
-            aria-label="Marker"
-            tooltip="Marker"
+            aria-label={t`Marker`}
+            tooltip={t`Marker`}
             shortcut="M"
             onClick={() => {
               setLastDrawTool('draw');
@@ -144,8 +145,8 @@ export function EditorToolbar({
             iconOnly
             softActive
             active={currentToolId === 'highlight'}
-            aria-label="Highlighter"
-            tooltip="Highlighter"
+            aria-label={t`Highlighter`}
+            tooltip={t`Highlighter`}
             shortcut="⇧M"
             onClick={() => {
               setLastDrawTool('highlight');
@@ -158,8 +159,8 @@ export function EditorToolbar({
             iconOnly
             softActive
             active={currentToolId === 'eraser'}
-            aria-label="Eraser"
-            tooltip="Eraser"
+            aria-label={t`Eraser`}
+            tooltip={t`Eraser`}
             shortcut="E"
             onClick={() => {
               setLastDrawTool('eraser');
@@ -207,13 +208,13 @@ export function EditorToolbar({
       )}
 
       {/* Main FigJam-style bottom pill */}
-      <div className="sc-pill sc-toolbar-pill" role="toolbar" aria-label="Board tools">
+      <div className="sc-pill sc-toolbar-pill" role="toolbar" aria-label={t`Board tools`}>
         {/* Group 1: Move (V), Hand (H), Laser (K) */}
         <ScButton
           iconOnly
           active={currentToolId === 'select'}
-          aria-label="Select tool"
-          tooltip="Move"
+          aria-label={t`Select tool`}
+          tooltip={t`Move`}
           shortcut="V"
           onClick={() => selectTool('select')}
         >
@@ -222,8 +223,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={currentToolId === 'hand'}
-          aria-label="Hand tool"
-          tooltip="Hand (pan)"
+          aria-label={t`Hand tool`}
+          tooltip={t`Hand (pan)`}
           shortcut="H"
           onClick={() => selectTool('hand')}
         >
@@ -232,8 +233,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={currentToolId === 'laser'}
-          aria-label="Laser pointer"
-          tooltip="Laser pointer"
+          aria-label={t`Laser pointer`}
+          tooltip={t`Laser pointer`}
           shortcut="K"
           onClick={() => selectTool('laser')}
         >
@@ -246,8 +247,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={isDrawActive}
-          aria-label="Draw"
-          tooltip="Marker"
+          aria-label={t`Draw`}
+          tooltip={t`Marker`}
           shortcut="M"
           onClick={() => selectTool(activeDrawTool)}
         >
@@ -265,8 +266,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={currentToolId === 'note'}
-          aria-label="Sticky note"
-          tooltip="Sticky note"
+          aria-label={t`Sticky note`}
+          tooltip={t`Sticky note`}
           shortcut="S"
           onClick={() => selectTool('note')}
         >
@@ -277,8 +278,8 @@ export function EditorToolbar({
           <ScButton
             iconOnly
             active={isShapeActive}
-            aria-label="Shape tool"
-            tooltip="Shapes"
+            aria-label={t`Shape tool`}
+            tooltip={t`Shapes`}
             shortcut="R"
             onClick={() => selectTool(lastShapeTool)}
           >
@@ -286,7 +287,7 @@ export function EditorToolbar({
           </ScButton>
           <ScDropdownMenu>
             <ScDropdownMenuTrigger asChild>
-              <ScButton className="sc-tool-chevron" aria-label="More shapes">
+              <ScButton className="sc-tool-chevron" aria-label={t`More shapes`}>
                 <ChevronDownIcon size={9} />
               </ScButton>
             </ScDropdownMenuTrigger>
@@ -312,8 +313,8 @@ export function EditorToolbar({
           <ScButton
             iconOnly
             active={isConnectorActive}
-            aria-label={activeConnectorTool === 'line' ? 'Line' : 'Connector'}
-            tooltip={activeConnectorTool === 'line' ? 'Line' : 'Connector'}
+            aria-label={activeConnectorTool === 'line' ? t`Line` : t`Connector`}
+            tooltip={activeConnectorTool === 'line' ? t`Line` : t`Connector`}
             shortcut={activeConnectorTool === 'line' ? 'L' : '⇧C'}
             onClick={() => selectTool(activeConnectorTool)}
           >
@@ -321,7 +322,7 @@ export function EditorToolbar({
           </ScButton>
           <ScDropdownMenu>
             <ScDropdownMenuTrigger asChild>
-              <ScButton className="sc-tool-chevron" aria-label="More connector tools">
+              <ScButton className="sc-tool-chevron" aria-label={t`More connector tools`}>
                 <ChevronDownIcon size={9} />
               </ScButton>
             </ScDropdownMenuTrigger>
@@ -335,7 +336,7 @@ export function EditorToolbar({
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <TlIcon icon="tool-arrow" /> Connector arrow
+                  <TlIcon icon="tool-arrow" /> {t`Connector arrow`}
                 </span>
               </ScDropdownMenuCheckboxItem>
               <ScDropdownMenuCheckboxItem
@@ -347,7 +348,7 @@ export function EditorToolbar({
                 }}
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <TlIcon icon="tool-line" /> Line
+                  <TlIcon icon="tool-line" /> {t`Line`}
                 </span>
               </ScDropdownMenuCheckboxItem>
             </ScDropdownMenuContent>
@@ -360,8 +361,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={currentToolId === 'text'}
-          aria-label="Text"
-          tooltip="Text"
+          aria-label={t`Text`}
+          tooltip={t`Text`}
           shortcut="T"
           onClick={() => selectTool('text')}
         >
@@ -371,20 +372,15 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={currentToolId === 'frame'}
-          aria-label="Section"
-          tooltip="Section"
+          aria-label={t`Section`}
+          tooltip={t`Section`}
           shortcut="⇧S"
           onClick={() => selectTool('frame')}
         >
           <SectionIcon size={16} />
         </ScButton>
 
-        <ScButton
-          iconOnly
-          aria-label="Add story"
-          tooltip="Add Storybook story"
-          onClick={onAddStory}
-        >
+        <ScButton iconOnly aria-label={t`Add story`} tooltip={t`Add story`} onClick={onAddStory}>
           <span className="sc-storybook-outline-icon" aria-hidden="true">
             <StorybookIcon size={15} />
           </span>
@@ -393,8 +389,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={placingSpec}
-          aria-label="Add spec document"
-          tooltip="Spec"
+          aria-label={t`Add spec document`}
+          tooltip={t`Spec`}
           shortcut="D"
           onClick={onAddSpec}
         >
@@ -404,8 +400,8 @@ export function EditorToolbar({
         <ScButton
           iconOnly
           active={currentToolId === 'comment' || commentsOpen}
-          aria-label="Comment tool"
-          tooltip={openCommentCount > 0 ? `Comments (${openCommentCount} open)` : 'Comments'}
+          aria-label={t`Comments`}
+          tooltip={openCommentCount > 0 ? t`Comments (${openCommentCount} open)` : t`Comments`}
           shortcut="C"
           style={{ position: 'relative' }}
           onClick={() => {

@@ -48,6 +48,33 @@
   pointer-events: auto;
 }
 
+.sc-confirm-dialog {
+  width: min(360px, calc(100vw - 32px));
+  padding: 18px 20px;
+  gap: 10px;
+}
+
+.sc-confirm-dialog-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sc-text);
+}
+
+.sc-confirm-dialog-body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--sc-text-muted);
+}
+
+.sc-confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
 /* Slider */
 .sc-slider-root {
   position: relative;

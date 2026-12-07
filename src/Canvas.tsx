@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { BookmarkHollowIcon, ExpandIcon } from '@storybook/icons';
 import { CanvasComments, CommentTool, commentToolOverrides } from '@tldraw/commenting';
 import { useSync } from '@tldraw/sync';
+import { t } from 'ttag';
 import {
   commentSchemaRecords,
   DEFAULT_EMBED_DEFINITIONS,
@@ -229,8 +230,8 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
             <button
               type="button"
               className="sc-card-action-btn"
-              title="Expand story"
-              aria-label={`Expand ${name}`}
+              title={t`Expand story`}
+              aria-label={t`Expand ${name}`}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
@@ -262,7 +263,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
                 <span className="sc-iframe-placeholder-title">{name}</span>
                 <span className="sc-iframe-placeholder-meta">
                   {Math.round(shape.props.w)} × {Math.round(shape.props.h)}
-                  {isMounted ? ' · Paused off-screen' : ' · Loads when in view'}
+                  {isMounted ? t` · Paused off-screen` : t` · Loads when in view`}
                 </span>
               </div>
             )}
@@ -708,7 +709,6 @@ function CanvasWorkspace({
             onExpandShape: setExpandedShapeId,
           }}
         >
-          anvasC
           <Tldraw
             store={store}
             shapeUtils={canvasShapeUtils}

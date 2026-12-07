@@ -55,8 +55,27 @@ function readActiveManagerTheme(): StorybookThemePayload {
   };
 }
 
+const TOOLBAR_STYLE_ID = 'stories-canvas-hide-toolbar';
+
+function setCanvasToolbarHidden(hidden: boolean) {
+  if (typeof document === 'undefined') return;
+  const existing = document.getElementById(TOOLBAR_STYLE_ID);
+  if (hidden) {
+    if (!existing) {
+      const style = document.createElement('style');
+      style.id = TOOLBAR_STYLE_ID;
+      style.textContent =
+        '[aria-label="Toolbar"], section:has([role="toolbar"]) { display: none !important; }';
+      document.head.appendChild(style);
+    }
+  } else {
+    existing?.remove();
+  }
+}
+
 addons.register(ADDON_ID, (api) => {
   let hidToolbarForCanvas = false;
+  let lastFullscreen: boolean | null = null;
 
   const withLayoutApi = api as unknown as {
     getCurrentParameter?: <T>(key: string) => T | undefined;
@@ -73,45 +92,62 @@ addons.register(ADDON_ID, (api) => {
   const broadcastViewports = () => {
     api.emit(VIEWPORTS_EVENT, withLayoutApi.getCurrentParameter?.('viewport'));
   };
-  const broadcastFullscreen = () => {
-    api.emit(FULLSCREEN_STATE_EVENT, Boolean(withLayoutApi.getIsFullscreen?.()));
+  const broadcastFullscreen = (force = false) => {
+    const isFs = Boolean(withLayoutApi.getIsFullscreen?.());
+    if (!force && lastFullscreen === isFs) return;
+    lastFullscreen = isFs;
+    api.emit(FULLSCREEN_STATE_EVENT, isFs);
   };
   const syncCanvasChrome = (storyId?: string) => {
     const activeId = storyId ?? withLayoutApi.getUrlState?.()?.storyId;
     if (activeId && isCanvasStory({ storyId: activeId }, discoveredCanvasIds)) {
       hidToolbarForCanvas = true;
+      setCanvasToolbarHidden(true);
       void withLayoutApi.toggleToolbar?.(false);
       void withLayoutApi.togglePanel?.(false);
-    } else if (hidToolbarForCanvas) {
-      hidToolbarForCanvas = false;
-      void withLayoutApi.toggleToolbar?.(true);
+    } else {
+      setCanvasToolbarHidden(false);
+      if (hidToolbarForCanvas) {
+        hidToolbarForCanvas = false;
+        void withLayoutApi.toggleToolbar?.(true);
+      }
     }
   };
+
+  if (typeof ResizeObserver !== 'undefined' && typeof document !== 'undefined') {
+    const observer = new ResizeObserver(() => broadcastFullscreen());
+    const attachObserver = () => {
+      const iframe = document.getElementById('storybook-preview-iframe');
+      if (iframe) observer.observe(iframe);
+    };
+    attachObserver();
+    window.setTimeout(attachObserver, 500);
+  }
 
   api.on(STORY_RENDERED, (storyId?: string) => {
     syncCanvasChrome(typeof storyId === 'string' ? storyId : undefined);
     broadcastTheme();
     broadcastViewports();
-    broadcastFullscreen();
+    broadcastFullscreen(true);
   });
   api.on(SET_GLOBALS, () => {
     broadcastTheme();
     broadcastViewports();
-    broadcastFullscreen();
+    broadcastFullscreen(true);
   });
   api.on(THEME_REQUEST_EVENT, broadcastTheme);
   api.on(VIEWPORTS_REQUEST_EVENT, broadcastViewports);
-  api.on(FULLSCREEN_REQUEST_EVENT, broadcastFullscreen);
+  api.on(FULLSCREEN_REQUEST_EVENT, () => broadcastFullscreen(true));
   api.on(CANVAS_ACTIVE_EVENT, (payload?: { storyId?: string }) => {
     if (payload?.storyId) {
       discoveredCanvasIds.add(payload.storyId);
       syncCanvasChrome(payload.storyId);
     }
-    broadcastFullscreen();
+    broadcastFullscreen(true);
   });
   api.on(FULLSCREEN_EVENT, () => {
     void Promise.resolve(withLayoutApi.toggleFullscreen?.()).then(() => {
-      broadcastFullscreen();
+      broadcastFullscreen(true);
     });
   });
 });

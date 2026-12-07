@@ -33,12 +33,18 @@ export interface IframePoolOptions {
   editingId?: string | null;
   /** Map of shapeId -> last-active sequence/timestamp for warm LRU retention. */
   lastActiveAt?: ReadonlyMap<string, number>;
+  /**
+   * When true (e.g. while actively panning/zooming), already-mounted frames can still be
+   * promoted between 'warm' and 'live', but brand-new unmounted frames wait until the
+   * camera settles before mounting.
+   */
+  deferNewMounts?: boolean;
 }
 
-const DEFAULT_MAX_LIVE = 12;
-const DEFAULT_MAX_WARM = 4;
-const DEFAULT_NEAR_MARGIN = 320;
-const DEFAULT_MIN_SCREEN_SIZE_PX = 96;
+const DEFAULT_MAX_LIVE = 16;
+const DEFAULT_MAX_WARM = 24;
+const DEFAULT_NEAR_MARGIN = 360;
+const DEFAULT_MIN_SCREEN_SIZE_PX = 80;
 
 function intersects(a: IframeBounds, b: ViewportRect, margin: number): boolean {
   return (
@@ -75,6 +81,7 @@ export function computeIframePoolStates(
   const selectedIds = options.selectedIds;
   const editingId = options.editingId ?? null;
   const lastActiveAt = options.lastActiveAt;
+  const deferNewMounts = Boolean(options.deferNewMounts);
 
   const result = new Map<string, IframeMountState>();
   if (items.length === 0) return result;
@@ -94,18 +101,19 @@ export function computeIframePoolStates(
     const maxScreenDim = Math.max(item.maxX - item.minX, item.maxY - item.minY) * safeZoom;
     const largeEnough = maxScreenDim >= minScreenSizePx;
     const distSq = distanceSqToCenter(item, vpCenterX, vpCenterY);
+    const lastUsed = lastActiveAt?.get(item.id);
+    const wasMounted = lastUsed !== undefined;
 
     if (isEditing) {
       liveCandidates.push({ id: item.id, tier: 0, distSq });
     } else if (isSelected && nearViewport) {
       liveCandidates.push({ id: item.id, tier: 1, distSq });
-    } else if (inViewport && largeEnough) {
+    } else if (inViewport && largeEnough && (!deferNewMounts || wasMounted)) {
       liveCandidates.push({ id: item.id, tier: 2, distSq });
-    } else if (nearViewport && largeEnough) {
+    } else if (nearViewport && largeEnough && (!deferNewMounts || wasMounted)) {
       liveCandidates.push({ id: item.id, tier: 3, distSq });
     } else {
-      const lastUsed = lastActiveAt?.get(item.id);
-      if (lastUsed !== undefined) {
+      if (wasMounted) {
         warmCandidates.push({ id: item.id, lastUsed, distSq });
       }
       result.set(item.id, 'unmounted');

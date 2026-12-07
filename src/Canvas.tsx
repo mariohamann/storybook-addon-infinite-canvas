@@ -112,6 +112,7 @@ function IframePoolController() {
   const editor = useEditor();
   const lastActiveRef = useRef<Map<string, number>>(new Map());
   const tickRef = useRef(0);
+  const hasMountedOnceRef = useRef(false);
 
   // Quantized viewport key avoids recalculating on sub-pixel pan jitter.
   const viewportKey = useValue(
@@ -140,34 +141,49 @@ function IframePoolController() {
   );
 
   useEffect(() => {
-    const items: IframeBounds[] = [];
-    for (const id of editor.getCurrentPageShapeIds()) {
-      const shape = editor.getShape(id);
-      if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) continue;
-      const bounds = editor.getShapePageBounds(shape.id);
-      if (!bounds) continue;
-      items.push({
-        id: shape.id,
-        minX: bounds.minX,
-        minY: bounds.minY,
-        maxX: bounds.maxX,
-        maxY: bounds.maxY,
+    const recompute = (deferNewMounts: boolean) => {
+      const items: IframeBounds[] = [];
+      for (const id of editor.getCurrentPageShapeIds()) {
+        const shape = editor.getShape(id);
+        if (shape?.type !== 'embed' || !storybookEmbed.toEmbedUrl(shape.props.url)) continue;
+        const bounds = editor.getShapePageBounds(shape.id);
+        if (!bounds) continue;
+        items.push({
+          id: shape.id,
+          minX: bounds.minX,
+          minY: bounds.minY,
+          maxX: bounds.maxX,
+          maxY: bounds.maxY,
+        });
+      }
+      const vp = editor.getViewportPageBounds();
+      const zoom = editor.getZoomLevel();
+      const selectedIds = new Set(editor.getSelectedShapeIds());
+      const next = computeIframePoolStates(items, vp, zoom, {
+        selectedIds,
+        editingId,
+        lastActiveAt: lastActiveRef.current,
+        deferNewMounts,
       });
+      tickRef.current += 1;
+      const nowTick = tickRef.current;
+      for (const [id, state] of next.entries()) {
+        if (state === 'live') lastActiveRef.current.set(id, nowTick);
+      }
+      iframePoolStatesAtom.set(next);
+    };
+
+    if (!hasMountedOnceRef.current) {
+      hasMountedOnceRef.current = true;
+      recompute(false);
+      return undefined;
     }
-    const vp = editor.getViewportPageBounds();
-    const zoom = editor.getZoomLevel();
-    const selectedIds = new Set(editor.getSelectedShapeIds());
-    const next = computeIframePoolStates(items, vp, zoom, {
-      selectedIds,
-      editingId,
-      lastActiveAt: lastActiveRef.current,
-    });
-    tickRef.current += 1;
-    const nowTick = tickRef.current;
-    for (const [id, state] of next.entries()) {
-      if (state === 'live') lastActiveRef.current.set(id, nowTick);
-    }
-    iframePoolStatesAtom.set(next);
+
+    // Immediately resume any warm frames entering the viewport (zero reload),
+    // and wait briefly for camera pan/zoom to settle before mounting brand-new iframes.
+    recompute(true);
+    const settleTimer = window.setTimeout(() => recompute(false), 140);
+    return () => window.clearTimeout(settleTimer);
   }, [editor, viewportKey, pageId, selectedKey, editingId, storyCountKey]);
 
   return null;
@@ -331,6 +347,15 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
 }
 
 class StoryEmbedShapeUtil extends EmbedShapeUtil {
+  override canCull(shape: TLEmbedShape) {
+    if (storybookEmbed.toEmbedUrl(shape.props.url)) {
+      // Prevent tldraw from unmounting warm/live story frames when panning off-screen,
+      // so returning to a frame resumes instantaneously without reloading its iframe.
+      return (iframePoolStatesAtom.get().get(shape.id) ?? 'unmounted') === 'unmounted';
+    }
+    return super.canCull(shape);
+  }
+
   override getGeometry(shape: TLEmbedShape) {
     if (!storybookEmbed.toEmbedUrl(shape.props.url)) {
       return super.getGeometry(shape);

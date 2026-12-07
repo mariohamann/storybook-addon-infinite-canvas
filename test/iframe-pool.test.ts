@@ -97,6 +97,29 @@ test('computeIframePoolStates retains most recently used off-screen frames in wa
   assert.equal(states.get('shape:off-old'), 'unmounted');
 });
 
+test('computeIframePoolStates deferNewMounts promotes warm frames without mounting unseen ones mid-pan', () => {
+  const items: IframeBounds[] = [
+    { id: 'shape:warm-returning', minX: 0, minY: 0, maxX: 400, maxY: 600 },
+    { id: 'shape:unseen-passing', minX: 450, minY: 0, maxX: 850, maxY: 600 },
+  ];
+  const viewport = { minX: -100, minY: -100, maxX: 1000, maxY: 800 };
+  const lastActiveAt = new Map([['shape:warm-returning', 5]]);
+
+  const midPan = computeIframePoolStates(items, viewport, 1, {
+    lastActiveAt,
+    deferNewMounts: true,
+  });
+  assert.equal(midPan.get('shape:warm-returning'), 'live');
+  assert.equal(midPan.get('shape:unseen-passing'), 'unmounted');
+
+  const settled = computeIframePoolStates(items, viewport, 1, {
+    lastActiveAt,
+    deferNewMounts: false,
+  });
+  assert.equal(settled.get('shape:warm-returning'), 'live');
+  assert.equal(settled.get('shape:unseen-passing'), 'live');
+});
+
 test('computeIframePoolStates handles empty input and quantizeViewportKey absorbs small jitter', () => {
   assert.equal(computeIframePoolStates([], { minX: 0, minY: 0, maxX: 100, maxY: 100 }, 1).size, 0);
 

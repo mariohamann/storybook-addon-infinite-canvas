@@ -12,6 +12,7 @@
   --sc-bar-selected: #0063d6;
   --sc-hover: #dbecff;
   --sc-active: #dbecff;
+  --sc-menu-hover: rgba(0, 0, 0, 0.06);
   --sc-border: hsl(212 50% 30% / 0.15);
   --sc-border-strong: hsl(212 50% 30% / 0.28);
   --sc-text: #2e3338;
@@ -45,6 +46,7 @@
 }
 
 .sc-shell[data-theme='dark'] {
+  --sc-menu-hover: rgba(255, 255, 255, 0.08);
   --sc-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.36), 0 8px 20px rgba(0, 0, 0, 0.28);
   --sc-shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.35);
 }

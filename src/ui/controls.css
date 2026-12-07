@@ -492,7 +492,7 @@
 
 .sc-menu-item:hover,
 .sc-menu-item[data-highlighted] {
-  background: var(--sc-hover);
+  background: var(--sc-menu-hover);
 }
 
 .sc-menu-item[data-active='true'] {
@@ -580,7 +580,7 @@
   right: 6px;
   height: 2px;
   border-radius: 999px;
-  background: var(--sc-accent);
+  background: var(--sc-text);
   pointer-events: none;
   z-index: 2;
 }

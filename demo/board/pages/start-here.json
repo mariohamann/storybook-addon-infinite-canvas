@@ -230,7 +230,7 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Review live via Expose, ngrok, Ona, or Amp — and let agents help through CLI & MCP."
+                  "text": "Review live via Expose, ngrok, Live Share, or Ona — and let agents help via CLI & MCP."
                 }
               ]
             }

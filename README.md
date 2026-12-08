@@ -181,7 +181,7 @@ Set `CANVAS_BOARD_PATH` to match your Storybook board. Legacy single-file v1 boa
 
 Real-time multiplayer (live cursors, spotlighting, TipTap/Yjs Markdown specs, and live agent loops) runs on top of `storybook dev`, while `storybook build` is read-only.
 
-Want to jam on a board with teammates and an AI agent at the same time? Run Storybook in a cloud dev environment like [Ona](https://ona.com/) or [Amp](https://ampcode.com/), or share your local server through an authenticated tunnel like [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/). Pass allowed tunnel origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options:
+Want to jam on a board with teammates and an AI agent at the same time? Share your local server through an authenticated tunnel like [Expose](https://expose.dev/), [ngrok](https://ngrok.com/), or [VS Code Live Share](https://visualstudio.microsoft.com/services/live-share/) (shared server), or run Storybook in a cloud dev environment like [Amp](https://ampcode.com/) or [Ona](https://ona.com/). Pass allowed tunnel origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options:
 
 ```sh
 CANVAS_ALLOWED_ORIGIN="https://*.sharedwithexpose.com,https://*.ngrok-free.dev,https://*.ngrok-free.app" pnpm storybook

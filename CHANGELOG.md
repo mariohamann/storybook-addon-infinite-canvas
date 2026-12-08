@@ -1,0 +1,13 @@
+# storybook-addon-infinite-canvas
+
+## 0.1.0
+
+### Minor Changes
+
+- Initial public release of **Infinite Canvas** for Storybook 11 (`@storybook/react-vite`):
+  - Collaborative tldraw whiteboard powered by live Storybook story iframes with a bounded LRU/LOD iframe pool.
+  - Per-page Git-friendly board storage (`board.json` + `pages/*.json`) with automatic forward-only startup migrations and host-less story URLs.
+  - Collaborative Markdown spec cards backed by TipTap + Yjs and `.md` files in Git.
+  - Anchored comment threads (including quoted Spec highlights), presence, spotlighting, and deep links (`?canvasPage=`, `?canvasNode=`, `?canvasThread=`).
+  - Zero-tldraw static builds (`storybook build`) with Playwright light/dark SVG export (`playwright` | `fallback` | `skip`).
+  - CLI (`infinite-canvas`), stdio MCP server (`infinite-canvas-mcp` with `canvas://reference`), and installable agent skill (`skills/infinite-canvas`).

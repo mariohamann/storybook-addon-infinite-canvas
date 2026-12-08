@@ -4,7 +4,7 @@ Bring your Storybook components onto a shared whiteboard — **powered by real, 
 
 Infinite Canvas adds a collaborative [tldraw](https://tldraw.dev/) canvas right inside Storybook. Lay out interactive story variants side by side, sketch ideas, write Markdown specs that live in Git, and review everything together with teammates and AI agents.
 
-**[Try the live demo →](https://mariohamann.github.io/storybook-addon-infinite-canvas/)**
+**[Try the live demo →](https://storybook-infinite-canvas.mariohamann.com/)**
 
 ![Infinite Canvas running inside Storybook with live component stories, Markdown specs, sticky notes, and threaded comments](./assets/preview.png)
 

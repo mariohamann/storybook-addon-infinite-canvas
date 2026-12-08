@@ -2,6 +2,33 @@
 <link rel="stylesheet" href="https://webawesome.com/dist/styles/utilities.css" />
 <script type="module" src="https://webawesome.com/dist/webawesome.loader.js"></script>
 <style>
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  .sbdocs-wrapper,
+  .sbdocs-content {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .sbdocs-content .docblock-source {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sbdocs-content .docblock-source > div {
+    max-width: 100%;
+    overflow-x: auto !important;
+  }
+  .sbdocs-content .docblock-source pre {
+    max-width: 100%;
+    overflow-x: auto !important;
+  }
+  .sbdocs-content img {
+    max-width: 100%;
+    height: auto;
+  }
   .wa-saas-stage {
     box-sizing: border-box;
     min-height: 100vh;

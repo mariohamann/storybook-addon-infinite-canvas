@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { SpecDocumentEditor } from '../../src/editor/SpecDocumentEditor.tsx';
 import { SpecCommentContext } from '../../src/shell/ExpandedOverlay.tsx';
-import { ScTooltipProvider } from '../../src/ui/primitives.tsx';
+import { IcTooltipProvider } from '../../src/ui/primitives.tsx';
 
 class MockWebSocket {
   static OPEN = 1;
@@ -58,7 +58,7 @@ describe('SpecDocumentEditor (TipTap v3 + Yjs)', () => {
 
     try {
       render(
-        <ScTooltipProvider>
+        <IcTooltipProvider>
           <SpecCommentContext.Provider
             value={{
               comments: [
@@ -89,7 +89,7 @@ describe('SpecDocumentEditor (TipTap v3 + Yjs)', () => {
               onCollaboratorsChange={onCollaboratorsChange}
             />
           </SpecCommentContext.Provider>
-        </ScTooltipProvider>,
+        </IcTooltipProvider>,
       );
 
       // Formatting toolbar renders once TipTap mounts

@@ -1,5 +1,5 @@
-/* Stories Canvas — Modular UI Styles Entry Point
- * Scoped under .sc-shell so styles never leak into user stories.
+/* Infinite Canvas — Modular UI Styles Entry Point
+ * Scoped under .ic-shell so styles never leak into user stories.
  */
 @import './tokens.css';
 @import './controls.css';

@@ -19,7 +19,7 @@ import { CheckIcon, ChevronRightIcon } from '@storybook/icons';
 
 const PortalContainerContext = createContext<HTMLElement | null>(null);
 
-export const ScPortalProvider = PortalContainerContext.Provider;
+export const IcPortalProvider = PortalContainerContext.Provider;
 
 export function usePortalContainer(): HTMLElement | undefined {
   return useContext(PortalContainerContext) ?? undefined;
@@ -29,7 +29,7 @@ export function stopCanvasEvent(event: { stopPropagation: () => void }) {
   event.stopPropagation();
 }
 
-export interface ScButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface IcButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'ghost' | 'primary' | 'subtle' | 'danger' | 'danger-solid';
   size?: 'md' | 'sm';
   iconOnly?: boolean;
@@ -39,7 +39,7 @@ export interface ScButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   shortcut?: string;
 }
 
-export const ScButton = forwardRef<HTMLButtonElement, ScButtonProps>(function ScButton(
+export const IcButton = forwardRef<HTMLButtonElement, IcButtonProps>(function IcButton(
   {
     variant = 'ghost',
     size = 'md',
@@ -55,11 +55,11 @@ export const ScButton = forwardRef<HTMLButtonElement, ScButtonProps>(function Sc
   ref,
 ) {
   const classes = [
-    'sc-btn',
-    variant !== 'ghost' ? `sc-btn--${variant}` : '',
-    size === 'sm' ? 'sc-btn--sm' : '',
-    iconOnly ? 'sc-btn--icon' : '',
-    softActive ? 'sc-btn--soft-active' : '',
+    'ic-btn',
+    variant !== 'ghost' ? `ic-btn--${variant}` : '',
+    size === 'sm' ? 'ic-btn--sm' : '',
+    iconOnly ? 'ic-btn--icon' : '',
+    softActive ? 'ic-btn--soft-active' : '',
     className,
   ]
     .filter(Boolean)
@@ -77,13 +77,13 @@ export const ScButton = forwardRef<HTMLButtonElement, ScButtonProps>(function Sc
 
   if (!tooltip) return button;
   return (
-    <ScTooltip label={tooltip} shortcut={shortcut}>
+    <IcTooltip label={tooltip} shortcut={shortcut}>
       {button}
-    </ScTooltip>
+    </IcTooltip>
   );
 });
 
-export function ScTooltipProvider({ children }: { children: ReactNode }) {
+export function IcTooltipProvider({ children }: { children: ReactNode }) {
   return (
     <RadixTooltip.Provider delayDuration={350} skipDelayDuration={120}>
       {children}
@@ -91,7 +91,7 @@ export function ScTooltipProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function ScTooltip({
+export function IcTooltip({
   label,
   shortcut,
   children,
@@ -108,26 +108,26 @@ export function ScTooltip({
       <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
       <RadixTooltip.Portal container={container}>
         <RadixTooltip.Content
-          className="sc-tooltip-content"
+          className="ic-tooltip-content"
           side={side}
           sideOffset={6}
           collisionPadding={8}
         >
           <span>{label}</span>
-          {shortcut && <span className="sc-tooltip-kbd">{shortcut}</span>}
-          <RadixTooltip.Arrow className="sc-tooltip-arrow" width={10} height={5} />
+          {shortcut && <span className="ic-tooltip-kbd">{shortcut}</span>}
+          <RadixTooltip.Arrow className="ic-tooltip-arrow" width={10} height={5} />
         </RadixTooltip.Content>
       </RadixTooltip.Portal>
     </RadixTooltip.Root>
   );
 }
 
-export const ScDropdownMenu = RadixDropdownMenu.Root;
-export const ScDropdownMenuTrigger = RadixDropdownMenu.Trigger;
-export const ScDropdownMenuSub = RadixDropdownMenu.Sub;
-export const ScDropdownMenuRadioGroup = RadixDropdownMenu.RadioGroup;
+export const IcDropdownMenu = RadixDropdownMenu.Root;
+export const IcDropdownMenuTrigger = RadixDropdownMenu.Trigger;
+export const IcDropdownMenuSub = RadixDropdownMenu.Sub;
+export const IcDropdownMenuRadioGroup = RadixDropdownMenu.RadioGroup;
 
-export function ScDropdownMenuContent({
+export function IcDropdownMenuContent({
   className = '',
   sideOffset = 6,
   collisionPadding = 10,
@@ -137,7 +137,7 @@ export function ScDropdownMenuContent({
   return (
     <RadixDropdownMenu.Portal container={container}>
       <RadixDropdownMenu.Content
-        className={`sc-menu-content ${className}`.trim()}
+        className={`ic-menu-content ${className}`.trim()}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         onPointerDown={stopCanvasEvent}
@@ -148,7 +148,7 @@ export function ScDropdownMenuContent({
   );
 }
 
-export function ScDropdownMenuSubContent({
+export function IcDropdownMenuSubContent({
   className = '',
   sideOffset = 4,
   collisionPadding = 10,
@@ -158,7 +158,7 @@ export function ScDropdownMenuSubContent({
   return (
     <RadixDropdownMenu.Portal container={container}>
       <RadixDropdownMenu.SubContent
-        className={`sc-menu-content ${className}`.trim()}
+        className={`ic-menu-content ${className}`.trim()}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         onPointerDown={stopCanvasEvent}
@@ -169,13 +169,13 @@ export function ScDropdownMenuSubContent({
   );
 }
 
-export function ScDropdownMenuSubTrigger({
+export function IcDropdownMenuSubTrigger({
   children,
   className = '',
   ...props
 }: ComponentPropsWithoutRef<typeof RadixDropdownMenu.SubTrigger>) {
   return (
-    <RadixDropdownMenu.SubTrigger className={`sc-menu-item ${className}`.trim()} {...props}>
+    <RadixDropdownMenu.SubTrigger className={`ic-menu-item ${className}`.trim()} {...props}>
       {children}
       <span style={{ marginLeft: 'auto', display: 'inline-flex', opacity: 0.6 }}>
         <ChevronRightIcon size={12} />
@@ -184,7 +184,7 @@ export function ScDropdownMenuSubTrigger({
   );
 }
 
-export function ScDropdownMenuItem({
+export function IcDropdownMenuItem({
   danger = false,
   shortcut,
   children,
@@ -196,16 +196,16 @@ export function ScDropdownMenuItem({
 }) {
   return (
     <RadixDropdownMenu.Item
-      className={`sc-menu-item ${danger ? 'sc-menu-item--danger' : ''} ${className}`.trim()}
+      className={`ic-menu-item ${danger ? 'ic-menu-item--danger' : ''} ${className}`.trim()}
       {...props}
     >
       {children}
-      {shortcut && <span className="sc-menu-shortcut">{shortcut}</span>}
+      {shortcut && <span className="ic-menu-shortcut">{shortcut}</span>}
     </RadixDropdownMenu.Item>
   );
 }
 
-export function ScDropdownMenuCheckboxItem({
+export function IcDropdownMenuCheckboxItem({
   checked,
   shortcut,
   children,
@@ -217,24 +217,24 @@ export function ScDropdownMenuCheckboxItem({
   return (
     <RadixDropdownMenu.CheckboxItem
       checked={checked}
-      className={`sc-menu-item ${className}`.trim()}
+      className={`ic-menu-item ${className}`.trim()}
       {...props}
     >
-      <span className="sc-menu-check">{checked ? <CheckIcon size={12} /> : null}</span>
+      <span className="ic-menu-check">{checked ? <CheckIcon size={12} /> : null}</span>
       <span>{children}</span>
-      {shortcut && <span className="sc-menu-shortcut">{shortcut}</span>}
+      {shortcut && <span className="ic-menu-shortcut">{shortcut}</span>}
     </RadixDropdownMenu.CheckboxItem>
   );
 }
 
-export function ScDropdownMenuRadioItem({
+export function IcDropdownMenuRadioItem({
   children,
   className = '',
   ...props
 }: ComponentPropsWithoutRef<typeof RadixDropdownMenu.RadioItem>) {
   return (
-    <RadixDropdownMenu.RadioItem className={`sc-menu-item ${className}`.trim()} {...props}>
-      <span className="sc-menu-check">
+    <RadixDropdownMenu.RadioItem className={`ic-menu-item ${className}`.trim()} {...props}>
+      <span className="ic-menu-check">
         <RadixDropdownMenu.ItemIndicator>
           <CheckIcon size={12} />
         </RadixDropdownMenu.ItemIndicator>
@@ -244,21 +244,21 @@ export function ScDropdownMenuRadioItem({
   );
 }
 
-export function ScDropdownMenuLabel({
+export function IcDropdownMenuLabel({
   className = '',
   ...props
 }: ComponentPropsWithoutRef<typeof RadixDropdownMenu.Label>) {
-  return <RadixDropdownMenu.Label className={`sc-menu-label ${className}`.trim()} {...props} />;
+  return <RadixDropdownMenu.Label className={`ic-menu-label ${className}`.trim()} {...props} />;
 }
 
-export function ScDropdownMenuSeparator() {
-  return <RadixDropdownMenu.Separator className="sc-menu-sep" />;
+export function IcDropdownMenuSeparator() {
+  return <RadixDropdownMenu.Separator className="ic-menu-sep" />;
 }
 
-export const ScPopover = RadixPopover.Root;
-export const ScPopoverTrigger = RadixPopover.Trigger;
+export const IcPopover = RadixPopover.Root;
+export const IcPopoverTrigger = RadixPopover.Trigger;
 
-export function ScPopoverContent({
+export function IcPopoverContent({
   className = '',
   sideOffset = 6,
   collisionPadding = 10,
@@ -268,7 +268,7 @@ export function ScPopoverContent({
   return (
     <RadixPopover.Portal container={container}>
       <RadixPopover.Content
-        className={`sc-popover-content ${className}`.trim()}
+        className={`ic-popover-content ${className}`.trim()}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         onPointerDown={stopCanvasEvent}
@@ -279,32 +279,32 @@ export function ScPopoverContent({
   );
 }
 
-export const ScTabs = RadixTabs.Root;
-export const ScTabsContent = RadixTabs.Content;
+export const IcTabs = RadixTabs.Root;
+export const IcTabsContent = RadixTabs.Content;
 
-export function ScTabsList({
+export function IcTabsList({
   className = '',
   ...props
 }: ComponentPropsWithoutRef<typeof RadixTabs.List>) {
-  return <RadixTabs.List className={`sc-tabs-list ${className}`.trim()} {...props} />;
+  return <RadixTabs.List className={`ic-tabs-list ${className}`.trim()} {...props} />;
 }
 
-export function ScTabsTrigger({
+export function IcTabsTrigger({
   className = '',
   ...props
 }: ComponentPropsWithoutRef<typeof RadixTabs.Trigger>) {
-  return <RadixTabs.Trigger className={`sc-tabs-trigger ${className}`.trim()} {...props} />;
+  return <RadixTabs.Trigger className={`ic-tabs-trigger ${className}`.trim()} {...props} />;
 }
 
-export const ScCollapsible = RadixCollapsible.Root;
-export const ScCollapsibleTrigger = RadixCollapsible.Trigger;
-export const ScCollapsibleContent = RadixCollapsible.Content;
+export const IcCollapsible = RadixCollapsible.Root;
+export const IcCollapsibleTrigger = RadixCollapsible.Trigger;
+export const IcCollapsibleContent = RadixCollapsible.Content;
 
-export const ScDialog = RadixDialog.Root;
-export const ScDialogTitle = RadixDialog.Title;
-export const ScDialogClose = RadixDialog.Close;
+export const IcDialog = RadixDialog.Root;
+export const IcDialogTitle = RadixDialog.Title;
+export const IcDialogClose = RadixDialog.Close;
 
-export function ScDialogContent({
+export function IcDialogContent({
   className = '',
   children,
   ...props
@@ -312,9 +312,9 @@ export function ScDialogContent({
   const container = usePortalContainer();
   return (
     <RadixDialog.Portal container={container}>
-      <RadixDialog.Overlay className="sc-dialog-overlay" onPointerDown={stopCanvasEvent} />
+      <RadixDialog.Overlay className="ic-dialog-overlay" onPointerDown={stopCanvasEvent} />
       <RadixDialog.Content
-        className={`sc-dialog-content ${className}`.trim()}
+        className={`ic-dialog-content ${className}`.trim()}
         onPointerDown={stopCanvasEvent}
         onWheel={stopCanvasEvent}
         {...props}
@@ -325,7 +325,7 @@ export function ScDialogContent({
   );
 }
 
-export function ScSlider({
+export function IcSlider({
   value,
   min = 0,
   max = 100,
@@ -342,7 +342,7 @@ export function ScSlider({
 }) {
   return (
     <RadixSlider.Root
-      className="sc-slider-root"
+      className="ic-slider-root"
       value={[value]}
       min={min}
       max={max}
@@ -351,15 +351,15 @@ export function ScSlider({
         if (typeof next === 'number') onValueChange(next);
       }}
     >
-      <RadixSlider.Track className="sc-slider-track">
-        <RadixSlider.Range className="sc-slider-range" />
+      <RadixSlider.Track className="ic-slider-track">
+        <RadixSlider.Range className="ic-slider-range" />
       </RadixSlider.Track>
-      <RadixSlider.Thumb className="sc-slider-thumb" aria-label={ariaLabel} />
+      <RadixSlider.Thumb className="ic-slider-thumb" aria-label={ariaLabel} />
     </RadixSlider.Root>
   );
 }
 
-export function ScNumberField({
+export function IcNumberField({
   prefix,
   value,
   min,
@@ -377,10 +377,10 @@ export function ScNumberField({
   ariaLabel: string;
 }) {
   return (
-    <label className="sc-num-field">
-      <span className="sc-num-prefix">{prefix}</span>
+    <label className="ic-num-field">
+      <span className="ic-num-prefix">{prefix}</span>
       <input
-        className="sc-num-input"
+        className="ic-num-input"
         type="number"
         aria-label={ariaLabel}
         value={Math.round(value)}

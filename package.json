@@ -1,5 +1,5 @@
 {
-  "name": "storybook-addon-stories-canvas",
+  "name": "storybook-addon-infinite-canvas",
   "version": "0.1.0",
   "description": "Arrange, annotate, and review live Storybook stories on a collaborative tldraw canvas with CLI, MCP, and agent skills.",
   "author": "mariohamann",
@@ -11,11 +11,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/mariohamann/storybook-addon-stories-canvas"
+    "url": "https://github.com/mariohamann/storybook-addon-infinite-canvas"
   },
-  "homepage": "https://github.com/mariohamann/storybook-addon-stories-canvas#readme",
+  "homepage": "https://github.com/mariohamann/storybook-addon-infinite-canvas#readme",
   "bugs": {
-    "url": "https://github.com/mariohamann/storybook-addon-stories-canvas/issues"
+    "url": "https://github.com/mariohamann/storybook-addon-infinite-canvas/issues"
   },
   "keywords": [
     "storybook-addon",
@@ -28,8 +28,8 @@
     "ai"
   ],
   "storybook": {
-    "displayName": "Stories Canvas",
-    "icon": "https://raw.githubusercontent.com/mariohamann/storybook-addon-stories-canvas/main/assets/icon.png",
+    "displayName": "Infinite Canvas",
+    "icon": "https://raw.githubusercontent.com/mariohamann/storybook-addon-infinite-canvas/main/assets/icon.png",
     "supportedFrameworks": [
       "react"
     ]
@@ -78,8 +78,8 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "stories-canvas": "./dist/canvas-cli.js",
-    "stories-canvas-mcp": "./dist/canvas-mcp.js"
+    "infinite-canvas": "./dist/canvas-cli.js",
+    "infinite-canvas-mcp": "./dist/canvas-mcp.js"
   },
   "scripts": {
     "build": "tsc --project tsconfig.json && node -e \"import('node:fs').then(fs => { fs.mkdirSync('dist/ui', { recursive: true }); for (const file of fs.readdirSync('src/ui')) { if (file.endsWith('.css')) fs.copyFileSync('src/ui/' + file, 'dist/ui/' + file); } fs.chmodSync('dist/canvas-cli.js', 0o755); fs.chmodSync('dist/canvas-mcp.js', 0o755); })\"",

@@ -129,10 +129,10 @@ export function measureFittedHeight(
   shape: TLShape,
   isStoryEmbed: (url: string) => boolean,
 ): number | null {
-  const selector = `[data-sc-shape-id="${escapeAttrValue(shape.id)}"]`;
+  const selector = `[data-ic-shape-id="${escapeAttrValue(shape.id)}"]`;
 
   if ((shape.type as string) === 'spec') {
-    const body = document.querySelector<HTMLElement>(`${selector} .sc-card-frame-body--spec`);
+    const body = document.querySelector<HTMLElement>(`${selector} .ic-card-frame-body--spec`);
     if (body) {
       const style = window.getComputedStyle(body);
       const padBottom = Number.parseFloat(style.paddingBottom) || 24;

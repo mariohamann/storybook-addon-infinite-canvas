@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { agentSocketPath } from './agent-server.ts';
 
 export function resolveCanvasBoardPath() {
-  return resolve(process.env.CANVAS_BOARD_PATH ?? 'boards/stories-canvas.json');
+  return resolve(process.env.CANVAS_BOARD_PATH ?? 'boards/infinite-canvas.json');
 }
 
 export async function requestCanvas(command: Record<string, unknown>) {

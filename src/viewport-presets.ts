@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export const VIEWPORTS_EVENT = 'stories-canvas/viewports';
-export const VIEWPORTS_REQUEST_EVENT = 'stories-canvas/viewports-request';
+export const VIEWPORTS_EVENT = 'infinite-canvas/viewports';
+export const VIEWPORTS_REQUEST_EVENT = 'infinite-canvas/viewports-request';
 
 export type ViewportDeviceType = 'mobile' | 'tablet' | 'desktop' | 'other';
 

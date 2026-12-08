@@ -159,7 +159,7 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     const cli = fileURLToPath(new URL('../src/canvas-cli.ts', import.meta.url));
     const env = { ...process.env, CANVAS_BOARD_PATH: boardPath };
     const helpOut = await run(process.execPath, [cli, 'help'], { env });
-    assert.match(helpOut.stdout, /Usage: stories-canvas/);
+    assert.match(helpOut.stdout, /Usage: infinite-canvas/);
     await assert.rejects(run(process.execPath, [cli, 'unknown-cmd'], { env }));
     await run(process.execPath, [cli, 'pages'], { env });
     await run(process.execPath, [cli, 'frames'], { env });

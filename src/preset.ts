@@ -6,7 +6,7 @@ import type { StaticExportMode } from './static-types.ts';
 import { canvasCollaboration } from './sync-plugin.ts';
 import { originPatternsToAllowedHosts, parseAllowedOrigins } from './sync-socket.ts';
 
-export interface StoriesCanvasAddonOptions {
+export interface InfiniteCanvasAddonOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
   boardPath?: string;
   /** Directory where Markdown spec files are stored in the repo. Defaults to `<boardDir>/specs`. Overridden by `CANVAS_SPECS_DIR`. */
@@ -85,7 +85,7 @@ function hasPlugin(plugins: PluginOption[] | undefined, name: string): boolean {
   return false;
 }
 
-function resolveConfiguredAllowedOrigins(options: StoriesCanvasAddonOptions): string[] {
+function resolveConfiguredAllowedOrigins(options: InfiniteCanvasAddonOptions): string[] {
   return parseAllowedOrigins([
     ...(options.allowedOrigins ?? []),
     ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
@@ -95,7 +95,7 @@ function resolveConfiguredAllowedOrigins(options: StoriesCanvasAddonOptions): st
 
 export function core(
   baseCore: Record<string, unknown> = {},
-  options: StoriesCanvasAddonOptions = {},
+  options: InfiniteCanvasAddonOptions = {},
 ): Record<string, unknown> {
   const derivedAllowedHosts = originPatternsToAllowedHosts(
     resolveConfiguredAllowedOrigins(options),
@@ -117,7 +117,7 @@ export function managerEntries(entries: string[] = []): string[] {
 
 export function stories(
   entries: unknown[] = [],
-  options: StoriesCanvasAddonOptions = {},
+  options: InfiniteCanvasAddonOptions = {},
 ): unknown[] {
   if (options.defaultStory === false) return entries;
   return [...entries, defaultStoryEntry];
@@ -125,10 +125,10 @@ export function stories(
 
 export async function viteFinal(
   config: InlineConfig,
-  options: StoriesCanvasAddonOptions = {},
+  options: InfiniteCanvasAddonOptions = {},
 ): Promise<InlineConfig> {
   const configuredPath =
-    process.env.CANVAS_BOARD_PATH ?? options.boardPath ?? 'boards/stories-canvas.json';
+    process.env.CANVAS_BOARD_PATH ?? options.boardPath ?? 'boards/infinite-canvas.json';
   const resolvedBoardPath = resolve(process.cwd(), configuredPath);
   const configuredSpecsDir = process.env.CANVAS_SPECS_DIR ?? options.specsDir;
   const resolvedSpecsDir = configuredSpecsDir
@@ -152,7 +152,7 @@ export async function viteFinal(
   const existingOptimizeInclude = config.optimizeDeps?.include ?? [];
   const existingAllow = config.server?.fs?.allow ?? [process.cwd()];
   const plugins: PluginOption[] = [...(config.plugins ?? [])];
-  if (!hasPlugin(plugins, 'stories-canvas-collaboration')) {
+  if (!hasPlugin(plugins, 'infinite-canvas-collaboration')) {
     plugins.push(
       canvasCollaboration({
         boardPath: resolvedBoardPath,
@@ -162,7 +162,7 @@ export async function viteFinal(
       }),
     );
   }
-  if (!hasPlugin(plugins, 'stories-canvas-static-build')) {
+  if (!hasPlugin(plugins, 'infinite-canvas-static-build')) {
     plugins.push(canvasStaticBuild(resolvedBoardPath, resolvedSpecsDir, options.staticExport));
   }
   return {

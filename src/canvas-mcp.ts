@@ -4,14 +4,14 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { requestCanvas } from './agent-client.ts';
 
-const server = new McpServer({ name: 'stories-canvas', version: '0.1.0' });
+const server = new McpServer({ name: 'infinite-canvas', version: '0.1.0' });
 const position = { x: z.number(), y: z.number() };
 const size = { width: z.number().positive(), height: z.number().positive() };
 
 server.registerTool(
   'canvas_list',
   {
-    description: 'List pages, story frames, or comment threads in the active Stories Canvas.',
+    description: 'List pages, story frames, or comment threads in the active Infinite Canvas.',
     inputSchema: { view: z.enum(['pages', 'frames', 'comments']) },
     annotations: { readOnlyHint: true },
   },

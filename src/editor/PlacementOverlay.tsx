@@ -67,7 +67,7 @@ export function PlacementOverlay({
     <>
       {placingSpec && (
         <div
-          className="sc-placement-layer"
+          className="ic-placement-layer"
           aria-label="Click on canvas to place Spec"
           onPointerMove={(event) => setCursorPos({ x: event.clientX, y: event.clientY })}
           onPointerDown={(event) => {
@@ -84,7 +84,7 @@ export function PlacementOverlay({
       )}
       {placingSpec && cursorPos && (
         <div
-          className="sc-ghost-preview"
+          className="ic-ghost-preview"
           style={{
             left: cursorPos.x,
             top: cursorPos.y,
@@ -105,7 +105,7 @@ export function PlacementOverlay({
       )}
       {!placingSpec && currentToolId === 'note' && cursorPos && (
         <div
-          className="sc-ghost-preview tl-note__container"
+          className="ic-ghost-preview tl-note__container"
           style={{
             left: cursorPos.x,
             top: cursorPos.y,
@@ -120,17 +120,17 @@ export function PlacementOverlay({
       )}
       {minimapVisible && (
         <div
-          className="sc-interactive"
+          className="ic-interactive"
           style={{
             position: 'fixed',
-            right: commentsOpen ? 'calc(var(--sc-drawer-w) + 20px)' : 12,
+            right: commentsOpen ? 'calc(var(--ic-drawer-w) + 20px)' : 12,
             bottom: 56,
             zIndex: 355,
-            borderRadius: 'var(--sc-radius-md)',
-            border: '1px solid var(--sc-border)',
+            borderRadius: 'var(--ic-radius-md)',
+            border: '1px solid var(--ic-border)',
             overflow: 'hidden',
-            boxShadow: 'var(--sc-shadow-pill)',
-            background: 'var(--sc-bar-bg)',
+            boxShadow: 'var(--ic-shadow-pill)',
+            background: 'var(--ic-bar-bg)',
           }}
         >
           <DefaultMinimap />

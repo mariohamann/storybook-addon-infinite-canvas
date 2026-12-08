@@ -3,13 +3,13 @@ import test from 'node:test';
 import { createCanvasLayoutCustomisations, isCanvasStory } from '../src/manager-layout.ts';
 import { canvasStoryParameters } from '../src/story-config.ts';
 
-test('isCanvasStory matches built-in IDs, stories-canvas tags, and dynamically discovered IDs', () => {
+test('isCanvasStory matches built-in IDs, infinite-canvas tags, and dynamically discovered IDs', () => {
   assert.equal(isCanvasStory({ storyId: 'workspace-canvas--board' }), true);
-  assert.equal(isCanvasStory({ storyId: 'stories-canvas--board' }), true);
+  assert.equal(isCanvasStory({ storyId: 'infinite-canvas--board' }), true);
   assert.equal(
     isCanvasStory({
       storyId: 'overview-canvas--board',
-      index: { 'overview-canvas--board': { tags: ['stories-canvas'] } },
+      index: { 'overview-canvas--board': { tags: ['infinite-canvas'] } },
     }),
     true,
   );

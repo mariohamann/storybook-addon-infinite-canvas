@@ -12,12 +12,12 @@ import {
 import { t } from 'ttag';
 import { SectionIcon } from '../ui/icons.tsx';
 import {
-  ScButton,
-  ScDropdownMenu,
-  ScDropdownMenuCheckboxItem,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuTrigger,
+  IcButton,
+  IcDropdownMenu,
+  IcDropdownMenuCheckboxItem,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuTrigger,
 } from '../ui/primitives.tsx';
 
 function TlIcon({ icon }: { icon: TLUiIconType }) {
@@ -123,11 +123,11 @@ export function EditorToolbar({
     : lastDrawTool;
 
   return (
-    <div className="sc-toolbar-stack">
+    <div className="ic-toolbar-stack">
       {/* Stacked FigJam-style contextual drawing sub-bar */}
       {isDrawActive && (
-        <div className="sc-pill sc-subtoolbar" role="toolbar" aria-label={t`Drawing options`}>
-          <ScButton
+        <div className="ic-pill ic-subtoolbar" role="toolbar" aria-label={t`Drawing options`}>
+          <IcButton
             iconOnly
             softActive
             active={currentToolId === 'draw'}
@@ -140,8 +140,8 @@ export function EditorToolbar({
             }}
           >
             <TlIcon icon="tool-pencil" />
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             iconOnly
             softActive
             active={currentToolId === 'highlight'}
@@ -154,8 +154,8 @@ export function EditorToolbar({
             }}
           >
             <TlIcon icon="tool-highlight" />
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             iconOnly
             softActive
             active={currentToolId === 'eraser'}
@@ -168,13 +168,13 @@ export function EditorToolbar({
             }}
           >
             <TlIcon icon="tool-eraser" />
-          </ScButton>
+          </IcButton>
 
           {currentToolId !== 'eraser' && (
             <>
-              <div className="sc-sep-v" />
+              <div className="ic-sep-v" />
               {DRAW_SIZES.map((sz) => (
-                <ScButton
+                <IcButton
                   key={sz.id}
                   size="sm"
                   softActive
@@ -183,9 +183,9 @@ export function EditorToolbar({
                   onClick={() => editor.setStyleForNextShapes(DefaultSizeStyle, sz.id)}
                 >
                   {sz.short}
-                </ScButton>
+                </IcButton>
               ))}
-              <div className="sc-sep-v" />
+              <div className="ic-sep-v" />
               <div
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0 4px' }}
               >
@@ -193,7 +193,7 @@ export function EditorToolbar({
                   <button
                     key={swatch.id}
                     type="button"
-                    className="sc-sub-swatch"
+                    className="ic-sub-swatch"
                     title={swatch.label}
                     aria-label={swatch.label}
                     data-active={currentColor === swatch.id ? 'true' : undefined}
@@ -208,9 +208,9 @@ export function EditorToolbar({
       )}
 
       {/* Main FigJam-style bottom pill */}
-      <div className="sc-pill sc-toolbar-pill" role="toolbar" aria-label={t`Board tools`}>
+      <div className="ic-pill ic-toolbar-pill" role="toolbar" aria-label={t`Board tools`}>
         {/* Group 1: Move (V), Hand (H), Laser (K) */}
-        <ScButton
+        <IcButton
           iconOnly
           active={currentToolId === 'select'}
           aria-label={t`Select tool`}
@@ -219,8 +219,8 @@ export function EditorToolbar({
           onClick={() => selectTool('select')}
         >
           <TlIcon icon="tool-pointer" />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           active={currentToolId === 'hand'}
           aria-label={t`Hand tool`}
@@ -229,8 +229,8 @@ export function EditorToolbar({
           onClick={() => selectTool('hand')}
         >
           <TlIcon icon="tool-hand" />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           active={currentToolId === 'laser'}
           aria-label={t`Laser pointer`}
@@ -239,12 +239,12 @@ export function EditorToolbar({
           onClick={() => selectTool('laser')}
         >
           <TlIcon icon="tool-laser" />
-        </ScButton>
+        </IcButton>
 
-        <div className="sc-sep-v" />
+        <div className="ic-sep-v" />
 
         {/* Group 2: Draw (M), Sticky Note (S), Shapes (R/O), Connector (⇧C / L) */}
-        <ScButton
+        <IcButton
           iconOnly
           active={isDrawActive}
           aria-label={t`Draw`}
@@ -261,9 +261,9 @@ export function EditorToolbar({
                   : 'tool-pencil'
             }
           />
-        </ScButton>
+        </IcButton>
 
-        <ScButton
+        <IcButton
           iconOnly
           active={currentToolId === 'note'}
           aria-label={t`Sticky note`}
@@ -272,10 +272,10 @@ export function EditorToolbar({
           onClick={() => selectTool('note')}
         >
           <TlIcon icon="tool-note" />
-        </ScButton>
+        </IcButton>
 
-        <div className="sc-tool-group">
-          <ScButton
+        <div className="ic-tool-group">
+          <IcButton
             iconOnly
             active={isShapeActive}
             aria-label={t`Shape tool`}
@@ -284,16 +284,16 @@ export function EditorToolbar({
             onClick={() => selectTool(lastShapeTool)}
           >
             <TlIcon icon={activeShapeIcon} />
-          </ScButton>
-          <ScDropdownMenu>
-            <ScDropdownMenuTrigger asChild>
-              <ScButton className="sc-tool-chevron" aria-label={t`More shapes`}>
+          </IcButton>
+          <IcDropdownMenu>
+            <IcDropdownMenuTrigger asChild>
+              <IcButton className="ic-tool-chevron" aria-label={t`More shapes`}>
                 <ChevronDownIcon size={9} />
-              </ScButton>
-            </ScDropdownMenuTrigger>
-            <ScDropdownMenuContent side="top" align="center">
+              </IcButton>
+            </IcDropdownMenuTrigger>
+            <IcDropdownMenuContent side="top" align="center">
               {GEO_SHAPES.map((shape) => (
-                <ScDropdownMenuItem
+                <IcDropdownMenuItem
                   key={shape.id}
                   shortcut={shape.shortcut}
                   onSelect={() => {
@@ -303,14 +303,14 @@ export function EditorToolbar({
                 >
                   <TlIcon icon={shape.icon} />
                   <span>{shape.label}</span>
-                </ScDropdownMenuItem>
+                </IcDropdownMenuItem>
               ))}
-            </ScDropdownMenuContent>
-          </ScDropdownMenu>
+            </IcDropdownMenuContent>
+          </IcDropdownMenu>
         </div>
 
-        <div className="sc-tool-group">
-          <ScButton
+        <div className="ic-tool-group">
+          <IcButton
             iconOnly
             active={isConnectorActive}
             aria-label={activeConnectorTool === 'line' ? t`Line` : t`Connector`}
@@ -319,15 +319,15 @@ export function EditorToolbar({
             onClick={() => selectTool(activeConnectorTool)}
           >
             <TlIcon icon={activeConnectorTool === 'line' ? 'tool-line' : 'tool-arrow'} />
-          </ScButton>
-          <ScDropdownMenu>
-            <ScDropdownMenuTrigger asChild>
-              <ScButton className="sc-tool-chevron" aria-label={t`More connector tools`}>
+          </IcButton>
+          <IcDropdownMenu>
+            <IcDropdownMenuTrigger asChild>
+              <IcButton className="ic-tool-chevron" aria-label={t`More connector tools`}>
                 <ChevronDownIcon size={9} />
-              </ScButton>
-            </ScDropdownMenuTrigger>
-            <ScDropdownMenuContent side="top" align="start">
-              <ScDropdownMenuCheckboxItem
+              </IcButton>
+            </IcDropdownMenuTrigger>
+            <IcDropdownMenuContent side="top" align="start">
+              <IcDropdownMenuCheckboxItem
                 checked={currentToolId === 'arrow'}
                 shortcut="⇧C"
                 onSelect={() => {
@@ -338,8 +338,8 @@ export function EditorToolbar({
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <TlIcon icon="tool-arrow" /> {t`Connector arrow`}
                 </span>
-              </ScDropdownMenuCheckboxItem>
-              <ScDropdownMenuCheckboxItem
+              </IcDropdownMenuCheckboxItem>
+              <IcDropdownMenuCheckboxItem
                 checked={currentToolId === 'line'}
                 shortcut="L"
                 onSelect={() => {
@@ -350,15 +350,15 @@ export function EditorToolbar({
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <TlIcon icon="tool-line" /> {t`Line`}
                 </span>
-              </ScDropdownMenuCheckboxItem>
-            </ScDropdownMenuContent>
-          </ScDropdownMenu>
+              </IcDropdownMenuCheckboxItem>
+            </IcDropdownMenuContent>
+          </IcDropdownMenu>
         </div>
 
-        <div className="sc-sep-v" />
+        <div className="ic-sep-v" />
 
         {/* Group 3: Text (T), Section (⇧S), Story, Spec (D), Comment (C) */}
-        <ScButton
+        <IcButton
           iconOnly
           active={currentToolId === 'text'}
           aria-label={t`Text`}
@@ -367,9 +367,9 @@ export function EditorToolbar({
           onClick={() => selectTool('text')}
         >
           <TlIcon icon="tool-text" />
-        </ScButton>
+        </IcButton>
 
-        <ScButton
+        <IcButton
           iconOnly
           active={currentToolId === 'frame'}
           aria-label={t`Section`}
@@ -378,15 +378,15 @@ export function EditorToolbar({
           onClick={() => selectTool('frame')}
         >
           <SectionIcon size={16} />
-        </ScButton>
+        </IcButton>
 
-        <ScButton iconOnly aria-label={t`Add story`} tooltip={t`Add story`} onClick={onAddStory}>
-          <span className="sc-storybook-outline-icon" aria-hidden="true">
+        <IcButton iconOnly aria-label={t`Add story`} tooltip={t`Add story`} onClick={onAddStory}>
+          <span className="ic-storybook-outline-icon" aria-hidden="true">
             <StorybookIcon size={15} />
           </span>
-        </ScButton>
+        </IcButton>
 
-        <ScButton
+        <IcButton
           iconOnly
           active={placingSpec}
           aria-label={t`Add spec document`}
@@ -395,9 +395,9 @@ export function EditorToolbar({
           onClick={onAddSpec}
         >
           <DocumentIcon size={15} />
-        </ScButton>
+        </IcButton>
 
-        <ScButton
+        <IcButton
           iconOnly
           active={currentToolId === 'comment' || commentsOpen}
           aria-label={t`Comments`}
@@ -414,9 +414,9 @@ export function EditorToolbar({
         >
           <TlIcon icon="comment" />
           {openCommentCount > 0 && currentToolId !== 'comment' && (
-            <span className="sc-unread-dot" aria-hidden="true" />
+            <span className="ic-unread-dot" aria-hidden="true" />
           )}
-        </ScButton>
+        </IcButton>
       </div>
     </div>
   );

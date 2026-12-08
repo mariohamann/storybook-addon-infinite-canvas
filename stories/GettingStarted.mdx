@@ -2,7 +2,7 @@ import { Meta, Source } from '@storybook/addon-docs/blocks';
 
 <Meta title="Getting Started" />
 
-# Stories Canvas
+# Infinite Canvas
 
 Visually compare variants of apps, components, and pages on a creative whiteboard powered by **real, live code** — combining the freedom of an infinite canvas with interactive Storybook stories, Git-backed Markdown specs, and threaded reviews.
 
@@ -18,7 +18,7 @@ Published static builds (`storybook build`), like this Demo, are lightweight **r
 
 ## Install
 
-<Source language="bash" code={`pnpm add -D storybook-addon-stories-canvas`} />
+<Source language="bash" code={`pnpm add -D storybook-addon-infinite-canvas`} />
 
 ## Configure Storybook
 
@@ -31,7 +31,7 @@ Add the addon to `.storybook/main.ts`:
 const config: StorybookConfig = {
 framework: '@storybook/react-vite',
 stories: ['../src/**/*.stories.@(ts|tsx)'],
-addons: ['storybook-addon-stories-canvas'],
+addons: ['storybook-addon-infinite-canvas'],
 };
 
 export default config;`}

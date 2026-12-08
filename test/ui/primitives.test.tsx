@@ -8,30 +8,30 @@ import {
   useCanvasTheme,
 } from '../../src/theme-bridge.ts';
 import {
-  ScButton,
-  ScDialog,
-  ScDialogClose,
-  ScDialogContent,
-  ScDialogTitle,
-  ScDropdownMenu,
-  ScDropdownMenuCheckboxItem,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuLabel,
-  ScDropdownMenuRadioGroup,
-  ScDropdownMenuRadioItem,
-  ScDropdownMenuSeparator,
-  ScDropdownMenuSub,
-  ScDropdownMenuSubContent,
-  ScDropdownMenuSubTrigger,
-  ScDropdownMenuTrigger,
-  ScNumberField,
-  ScPopover,
-  ScPopoverContent,
-  ScPopoverTrigger,
-  ScPortalProvider,
-  ScSlider,
-  ScTooltipProvider,
+  IcButton,
+  IcDialog,
+  IcDialogClose,
+  IcDialogContent,
+  IcDialogTitle,
+  IcDropdownMenu,
+  IcDropdownMenuCheckboxItem,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuLabel,
+  IcDropdownMenuRadioGroup,
+  IcDropdownMenuRadioItem,
+  IcDropdownMenuSeparator,
+  IcDropdownMenuSub,
+  IcDropdownMenuSubContent,
+  IcDropdownMenuSubTrigger,
+  IcDropdownMenuTrigger,
+  IcNumberField,
+  IcPopover,
+  IcPopoverContent,
+  IcPopoverTrigger,
+  IcPortalProvider,
+  IcSlider,
+  IcTooltipProvider,
   stopCanvasEvent,
 } from '../../src/ui/primitives.tsx';
 
@@ -55,53 +55,53 @@ describe('UI Primitives & Theme Bridge', () => {
     const onRadio = vi.fn();
     const onItem = vi.fn();
     render(
-      <ScPortalProvider value={document.body}>
-        <ScTooltipProvider>
-          <ScDropdownMenu open>
-            <ScDropdownMenuTrigger asChild>
-              <ScButton variant="primary" size="sm" tooltip="Menu tip" shortcut="M">
+      <IcPortalProvider value={document.body}>
+        <IcTooltipProvider>
+          <IcDropdownMenu open>
+            <IcDropdownMenuTrigger asChild>
+              <IcButton variant="primary" size="sm" tooltip="Menu tip" shortcut="M">
                 Open Menu
-              </ScButton>
-            </ScDropdownMenuTrigger>
-            <ScDropdownMenuContent>
-              <ScDropdownMenuLabel>Actions</ScDropdownMenuLabel>
-              <ScDropdownMenuItem danger shortcut="⌫" onSelect={onItem}>
+              </IcButton>
+            </IcDropdownMenuTrigger>
+            <IcDropdownMenuContent>
+              <IcDropdownMenuLabel>Actions</IcDropdownMenuLabel>
+              <IcDropdownMenuItem danger shortcut="⌫" onSelect={onItem}>
                 Delete Item
-              </ScDropdownMenuItem>
-              <ScDropdownMenuCheckboxItem checked shortcut="G">
+              </IcDropdownMenuItem>
+              <IcDropdownMenuCheckboxItem checked shortcut="G">
                 Show Grid
-              </ScDropdownMenuCheckboxItem>
-              <ScDropdownMenuSeparator />
-              <ScDropdownMenuRadioGroup value="dark" onValueChange={onRadio}>
-                <ScDropdownMenuRadioItem value="light">Light Mode</ScDropdownMenuRadioItem>
-                <ScDropdownMenuRadioItem value="dark">Dark Mode</ScDropdownMenuRadioItem>
-              </ScDropdownMenuRadioGroup>
-              <ScDropdownMenuSub open>
-                <ScDropdownMenuSubTrigger>More</ScDropdownMenuSubTrigger>
-                <ScDropdownMenuSubContent>
-                  <ScDropdownMenuItem>Nested Action</ScDropdownMenuItem>
-                </ScDropdownMenuSubContent>
-              </ScDropdownMenuSub>
-            </ScDropdownMenuContent>
-          </ScDropdownMenu>
+              </IcDropdownMenuCheckboxItem>
+              <IcDropdownMenuSeparator />
+              <IcDropdownMenuRadioGroup value="dark" onValueChange={onRadio}>
+                <IcDropdownMenuRadioItem value="light">Light Mode</IcDropdownMenuRadioItem>
+                <IcDropdownMenuRadioItem value="dark">Dark Mode</IcDropdownMenuRadioItem>
+              </IcDropdownMenuRadioGroup>
+              <IcDropdownMenuSub open>
+                <IcDropdownMenuSubTrigger>More</IcDropdownMenuSubTrigger>
+                <IcDropdownMenuSubContent>
+                  <IcDropdownMenuItem>Nested Action</IcDropdownMenuItem>
+                </IcDropdownMenuSubContent>
+              </IcDropdownMenuSub>
+            </IcDropdownMenuContent>
+          </IcDropdownMenu>
 
-          <ScPopover open>
-            <ScPopoverTrigger asChild>
-              <ScButton>Popover Trigger</ScButton>
-            </ScPopoverTrigger>
-            <ScPopoverContent>Popover Body</ScPopoverContent>
-          </ScPopover>
+          <IcPopover open>
+            <IcPopoverTrigger asChild>
+              <IcButton>Popover Trigger</IcButton>
+            </IcPopoverTrigger>
+            <IcPopoverContent>Popover Body</IcPopoverContent>
+          </IcPopover>
 
-          <ScDialog open>
-            <ScDialogContent>
-              <ScDialogTitle>Modal Title</ScDialogTitle>
-              <ScDialogClose asChild>
-                <ScButton>Close Modal</ScButton>
-              </ScDialogClose>
-            </ScDialogContent>
-          </ScDialog>
-        </ScTooltipProvider>
-      </ScPortalProvider>,
+          <IcDialog open>
+            <IcDialogContent>
+              <IcDialogTitle>Modal Title</IcDialogTitle>
+              <IcDialogClose asChild>
+                <IcButton>Close Modal</IcButton>
+              </IcDialogClose>
+            </IcDialogContent>
+          </IcDialog>
+        </IcTooltipProvider>
+      </IcPortalProvider>,
     );
 
     expect(screen.getByText('Actions')).toBeTruthy();
@@ -117,13 +117,13 @@ describe('UI Primitives & Theme Bridge', () => {
     expect(stop).toHaveBeenCalledTimes(1);
   });
 
-  it('handles ScNumberField invalid input and ScSlider rendering', () => {
+  it('handles IcNumberField invalid input and IcSlider rendering', () => {
     const onCommit = vi.fn();
     const onSlide = vi.fn();
     render(
       <div>
-        <ScNumberField prefix="H" value={800} onCommit={onCommit} ariaLabel="Height" />
-        <ScSlider
+        <IcNumberField prefix="H" value={800} onCommit={onCommit} ariaLabel="Height" />
+        <IcSlider
           value={75}
           min={10}
           max={100}
@@ -171,7 +171,7 @@ describe('UI Primitives & Theme Bridge', () => {
     function ThemeProbe() {
       const tokens = useCanvasTheme();
       const style = themeTokensToStyle(tokens) as Record<string, string>;
-      return <div data-testid="probe">{`${tokens.mode}:${style['--sc-accent']}`}</div>;
+      return <div data-testid="probe">{`${tokens.mode}:${style['--ic-accent']}`}</div>;
     }
 
     const { unmount } = render(<ThemeProbe />);

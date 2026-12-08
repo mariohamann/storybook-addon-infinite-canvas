@@ -13,7 +13,7 @@ import {
 import { THEME_EVENT, THEME_REQUEST_EVENT, type StorybookThemePayload } from './theme-bridge.ts';
 import { VIEWPORTS_EVENT, VIEWPORTS_REQUEST_EVENT } from './viewport-presets.ts';
 
-const ADDON_ID = 'stories-canvas';
+const ADDON_ID = 'infinite-canvas';
 const discoveredCanvasIds = new Set<string>();
 
 function applyCanvasLayoutCustomisations() {

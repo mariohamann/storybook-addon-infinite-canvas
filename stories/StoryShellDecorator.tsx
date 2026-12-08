@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import '../src/ui/canvas-shell.css';
 import { themeTokensToStyle, useCanvasTheme } from '../src/theme-bridge.ts';
-import { ScPortalProvider, ScTooltipProvider } from '../src/ui/primitives.tsx';
+import { IcPortalProvider, IcTooltipProvider } from '../src/ui/primitives.tsx';
 
 export function StoryShellWrapper({
   children,
@@ -35,7 +35,7 @@ export function StoryShellWrapper({
       `}</style>
       <div
         ref={setPortalContainer}
-        className="sc-shell sb-unstyled"
+        className="ic-shell sb-unstyled"
         data-theme={theme.mode}
         style={{
           ...styleTokens,
@@ -45,14 +45,14 @@ export function StoryShellWrapper({
           alignItems: 'center',
           justifyContent: 'center',
           padding: padded ? 20 : 0,
-          background: 'var(--sc-surface-elevated)',
-          color: 'var(--sc-text)',
+          background: 'var(--ic-surface-elevated)',
+          color: 'var(--ic-text)',
           boxSizing: 'border-box',
         }}
       >
-        <ScPortalProvider value={portalContainer}>
-          <ScTooltipProvider>{children}</ScTooltipProvider>
-        </ScPortalProvider>
+        <IcPortalProvider value={portalContainer}>
+          <IcTooltipProvider>{children}</IcTooltipProvider>
+        </IcPortalProvider>
       </div>
     </>
   );

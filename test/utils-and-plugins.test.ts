@@ -159,12 +159,12 @@ test('formatCommentWithQuote and parseCommentQuote round-trip quoted spec commen
   });
 });
 
-test('isEmbeddableStory excludes docs, built-in canvas IDs, stories-canvas tags, and custom exclusions', () => {
+test('isEmbeddableStory excludes docs, built-in canvas IDs, infinite-canvas tags, and custom exclusions', () => {
   assert.equal(isEmbeddableStory(['components-btn--primary', { type: 'story' }]), true);
   assert.equal(isEmbeddableStory(['components-btn--docs', { type: 'docs' }]), false);
   assert.equal(isEmbeddableStory(['workspace-canvas--board', { type: 'story' }]), false);
   assert.equal(
-    isEmbeddableStory(['overview-canvas--board', { type: 'story', tags: ['stories-canvas'] }]),
+    isEmbeddableStory(['overview-canvas--board', { type: 'story', tags: ['infinite-canvas'] }]),
     false,
   );
   assert.equal(
@@ -207,7 +207,7 @@ test('preventBrowserPinch blocks ctrl+wheel, multi-touch, and Safari gesture eve
 });
 
 test('canvasStaticBuild resolves virtual module and swaps Canvas imports to StaticCanvas', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'stories-canvas-plugin-'));
+  const dir = mkdtempSync(join(tmpdir(), 'infinite-canvas-plugin-'));
   try {
     const boardPath = join(dir, 'board.json');
     const schema = createTLSchema({ records: commentSchemaRecords });
@@ -235,9 +235,9 @@ test('canvasStaticBuild resolves virtual module and swaps Canvas imports to Stat
     const resolveId = plugin.resolveId as (source: string, importer?: string) => string | null;
     const load = plugin.load as (id: string) => Promise<string | null>;
 
-    const virtualId = resolveId('virtual:stories-canvas-static-data');
-    assert.equal(virtualId, '\0virtual:stories-canvas-static-data');
-    assert.match(resolveId('storybook-addon-stories-canvas/canvas') ?? '', /StaticCanvas\.js$/);
+    const virtualId = resolveId('virtual:infinite-canvas-static-data');
+    assert.equal(virtualId, '\0virtual:infinite-canvas-static-data');
+    assert.match(resolveId('storybook-addon-infinite-canvas/canvas') ?? '', /StaticCanvas\.js$/);
     assert.match(
       resolveId('./Canvas.tsx', resolve(process.cwd(), 'src/default-canvas.stories.tsx')) ?? '',
       /StaticCanvas\.js$/,

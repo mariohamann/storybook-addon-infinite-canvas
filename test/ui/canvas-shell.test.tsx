@@ -22,7 +22,7 @@ import {
   VIEWPORTS_EVENT,
 } from '../../src/viewport-presets.ts';
 import { FitToContentIcon, SectionIcon } from '../../src/ui/icons.tsx';
-import { ScNumberField, ScSlider } from '../../src/ui/primitives.tsx';
+import { IcNumberField, IcSlider } from '../../src/ui/primitives.tsx';
 
 function createMockModel(overrides?: Partial<CanvasShellModel>): CanvasShellModel {
   return {
@@ -230,7 +230,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
 
     // Selection is persisted in localStorage
-    expect(JSON.parse(localStorage.getItem('stories-canvas-responsive-presets-v1')!)).toEqual([
+    expect(JSON.parse(localStorage.getItem('infinite-canvas-responsive-presets-v1')!)).toEqual([
       'mobile2',
       'tablet',
       'desktop',
@@ -640,8 +640,8 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       <div>
         <FitToContentIcon />
         <SectionIcon />
-        <ScNumberField prefix="W" value={400} onCommit={onCommit} ariaLabel="Width" />
-        <ScSlider value={50} onValueChange={onSlide} ariaLabel="Opacity" />
+        <IcNumberField prefix="W" value={400} onCommit={onCommit} ariaLabel="Width" />
+        <IcSlider value={50} onValueChange={onSlide} ariaLabel="Opacity" />
       </div>,
     );
     fireEvent.change(screen.getByLabelText('Width'), { target: { value: '640' } });
@@ -699,7 +699,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     // Pointer-based drag-and-drop reorder Pages
     const page1Row = screen
       .getAllByText('Pages')
-      .find((el) => el.closest('.sc-row'))!
+      .find((el) => el.closest('.ic-row'))!
       .closest('[role="button"]')! as HTMLElement;
     vi.spyOn(page1Row, 'getBoundingClientRect').mockReturnValue({
       top: 0,
@@ -722,7 +722,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByLabelText('Expand sidebar')).toBeTruthy();
 
     // Invalid persisted JSON in localStorage falls back cleanly in readonly mode
-    localStorage.setItem('stories-canvas-shell-v1', '{invalid');
+    localStorage.setItem('infinite-canvas-shell-v1', '{invalid');
     rerender(
       <CanvasShell
         model={createMockModel({ mode: 'readonly', outline: [], stories: [] })}
@@ -736,7 +736,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
   it('persists shell state and emits Storybook fullscreen channel event when available', async () => {
     localStorage.setItem(
-      'stories-canvas-shell-v1',
+      'infinite-canvas-shell-v1',
       JSON.stringify({ leftOpen: true, rightOpen: true }),
     );
     let fsListener: ((payload: unknown) => void) | undefined;
@@ -751,7 +751,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
       }
     ).__STORYBOOK_ADDONS_CHANNEL__ = {
       on: (event, fn) => {
-        if (event === 'stories-canvas/fullscreen-state') fsListener = fn;
+        if (event === 'infinite-canvas/fullscreen-state') fsListener = fn;
       },
       off: vi.fn(),
       emit,
@@ -771,7 +771,7 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
 
     // Fullscreen emits to Storybook channel and switches to Exit full screen when active
     fireEvent.click(screen.getByLabelText('Enter full screen'));
-    expect(emit).toHaveBeenCalledWith('stories-canvas/toggle-fullscreen');
+    expect(emit).toHaveBeenCalledWith('infinite-canvas/toggle-fullscreen');
     act(() => {
       fsListener?.(true);
     });

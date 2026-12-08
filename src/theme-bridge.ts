@@ -1,8 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { resolveCanvasFontFamily, STORYBOOK_FALLBACK_FONT } from './font.ts';
 
-export const THEME_EVENT = 'stories-canvas/theme';
-export const THEME_REQUEST_EVENT = 'stories-canvas/theme-request';
+export const THEME_EVENT = 'infinite-canvas/theme';
+export const THEME_REQUEST_EVENT = 'infinite-canvas/theme-request';
 
 export type CanvasColorMode = 'light' | 'dark';
 
@@ -185,31 +185,31 @@ export function resolveCanvasThemeTokens(
 
 export function themeTokensToStyle(tokens: CanvasThemeTokens): CSSProperties {
   return {
-    '--sc-bg': tokens.bg,
-    '--sc-surface': tokens.surface,
-    '--sc-surface-elevated': tokens.surfaceElevated,
-    '--sc-bar-bg': tokens.barBg,
-    '--sc-bar-text': tokens.barText,
-    '--sc-bar-hover': tokens.barHover,
-    '--sc-bar-selected': tokens.barSelected,
-    '--sc-hover': tokens.hover,
-    '--sc-active': tokens.active,
-    '--sc-border': tokens.border,
-    '--sc-border-strong': tokens.borderStrong,
-    '--sc-text': tokens.text,
-    '--sc-text-muted': tokens.textMuted,
-    '--sc-text-inverse': tokens.textInverse,
-    '--sc-accent': tokens.accent,
-    '--sc-accent-hover': tokens.accentHover,
-    '--sc-accent-subtle': tokens.accentSubtle,
-    '--sc-danger': tokens.danger,
-    '--sc-success': tokens.success,
-    '--sc-warning': tokens.warning,
-    '--sc-font-sans': tokens.fontSans,
-    '--sc-font-mono': tokens.fontMono,
-    '--sc-radius-sm': tokens.radiusSm,
-    '--sc-radius-md': tokens.radiusMd,
-    '--sc-radius-lg': tokens.radiusLg,
+    '--ic-bg': tokens.bg,
+    '--ic-surface': tokens.surface,
+    '--ic-surface-elevated': tokens.surfaceElevated,
+    '--ic-bar-bg': tokens.barBg,
+    '--ic-bar-text': tokens.barText,
+    '--ic-bar-hover': tokens.barHover,
+    '--ic-bar-selected': tokens.barSelected,
+    '--ic-hover': tokens.hover,
+    '--ic-active': tokens.active,
+    '--ic-border': tokens.border,
+    '--ic-border-strong': tokens.borderStrong,
+    '--ic-text': tokens.text,
+    '--ic-text-muted': tokens.textMuted,
+    '--ic-text-inverse': tokens.textInverse,
+    '--ic-accent': tokens.accent,
+    '--ic-accent-hover': tokens.accentHover,
+    '--ic-accent-subtle': tokens.accentSubtle,
+    '--ic-danger': tokens.danger,
+    '--ic-success': tokens.success,
+    '--ic-warning': tokens.warning,
+    '--ic-font-sans': tokens.fontSans,
+    '--ic-font-mono': tokens.fontMono,
+    '--ic-radius-sm': tokens.radiusSm,
+    '--ic-radius-md': tokens.radiusMd,
+    '--ic-radius-lg': tokens.radiusLg,
   } as CSSProperties;
 }
 

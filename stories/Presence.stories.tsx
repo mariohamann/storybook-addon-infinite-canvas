@@ -79,13 +79,13 @@ function PresenceDemo() {
         width: 340,
       }}
     >
-      <div className="sc-pill">
+      <div className="ic-pill">
         <PresencePopover model={model} />
       </div>
 
       <div style={{ position: 'relative', width: '100%', minHeight: 40 }}>
         <style>{`
-          .sc-demo-banner-host .sc-spotlight-banner {
+          .ic-demo-banner-host .ic-spotlight-banner {
             position: relative !important;
             top: 0 !important;
             left: 0 !important;
@@ -93,7 +93,7 @@ function PresenceDemo() {
             margin: 0 auto;
           }
         `}</style>
-        <div className="sc-demo-banner-host" style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="ic-demo-banner-host" style={{ display: 'flex', justifyContent: 'center' }}>
           <SpotlightStatusBanner
             spotlighting={spotlighting}
             followingPerson={followingPerson}

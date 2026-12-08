@@ -73,7 +73,7 @@ const localStorybookOrigins = new Set([
   'http://localhost:6006',
 ]);
 const storybookHosts = [...new Set([storybookHost, '127.0.0.1:6006', 'localhost:6006'])];
-const sessionStorageKey = 'stories-canvas-session-v1';
+const sessionStorageKey = 'infinite-canvas-session-v1';
 
 type PickerRequest = { mode: 'insert' | 'change'; shapeId?: TLShapeId } | null;
 
@@ -284,23 +284,23 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
         overflow: 'visible',
       }}
     >
-      <div className="sc-card-wrap" data-sc-shape-id={shape.id}>
+      <div className="ic-card-wrap" data-ic-shape-id={shape.id}>
         <div
-          className="sc-card-frame-header"
+          className="ic-card-frame-header"
           data-selected={isSelected ? 'true' : undefined}
           style={{
             width: `calc(var(--tl-zoom) * ${shape.props.w}px)`,
             transform: 'scale(var(--tl-scale))',
           }}
         >
-          <div className="sc-card-frame-title" title={name}>
-            <BookmarkHollowIcon size={12} className="sc-icon-story" />
+          <div className="ic-card-frame-title" title={name}>
+            <BookmarkHollowIcon size={12} className="ic-icon-story" />
             <span>{name}</span>
           </div>
-          <div className="sc-card-frame-actions">
+          <div className="ic-card-frame-actions">
             <button
               type="button"
-              className="sc-card-action-btn"
+              className="ic-card-action-btn"
               title={t`Expand story`}
               aria-label={t`Expand ${name}`}
               onPointerDown={(event) => event.stopPropagation()}
@@ -315,24 +315,24 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
           </div>
         </div>
 
-        <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
-          <div className="sc-card-frame-body">
+        <div className="ic-card-frame" data-selected={isSelected ? 'true' : undefined}>
+          <div className="ic-card-frame-body">
             {isMounted && embedUrl && (
               <iframe
                 title={name}
                 src={embedUrl}
                 loading="lazy"
-                className={`sc-card-iframe${isPaused ? ' sc-card-iframe--paused' : ''}`}
+                className={`ic-card-iframe${isPaused ? ' ic-card-iframe--paused' : ''}`}
                 style={{
                   pointerEvents: isEditing && !isInteractingCanvas ? 'auto' : 'none',
                 }}
               />
             )}
             {(!isMounted || isPaused) && (
-              <div className="sc-iframe-placeholder">
-                <BookmarkHollowIcon size={20} className="sc-icon-story" />
-                <span className="sc-iframe-placeholder-title">{name}</span>
-                <span className="sc-iframe-placeholder-meta">
+              <div className="ic-iframe-placeholder">
+                <BookmarkHollowIcon size={20} className="ic-icon-story" />
+                <span className="ic-iframe-placeholder-title">{name}</span>
+                <span className="ic-iframe-placeholder-meta">
                   {Math.round(shape.props.w)} × {Math.round(shape.props.h)}
                   {isMounted ? t` · Paused off-screen` : t` · Loads when in view`}
                 </span>
@@ -724,7 +724,7 @@ export function CanvasRoute() {
   if (error)
     return (
       <main
-        className="sc-shell canvas-error"
+        className="ic-shell canvas-error"
         data-theme={theme.mode}
         role="alert"
         style={themeTokensToStyle(theme)}
@@ -735,7 +735,7 @@ export function CanvasRoute() {
   if (!ready)
     return (
       <main
-        className="sc-shell canvas-loading"
+        className="ic-shell canvas-loading"
         data-theme={theme.mode}
         role="status"
         style={themeTokensToStyle(theme)}
@@ -909,7 +909,7 @@ function CanvasWorkspace({
   return (
     <div
       ref={setPortalContainer}
-      className="canvas-root sc-shell sb-unstyled"
+      className="canvas-root ic-shell sb-unstyled"
       data-theme={theme.mode}
       style={themeTokensToStyle(theme)}
     >

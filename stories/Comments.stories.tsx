@@ -27,7 +27,7 @@ const INITIAL_THREADS: ShellCommentThread[] = [
         id: 'm2',
         author: 'Agent',
         isAgent: true,
-        text: 'Confirmed — CommentThreadActions now gates permanent deletion behind ScDialog.',
+        text: 'Confirmed — CommentThreadActions now gates permanent deletion behind IcDialog.',
         createdAt: Date.now() - 4 * 60 * 1000,
       },
     ],
@@ -78,12 +78,12 @@ function CommentCardDemo() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 310 }}>
-      <div className="sc-doc-comment-card" data-resolved={resolved ? 'true' : undefined}>
-        <div className="sc-doc-comment-head">
-          <span className="sc-doc-comment-author">
+      <div className="ic-doc-comment-card" data-resolved={resolved ? 'true' : undefined}>
+        <div className="ic-doc-comment-head">
+          <span className="ic-doc-comment-author">
             <CommentAvatar name="Maria" size={22} />
-            <span className="sc-doc-comment-name">Maria</span>
-            <span className="sc-comment-time">18m ago</span>
+            <span className="ic-doc-comment-name">Maria</span>
+            <span className="ic-comment-time">18m ago</span>
           </span>
           <CommentThreadActions
             resolved={resolved}
@@ -94,17 +94,17 @@ function CommentCardDemo() {
           />
         </div>
         <CommentQuoteChip quote="patterns justify investigating coordination at checkout" />
-        <p className="sc-comment-body">
+        <p className="ic-comment-body">
           Should we keep the confirmation dialog inline or portal it above the canvas?
         </p>
         {replies.map((item) => (
-          <div key={item.id} className="sc-doc-comment-reply-msg">
-            <span className="sc-doc-comment-author">
+          <div key={item.id} className="ic-doc-comment-reply-msg">
+            <span className="ic-doc-comment-author">
               <CommentAvatar name={item.author} size={20} />
-              <span className="sc-doc-comment-name">{item.author}</span>
-              {item.isAgent && <span className="sc-badge sc-badge--agent">Agent</span>}
+              <span className="ic-doc-comment-name">{item.author}</span>
+              {item.isAgent && <span className="ic-badge ic-badge--agent">Agent</span>}
             </span>
-            <p className="sc-comment-body">{item.text}</p>
+            <p className="ic-comment-body">{item.text}</p>
           </div>
         ))}
         {!resolved && (
@@ -126,7 +126,7 @@ function CommentCardDemo() {
       <div
         style={{
           borderRadius: 12,
-          border: '1px solid var(--sc-border)',
+          border: '1px solid var(--ic-border)',
           overflow: 'hidden',
         }}
       >
@@ -187,11 +187,11 @@ function CommentsDrawerDemo() {
           height: '100%',
           borderRadius: 12,
           overflow: 'hidden',
-          border: '1px solid var(--sc-border)',
+          border: '1px solid var(--ic-border)',
         }}
       >
         <style>{`
-          .sc-demo-drawer-host .sc-drawer-right {
+          .ic-demo-drawer-host .ic-drawer-right {
             position: relative !important;
             top: 0 !important;
             right: 0 !important;
@@ -202,7 +202,7 @@ function CommentsDrawerDemo() {
             box-shadow: none !important;
           }
         `}</style>
-        <div className="sc-demo-drawer-host" style={{ width: '100%', height: '100%' }}>
+        <div className="ic-demo-drawer-host" style={{ width: '100%', height: '100%' }}>
           <RightDrawer model={model} onClose={() => undefined} />
         </div>
       </div>

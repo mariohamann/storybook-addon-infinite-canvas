@@ -117,12 +117,12 @@ async function loadPlaywright(): Promise<PlaywrightLike> {
 }
 
 function createExportHarnessPlugin(recordsJson: string): Plugin {
-  const htmlPath = '/__stories_canvas_export__.html';
-  const entryVirtualId = 'virtual:stories-canvas-export-harness';
+  const htmlPath = '/__infinite_canvas_export__.html';
+  const entryVirtualId = 'virtual:infinite-canvas-export-harness';
   const resolvedEntryId = `\0${entryVirtualId}`;
 
   return {
-    name: 'stories-canvas-playwright-export-harness',
+    name: 'infinite-canvas-playwright-export-harness',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         if (req.url === htmlPath) {
@@ -166,7 +166,7 @@ function Harness() {
           editor.store.clear();
           editor.store.put(records);
         });
-        window.__SC_EXPORT_PAGES__ = async (pagesSpec) => {
+        window.__IC_EXPORT_PAGES__ = async (pagesSpec) => {
           const out = {};
           for (const pageSpec of pagesSpec) {
             editor.setCurrentPage(pageSpec.id);
@@ -196,9 +196,9 @@ function Harness() {
           }
           return out;
         };
-        window.__SC_EXPORT_READY__ = true;
+        window.__IC_EXPORT_READY__ = true;
       } catch (err) {
-        window.__SC_EXPORT_ERROR__ = err instanceof Error ? err.message : String(err);
+        window.__IC_EXPORT_ERROR__ = err instanceof Error ? err.message : String(err);
       }
     },
   });
@@ -244,7 +244,7 @@ export async function renderBoardSvgsWithPlaywright(
     if (!address || typeof address === 'string') {
       throw new Error('Could not bind ephemeral Vite server for static SVG export.');
     }
-    const baseUrl = `http://127.0.0.1:${address.port}/__stories_canvas_export__.html`;
+    const baseUrl = `http://127.0.0.1:${address.port}/__infinite_canvas_export__.html`;
 
     browser = await pw.chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -255,7 +255,7 @@ export async function renderBoardSvgsWithPlaywright(
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     try {
       await page.waitForFunction(
-        'Boolean(window.__SC_EXPORT_READY__ || window.__SC_EXPORT_ERROR__)',
+        'Boolean(window.__IC_EXPORT_READY__ || window.__IC_EXPORT_ERROR__)',
         undefined,
         { timeout: 30_000 },
       );
@@ -273,18 +273,18 @@ export async function renderBoardSvgsWithPlaywright(
 
     return await page.evaluate(async (spec: { id: string; bounds: StaticBounds }[]) => {
       const win = window as unknown as {
-        __SC_EXPORT_ERROR__?: string;
-        __SC_EXPORT_PAGES__?: (
+        __IC_EXPORT_ERROR__?: string;
+        __IC_EXPORT_PAGES__?: (
           arg: { id: string; bounds: StaticBounds }[],
         ) => Promise<Record<string, RenderedPageSvg>>;
       };
-      if (win.__SC_EXPORT_ERROR__) {
-        throw new Error(win.__SC_EXPORT_ERROR__);
+      if (win.__IC_EXPORT_ERROR__) {
+        throw new Error(win.__IC_EXPORT_ERROR__);
       }
-      if (!win.__SC_EXPORT_PAGES__) {
+      if (!win.__IC_EXPORT_PAGES__) {
         throw new Error('tldraw SVG export harness did not initialize.');
       }
-      return win.__SC_EXPORT_PAGES__(spec);
+      return win.__IC_EXPORT_PAGES__(spec);
     }, pagesSpec);
   } finally {
     await browser?.close().catch(() => undefined);
@@ -317,7 +317,7 @@ export async function exportStaticBoardData(
     const reason = error instanceof Error ? error.message : String(error);
     throw new Error(
       [
-        `[stories-canvas] Static SVG export with Playwright failed: ${reason}`,
+        `[infinite-canvas] Static SVG export with Playwright failed: ${reason}`,
         'Choose one of the following options:',
         '  1. Install Playwright & Chromium for exact tldraw SVGs (light & dark): `pnpm add -D playwright && pnpm exec playwright install chromium`',
         '  2. Set `staticExport: "fallback"` (or `CANVAS_STATIC_EXPORT=fallback`) to use the pure-Node SVG renderer (no browser needed, but approximate fonts, strokes, and text wrapping).',

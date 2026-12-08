@@ -2,18 +2,18 @@ import { ChevronDownIcon, StorybookIcon } from '@storybook/icons';
 import { useActions, useEditor, useValue } from 'tldraw';
 import { t } from 'ttag';
 import {
-  ScButton,
-  ScDropdownMenu,
-  ScDropdownMenuCheckboxItem,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuRadioGroup,
-  ScDropdownMenuRadioItem,
-  ScDropdownMenuSeparator,
-  ScDropdownMenuSub,
-  ScDropdownMenuSubContent,
-  ScDropdownMenuSubTrigger,
-  ScDropdownMenuTrigger,
+  IcButton,
+  IcDropdownMenu,
+  IcDropdownMenuCheckboxItem,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuRadioGroup,
+  IcDropdownMenuRadioItem,
+  IcDropdownMenuSeparator,
+  IcDropdownMenuSub,
+  IcDropdownMenuSubContent,
+  IcDropdownMenuSubTrigger,
+  IcDropdownMenuTrigger,
 } from '../ui/primitives.tsx';
 
 export function EditorMainMenu({
@@ -68,228 +68,228 @@ export function EditorMainMenu({
   };
 
   return (
-    <ScDropdownMenu>
-      <ScDropdownMenuTrigger asChild>
-        <ScButton aria-label={t`Main menu`} tooltip={t`Board menu`}>
-          <span style={{ color: 'var(--sc-accent)', display: 'inline-flex' }}>
+    <IcDropdownMenu>
+      <IcDropdownMenuTrigger asChild>
+        <IcButton aria-label={t`Main menu`} tooltip={t`Board menu`}>
+          <span style={{ color: 'var(--ic-accent)', display: 'inline-flex' }}>
             <StorybookIcon size={15} />
           </span>
           <ChevronDownIcon size={10} />
-        </ScButton>
-      </ScDropdownMenuTrigger>
-      <ScDropdownMenuContent align="start">
-        <ScDropdownMenuItem onSelect={onOpenStories}>{t`Add story…`}</ScDropdownMenuItem>
-        <ScDropdownMenuItem onSelect={onAddSpec}>{t`New Markdown spec…`}</ScDropdownMenuItem>
-        <ScDropdownMenuItem onSelect={() => runAction('insert-media')}>
+        </IcButton>
+      </IcDropdownMenuTrigger>
+      <IcDropdownMenuContent align="start">
+        <IcDropdownMenuItem onSelect={onOpenStories}>{t`Add story…`}</IcDropdownMenuItem>
+        <IcDropdownMenuItem onSelect={onAddSpec}>{t`New Markdown spec…`}</IcDropdownMenuItem>
+        <IcDropdownMenuItem onSelect={() => runAction('insert-media')}>
           {t`Insert image / media…`}
-        </ScDropdownMenuItem>
-        <ScDropdownMenuItem onSelect={() => runAction('insert-embed')}>
+        </IcDropdownMenuItem>
+        <IcDropdownMenuItem onSelect={() => runAction('insert-embed')}>
           {t`Insert embed URL…`}
-        </ScDropdownMenuItem>
+        </IcDropdownMenuItem>
 
-        <ScDropdownMenuSeparator />
+        <IcDropdownMenuSeparator />
 
-        <ScDropdownMenuSub>
-          <ScDropdownMenuSubTrigger>{t`Edit`}</ScDropdownMenuSubTrigger>
-          <ScDropdownMenuSubContent>
-            <ScDropdownMenuItem shortcut="⌘Z" onSelect={() => runAction('undo')}>
+        <IcDropdownMenuSub>
+          <IcDropdownMenuSubTrigger>{t`Edit`}</IcDropdownMenuSubTrigger>
+          <IcDropdownMenuSubContent>
+            <IcDropdownMenuItem shortcut="⌘Z" onSelect={() => runAction('undo')}>
               {t`Undo`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem shortcut="⇧⌘Z" onSelect={() => runAction('redo')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem shortcut="⇧⌘Z" onSelect={() => runAction('redo')}>
               {t`Redo`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               shortcut="⌘X"
               onSelect={() => runAction('cut')}
             >
               {t`Cut`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               shortcut="⌘C"
               onSelect={() => runAction('copy')}
             >
               {t`Copy`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem shortcut="⌘V" onSelect={() => runAction('paste')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem shortcut="⌘V" onSelect={() => runAction('paste')}>
               {t`Paste`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               shortcut="⌘D"
               onSelect={() => runAction('duplicate')}
             >
               {t`Duplicate`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               danger
               shortcut="⌫"
               onSelect={() => runAction('delete')}
             >
               {t`Delete`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuItem disabled={!hasSelection} onSelect={onWrapInSection}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuItem disabled={!hasSelection} onSelect={onWrapInSection}>
               {t`Wrap in section`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               shortcut="⌘G"
               onSelect={() => runAction('group')}
             >
               {t`Group`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               shortcut="⇧⌘G"
               onSelect={() => runAction('ungroup')}
             >
               {t`Ungroup`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem disabled={!hasSelection} onSelect={() => runAction('toggle-lock')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem disabled={!hasSelection} onSelect={() => runAction('toggle-lock')}>
               {t`Lock / Unlock`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuItem shortcut="⌘A" onSelect={() => runAction('select-all')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuItem shortcut="⌘A" onSelect={() => runAction('select-all')}>
               {t`Select all`}
-            </ScDropdownMenuItem>
-          </ScDropdownMenuSubContent>
-        </ScDropdownMenuSub>
+            </IcDropdownMenuItem>
+          </IcDropdownMenuSubContent>
+        </IcDropdownMenuSub>
 
-        <ScDropdownMenuSub>
-          <ScDropdownMenuSubTrigger>{t`View`}</ScDropdownMenuSubTrigger>
-          <ScDropdownMenuSubContent>
-            <ScDropdownMenuItem shortcut="⌘+" onSelect={() => runAction('zoom-in')}>
+        <IcDropdownMenuSub>
+          <IcDropdownMenuSubTrigger>{t`View`}</IcDropdownMenuSubTrigger>
+          <IcDropdownMenuSubContent>
+            <IcDropdownMenuItem shortcut="⌘+" onSelect={() => runAction('zoom-in')}>
               {t`Zoom in`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem shortcut="⌘-" onSelect={() => runAction('zoom-out')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem shortcut="⌘-" onSelect={() => runAction('zoom-out')}>
               {t`Zoom out`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem shortcut="⇧0" onSelect={() => runAction('reset-zoom')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem shortcut="⇧0" onSelect={() => runAction('reset-zoom')}>
               {t`Zoom to 100%`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem shortcut="⇧1" onSelect={onZoomFit}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem shortcut="⇧1" onSelect={onZoomFit}>
               {t`Zoom to fit`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem disabled={!hasSelection} shortcut="⇧2" onSelect={onZoomSelection}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem disabled={!hasSelection} shortcut="⇧2" onSelect={onZoomSelection}>
               {t`Zoom to selection`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuItem onSelect={() => window.open(window.location.href, '_blank')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuItem onSelect={() => window.open(window.location.href, '_blank')}>
               {t`Open canvas in new tab`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem onSelect={() => window.location.reload()}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem onSelect={() => window.location.reload()}>
               {t`Reload canvas`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuCheckboxItem
               checked={isGridMode}
               onSelect={() => runAction('toggle-grid')}
             >
               {t`Show grid`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem checked={minimapVisible} onSelect={onToggleMinimap}>
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem checked={minimapVisible} onSelect={onToggleMinimap}>
               {t`Show minimap`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem
               checked={isFocusMode}
               shortcut="⌘."
               onSelect={() => runAction('toggle-focus-mode')}
             >
               {t`Focus mode`}
-            </ScDropdownMenuCheckboxItem>
-          </ScDropdownMenuSubContent>
-        </ScDropdownMenuSub>
+            </IcDropdownMenuCheckboxItem>
+          </IcDropdownMenuSubContent>
+        </IcDropdownMenuSub>
 
-        <ScDropdownMenuSub>
-          <ScDropdownMenuSubTrigger>{t`Export`}</ScDropdownMenuSubTrigger>
-          <ScDropdownMenuSubContent>
-            <ScDropdownMenuItem onSelect={() => runAction('export-all-as-png')}>
+        <IcDropdownMenuSub>
+          <IcDropdownMenuSubTrigger>{t`Export`}</IcDropdownMenuSubTrigger>
+          <IcDropdownMenuSubContent>
+            <IcDropdownMenuItem onSelect={() => runAction('export-all-as-png')}>
               {t`Export page as PNG`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem onSelect={() => runAction('export-all-as-svg')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem onSelect={() => runAction('export-all-as-svg')}>
               {t`Export page as SVG`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               onSelect={() => runAction('export-as-png')}
             >
               {t`Export selection as PNG`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem
               disabled={!hasSelection}
               onSelect={() => runAction('export-as-svg')}
             >
               {t`Export selection as SVG`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem disabled={!hasSelection} onSelect={() => runAction('copy-as-png')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem disabled={!hasSelection} onSelect={() => runAction('copy-as-png')}>
               {t`Copy selection as PNG`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuItem disabled={!hasSelection} onSelect={() => runAction('copy-as-svg')}>
+            </IcDropdownMenuItem>
+            <IcDropdownMenuItem disabled={!hasSelection} onSelect={() => runAction('copy-as-svg')}>
               {t`Copy selection as SVG`}
-            </ScDropdownMenuItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuCheckboxItem
               checked={!exportBackground}
               onSelect={() => runAction('toggle-transparent')}
             >
               {t`Transparent background`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuItem shortcut="⌘P" onSelect={() => runAction('print')}>
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuItem shortcut="⌘P" onSelect={() => runAction('print')}>
               {t`Print…`}
-            </ScDropdownMenuItem>
-          </ScDropdownMenuSubContent>
-        </ScDropdownMenuSub>
+            </IcDropdownMenuItem>
+          </IcDropdownMenuSubContent>
+        </IcDropdownMenuSub>
 
-        <ScDropdownMenuSub>
-          <ScDropdownMenuSubTrigger>{t`Preferences`}</ScDropdownMenuSubTrigger>
-          <ScDropdownMenuSubContent>
-            <ScDropdownMenuCheckboxItem
+        <IcDropdownMenuSub>
+          <IcDropdownMenuSubTrigger>{t`Preferences`}</IcDropdownMenuSubTrigger>
+          <IcDropdownMenuSubContent>
+            <IcDropdownMenuCheckboxItem
               checked={isGridMode}
               shortcut="⌘'"
               onSelect={() => runAction('toggle-grid')}
             >
               {t`Show grid`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem
               checked={isSnapMode}
               onSelect={() => runAction('toggle-snap-mode')}
             >
               {t`Always snap`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem
               checked={isToolLocked}
               onSelect={() => runAction('toggle-tool-lock')}
             >
               {t`Tool lock`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem
               checked={edgeScrollSpeed > 0}
               onSelect={() => runAction('toggle-edge-scrolling')}
             >
               {t`Edge scrolling`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem
               checked={isDynamicSizeMode}
               onSelect={() => runAction('toggle-dynamic-size-mode')}
             >
               {t`Dynamic resize`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuCheckboxItem
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuCheckboxItem
               checked={isPasteAtCursorMode}
               onSelect={() => runAction('toggle-paste-at-cursor')}
             >
               {t`Paste at cursor`}
-            </ScDropdownMenuCheckboxItem>
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuSub>
-              <ScDropdownMenuSubTrigger>{t`Appearance`}</ScDropdownMenuSubTrigger>
-              <ScDropdownMenuSubContent>
-                <ScDropdownMenuRadioGroup
+            </IcDropdownMenuCheckboxItem>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuSub>
+              <IcDropdownMenuSubTrigger>{t`Appearance`}</IcDropdownMenuSubTrigger>
+              <IcDropdownMenuSubContent>
+                <IcDropdownMenuRadioGroup
                   value={colorScheme}
                   onValueChange={(value) => {
                     if (value === 'light' || value === 'dark' || value === 'system') {
@@ -297,26 +297,26 @@ export function EditorMainMenu({
                     }
                   }}
                 >
-                  <ScDropdownMenuRadioItem value="system">
+                  <IcDropdownMenuRadioItem value="system">
                     {t`System / Storybook`}
-                  </ScDropdownMenuRadioItem>
-                  <ScDropdownMenuRadioItem value="light">{t`Light`}</ScDropdownMenuRadioItem>
-                  <ScDropdownMenuRadioItem value="dark">{t`Dark`}</ScDropdownMenuRadioItem>
-                </ScDropdownMenuRadioGroup>
-              </ScDropdownMenuSubContent>
-            </ScDropdownMenuSub>
-          </ScDropdownMenuSubContent>
-        </ScDropdownMenuSub>
+                  </IcDropdownMenuRadioItem>
+                  <IcDropdownMenuRadioItem value="light">{t`Light`}</IcDropdownMenuRadioItem>
+                  <IcDropdownMenuRadioItem value="dark">{t`Dark`}</IcDropdownMenuRadioItem>
+                </IcDropdownMenuRadioGroup>
+              </IcDropdownMenuSubContent>
+            </IcDropdownMenuSub>
+          </IcDropdownMenuSubContent>
+        </IcDropdownMenuSub>
 
-        <ScDropdownMenuSeparator />
+        <IcDropdownMenuSeparator />
 
-        <ScDropdownMenuItem shortcut="⌘/" onSelect={() => runAction('open-kbd-shortcuts')}>
+        <IcDropdownMenuItem shortcut="⌘/" onSelect={() => runAction('open-kbd-shortcuts')}>
           {t`Keyboard shortcuts`}
-        </ScDropdownMenuItem>
-        <ScDropdownMenuItem disabled shortcut="/">
+        </IcDropdownMenuItem>
+        <IcDropdownMenuItem disabled shortcut="/">
           {t`Cursor chat (press / on canvas)`}
-        </ScDropdownMenuItem>
-      </ScDropdownMenuContent>
-    </ScDropdownMenu>
+        </IcDropdownMenuItem>
+      </IcDropdownMenuContent>
+    </IcDropdownMenu>
   );
 }

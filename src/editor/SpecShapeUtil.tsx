@@ -49,23 +49,23 @@ export function SpecCardView({
         };
 
   return (
-    <div className="sc-card-wrap" data-sc-shape-id={shapeId}>
+    <div className="ic-card-wrap" data-ic-shape-id={shapeId}>
       <div
-        className="sc-card-frame-header"
+        className="ic-card-frame-header"
         data-selected={selected ? 'true' : undefined}
         style={headerStyle}
       >
-        <div className="sc-card-frame-title" title={displayTitle}>
-          <DocumentIcon size={13} className="sc-card-frame-icon" />
+        <div className="ic-card-frame-title" title={displayTitle}>
+          <DocumentIcon size={13} className="ic-card-frame-icon" />
           <span>{displayTitle}</span>
         </div>
         <div
-          className="sc-card-frame-actions"
+          className="ic-card-frame-actions"
           style={{ pointerEvents: interactive ? 'auto' : 'none' }}
         >
           <button
             type="button"
-            className="sc-card-action-btn"
+            className="ic-card-action-btn"
             title={t`Expand & edit spec`}
             aria-label={t`Expand ${displayTitle}`}
             onPointerDown={interactive ? (event) => event.stopPropagation() : undefined}
@@ -84,9 +84,9 @@ export function SpecCardView({
         </div>
       </div>
 
-      <div className="sc-card-frame" data-selected={selected ? 'true' : undefined}>
+      <div className="ic-card-frame" data-selected={selected ? 'true' : undefined}>
         <div
-          className="sc-card-frame-body sc-card-frame-body--spec"
+          className="ic-card-frame-body ic-card-frame-body--spec"
           data-editing={editing ? 'true' : undefined}
           style={
             editing ? { pointerEvents: 'auto', userSelect: 'text', overflow: 'auto' } : undefined
@@ -100,11 +100,11 @@ export function SpecCardView({
           }
           onWheel={editing ? (event) => event.stopPropagation() : undefined}
         >
-          <h2 className="sc-spec-card-h1">{displayTitle}</h2>
+          <h2 className="ic-spec-card-h1">{displayTitle}</h2>
           {html ? (
-            <div className="sc-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="ic-markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
           ) : (
-            <p className="sc-spec-card-placeholder">{t`Double-click to edit spec…`}</p>
+            <p className="ic-spec-card-placeholder">{t`Double-click to edit spec…`}</p>
           )}
         </div>
       </div>

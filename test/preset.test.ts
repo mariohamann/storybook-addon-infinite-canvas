@@ -46,7 +46,7 @@ test('preset registers collaboration and static-build plugins once, dedupes peer
 });
 
 test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'stories-canvas-preset-'));
+  const directory = await mkdtemp(join(tmpdir(), 'infinite-canvas-preset-'));
   const originalPath = process.env.CANVAS_BOARD_PATH;
   try {
     for (const useEnvironment of [false, true]) {

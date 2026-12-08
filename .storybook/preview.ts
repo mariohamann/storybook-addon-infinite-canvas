@@ -19,7 +19,7 @@ const preview: Preview = {
   },
   decorators: [
     (Story, context) => {
-      if (context.tags.includes('stories-canvas')) {
+      if (context.tags.includes('infinite-canvas')) {
         return createElement(Story);
       }
       const isFullscreen = context.parameters?.layout === 'fullscreen';

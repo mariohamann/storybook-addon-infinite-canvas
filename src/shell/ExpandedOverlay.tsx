@@ -25,11 +25,11 @@ import {
 import { t } from 'ttag';
 import { formatCommentWithQuote, markdownToHtml, parseCommentQuote } from '../markdown.ts';
 import {
-  ScButton,
-  ScNumberField,
-  ScPopover,
-  ScPopoverContent,
-  ScPopoverTrigger,
+  IcButton,
+  IcNumberField,
+  IcPopover,
+  IcPopoverContent,
+  IcPopoverTrigger,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
 import { useViewportPresets, type ViewportDeviceType } from '../viewport-presets.ts';
@@ -227,7 +227,7 @@ export function ExpandedOverlay({
     <div
       ref={overlayRef}
       tabIndex={-1}
-      className="sc-expanded-overlay sc-interactive"
+      className="ic-expanded-overlay ic-interactive"
       role="dialog"
       aria-modal="true"
       aria-label={target.title}
@@ -256,31 +256,31 @@ export function ExpandedOverlay({
       }}
       onKeyUp={(event) => event.stopPropagation()}
     >
-      <header className="sc-expanded-header">
-        <div className="sc-expanded-breadcrumb">
-          <ScButton onClick={onClose} tooltip={t`Back to canvas`} shortcut="Esc">
+      <header className="ic-expanded-header">
+        <div className="ic-expanded-breadcrumb">
+          <IcButton onClick={onClose} tooltip={t`Back to canvas`} shortcut="Esc">
             <ChevronLeftIcon size={13} />
             <span>{pageName}</span>
-          </ScButton>
-          <span className="sc-expanded-slash">/</span>
-          <span className="sc-expanded-title">
+          </IcButton>
+          <span className="ic-expanded-slash">/</span>
+          <span className="ic-expanded-title">
             {target.kind === 'spec' && <DocumentIcon size={14} />}
             <span>{target.title}</span>
           </span>
           {target.kind === 'spec' && target.file && (
-            <span className="sc-badge" title={t`Saved in repo as ${target.file}`}>
+            <span className="ic-badge" title={t`Saved in repo as ${target.file}`}>
               {target.file}
             </span>
           )}
         </div>
 
-        <div className="sc-expanded-actions">
+        <div className="ic-expanded-actions">
           {collaborators.length > 0 && (
             <div style={{ display: 'inline-flex', alignItems: 'center', paddingLeft: 4 }}>
               {collaborators.slice(0, 5).map((person) => (
                 <span
                   key={person.id}
-                  className="sc-avatar"
+                  className="ic-avatar"
                   style={{ background: person.color, marginLeft: -4 }}
                   title={person.name}
                 >
@@ -292,15 +292,15 @@ export function ExpandedOverlay({
 
           {target.kind === 'story' && (
             <>
-              <ScPopover
+              <IcPopover
                 open={viewportOpen}
                 onOpenChange={(open) => {
                   setViewportOpen(open);
                   if (!open) setCustomOpen(false);
                 }}
               >
-                <ScPopoverTrigger asChild>
-                  <ScButton
+                <IcPopoverTrigger asChild>
+                  <IcButton
                     iconOnly
                     softActive
                     active={viewportOpen || viewportMode !== 'full'}
@@ -312,12 +312,12 @@ export function ExpandedOverlay({
                     }
                   >
                     <GrowIcon size={14} />
-                  </ScButton>
-                </ScPopoverTrigger>
-                <ScPopoverContent align="end" style={{ padding: 4, minWidth: 210 }}>
+                  </IcButton>
+                </IcPopoverTrigger>
+                <IcPopoverContent align="end" style={{ padding: 4, minWidth: 210 }}>
                   <button
                     type="button"
-                    className="sc-menu-item"
+                    className="ic-menu-item"
                     data-active={viewportMode === 'full' ? 'true' : undefined}
                     onClick={() => {
                       setViewportMode('full');
@@ -332,7 +332,7 @@ export function ExpandedOverlay({
                     <button
                       key={p.id}
                       type="button"
-                      className="sc-menu-item"
+                      className="ic-menu-item"
                       data-active={viewportMode === p.id ? 'true' : undefined}
                       onClick={() => {
                         setViewportMode(p.id);
@@ -342,15 +342,15 @@ export function ExpandedOverlay({
                     >
                       <ViewportDeviceIcon type={p.type} />
                       <span>{p.label}</span>
-                      <span className="sc-menu-shortcut">
+                      <span className="ic-menu-shortcut">
                         {p.width}×{p.height}
                       </span>
                     </button>
                   ))}
-                  <div className="sc-menu-sep" />
+                  <div className="ic-menu-sep" />
                   <button
                     type="button"
-                    className="sc-menu-item"
+                    className="ic-menu-item"
                     data-active={viewportMode === 'custom' ? 'true' : undefined}
                     onClick={() => {
                       setViewportMode('custom');
@@ -359,13 +359,13 @@ export function ExpandedOverlay({
                   >
                     <GrowIcon size={13} />
                     <span>{t`Custom`}</span>
-                    <span className="sc-menu-shortcut">
+                    <span className="ic-menu-shortcut">
                       {customSize.w}×{customSize.h}
                     </span>
                   </button>
                   {customOpen && (
-                    <div className="sc-viewport-custom-fields">
-                      <ScNumberField
+                    <div className="ic-viewport-custom-fields">
+                      <IcNumberField
                         prefix="W"
                         ariaLabel={t`Custom width`}
                         value={customSize.w}
@@ -375,7 +375,7 @@ export function ExpandedOverlay({
                           setCustomSize((prev) => ({ ...prev, w: Math.max(240, w) }));
                         }}
                       />
-                      <ScNumberField
+                      <IcNumberField
                         prefix="H"
                         ariaLabel={t`Custom height`}
                         value={customSize.h}
@@ -387,11 +387,11 @@ export function ExpandedOverlay({
                       />
                     </div>
                   )}
-                </ScPopoverContent>
-              </ScPopover>
+                </IcPopoverContent>
+              </IcPopover>
 
               <a
-                className="sc-btn sc-btn--icon"
+                className="ic-btn ic-btn--icon"
                 href={target.storyHref}
                 target="_top"
                 rel="noreferrer"
@@ -401,25 +401,25 @@ export function ExpandedOverlay({
                 <StorybookIcon size={14} />
               </a>
 
-              <ScButton
+              <IcButton
                 iconOnly
                 aria-label={t`Open story in isolation mode`}
                 tooltip={t`Open in isolation mode`}
                 onClick={openStoryInIsolation}
               >
                 <PopOutIcon size={14} />
-              </ScButton>
+              </IcButton>
             </>
           )}
 
           {target.kind === 'spec' && (
-            <ScButton onClick={copyMarkdown} tooltip={t`Copy Markdown`}>
+            <IcButton onClick={copyMarkdown} tooltip={t`Copy Markdown`}>
               {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
               <span>{copied ? t`Copied` : t`Copy MD`}</span>
-            </ScButton>
+            </IcButton>
           )}
 
-          <ScButton
+          <IcButton
             softActive
             active={commentsOpen}
             aria-label={t`Toggle frame comments`}
@@ -428,26 +428,26 @@ export function ExpandedOverlay({
           >
             <CommentIcon size={14} />
             {openFrameCommentCount > 0 && (
-              <span className="sc-badge sc-badge--accent">{openFrameCommentCount}</span>
+              <span className="ic-badge ic-badge--accent">{openFrameCommentCount}</span>
             )}
-          </ScButton>
+          </IcButton>
         </div>
       </header>
 
-      <div className="sc-expanded-main">
-        <div className="sc-expanded-body">
+      <div className="ic-expanded-main">
+        <div className="ic-expanded-body">
           {target.kind === 'spec' ? (
-            <div className="sc-expanded-spec-page">
+            <div className="ic-expanded-spec-page">
               {mode === 'edit' && onTitleChange ? (
                 <input
-                  className="sc-expanded-spec-title-input"
+                  className="ic-expanded-spec-title-input"
                   value={target.title}
                   aria-label={t`Spec title`}
                   placeholder={t`Untitled Spec`}
                   onChange={(event) => onTitleChange(event.target.value)}
                 />
               ) : (
-                <h1 className="sc-expanded-spec-title-static">{target.title}</h1>
+                <h1 className="ic-expanded-spec-title-static">{target.title}</h1>
               )}
               {mode === 'edit' && specEditorSlot ? (
                 <SpecCommentContext.Provider value={specCommentContextValue}>
@@ -455,18 +455,18 @@ export function ExpandedOverlay({
                 </SpecCommentContext.Provider>
               ) : (
                 <div
-                  className="sc-markdown-body sc-markdown-body--expanded"
+                  className="ic-markdown-body ic-markdown-body--expanded"
                   dangerouslySetInnerHTML={{ __html: markdownToHtml(target.markdown) }}
                 />
               )}
             </div>
           ) : (
-            <div className="sc-expanded-story-stage">
+            <div className="ic-expanded-story-stage">
               <iframe
                 ref={iframeRef}
                 title={target.title}
                 src={target.iframeSrc}
-                className="sc-expanded-story-iframe"
+                className="ic-expanded-story-iframe"
                 onLoad={() => {
                   iframeRef.current?.focus();
                   try {
@@ -483,7 +483,7 @@ export function ExpandedOverlay({
                         maxWidth: '100%',
                         maxHeight: '100%',
                         borderRadius: 10,
-                        boxShadow: 'var(--sc-shadow-popover)',
+                        boxShadow: 'var(--ic-shadow-popover)',
                       }
                     : { width: '100%', height: '100%' }
                 }
@@ -493,16 +493,16 @@ export function ExpandedOverlay({
         </div>
 
         {commentsOpen && (
-          <aside className="sc-expanded-comments" aria-label={t`Frame comments`}>
-            <div className="sc-panel-header">
-              <div className="sc-panel-title-group">
+          <aside className="ic-expanded-comments" aria-label={t`Frame comments`}>
+            <div className="ic-panel-header">
+              <div className="ic-panel-title-group">
                 <CommentIcon size={14} />
-                <span className="sc-panel-title">{t`Comments`}</span>
+                <span className="ic-panel-title">{t`Comments`}</span>
                 {openFrameCommentCount > 0 && (
-                  <span className="sc-badge sc-badge--accent">{openFrameCommentCount}</span>
+                  <span className="ic-badge ic-badge--accent">{openFrameCommentCount}</span>
                 )}
               </div>
-              <ScButton
+              <IcButton
                 iconOnly
                 size="sm"
                 aria-label={t`Close frame comments`}
@@ -510,18 +510,18 @@ export function ExpandedOverlay({
                 onClick={() => setCommentsOpen(false)}
               >
                 <CloseIcon size={13} />
-              </ScButton>
+              </IcButton>
             </div>
 
-            <div className="sc-panel-body sc-expanded-comments-body">
+            <div className="ic-panel-body ic-expanded-comments-body">
               {frameComments.length === 0 ? (
-                <div className="sc-empty">
+                <div className="ic-empty">
                   {target.kind === 'spec'
                     ? t`Select text in the document and click Comment, or add a comment below.`
                     : t`No comments on this story yet.`}
                 </div>
               ) : (
-                <div className="sc-expanded-comments-stack">
+                <div className="ic-expanded-comments-stack">
                   {frameComments.map((thread) => {
                     const firstMsg = thread.messages[0];
                     const parsedFirst = parseCommentQuote(firstMsg?.text ?? '');
@@ -534,21 +534,21 @@ export function ExpandedOverlay({
                           if (el) commentCardRefs.current.set(thread.id, el);
                           else commentCardRefs.current.delete(thread.id);
                         }}
-                        className="sc-doc-comment-card"
+                        className="ic-doc-comment-card"
                         data-active={isActive ? 'true' : undefined}
                         data-resolved={thread.resolved ? 'true' : undefined}
                         onClick={() => setActiveCommentId(thread.id)}
                       >
-                        <div className="sc-doc-comment-head">
-                          <span className="sc-doc-comment-author">
+                        <div className="ic-doc-comment-head">
+                          <span className="ic-doc-comment-author">
                             <CommentAvatar name={firstMsg?.author ?? t`Reviewer`} size={22} />
-                            <span className="sc-doc-comment-name">
+                            <span className="ic-doc-comment-name">
                               {firstMsg?.author ?? t`Reviewer`}
                             </span>
                             {firstMsg?.isAgent && (
-                              <span className="sc-badge sc-badge--agent">{t`Agent`}</span>
+                              <span className="ic-badge ic-badge--agent">{t`Agent`}</span>
                             )}
-                            {firstTime && <span className="sc-comment-time">{firstTime}</span>}
+                            {firstTime && <span className="ic-comment-time">{firstTime}</span>}
                           </span>
                           {mode === 'edit' && (
                             <CommentThreadActions
@@ -567,21 +567,21 @@ export function ExpandedOverlay({
 
                         {parsedFirst.quote && <CommentQuoteChip quote={parsedFirst.quote} />}
 
-                        <p className="sc-comment-body">{parsedFirst.body}</p>
+                        <p className="ic-comment-body">{parsedFirst.body}</p>
 
                         {thread.messages.slice(1).map((msg) => {
                           const replyTime = formatRelativeTime(msg.createdAt);
                           return (
-                            <div key={msg.id} className="sc-doc-comment-reply-msg">
-                              <span className="sc-doc-comment-author">
+                            <div key={msg.id} className="ic-doc-comment-reply-msg">
+                              <span className="ic-doc-comment-author">
                                 <CommentAvatar name={msg.author || t`Reviewer`} size={20} />
-                                <span className="sc-doc-comment-name">{msg.author}</span>
+                                <span className="ic-doc-comment-name">{msg.author}</span>
                                 {msg.isAgent && (
-                                  <span className="sc-badge sc-badge--agent">{t`Agent`}</span>
+                                  <span className="ic-badge ic-badge--agent">{t`Agent`}</span>
                                 )}
-                                {replyTime && <span className="sc-comment-time">{replyTime}</span>}
+                                {replyTime && <span className="ic-comment-time">{replyTime}</span>}
                               </span>
-                              <p className="sc-comment-body">{msg.text}</p>
+                              <p className="ic-comment-body">{msg.text}</p>
                             </div>
                           );
                         })}

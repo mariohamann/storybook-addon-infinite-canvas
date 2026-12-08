@@ -395,7 +395,7 @@ function renderShapeToSvg(
     const h = typeof props.h === 'number' ? props.h : 300;
     const name = typeof props.name === 'string' && props.name ? props.name : 'Frame';
     return {
-      svg: `<g transform="${transform}" opacity="${opacity}"><text x="4" y="-10" fill="var(--sc-text-muted, #52525b)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">${escapeXml(name)}</text><rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="var(--sc-surface, rgba(128,128,128,0.08))" fill-opacity="0.55" stroke="var(--sc-border-strong, #a1a1aa)" stroke-width="1.5" /></g>`,
+      svg: `<g transform="${transform}" opacity="${opacity}"><text x="4" y="-10" fill="var(--ic-text-muted, #52525b)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600">${escapeXml(name)}</text><rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="var(--ic-surface, rgba(128,128,128,0.08))" fill-opacity="0.55" stroke="var(--ic-border-strong, #a1a1aa)" stroke-width="1.5" /></g>`,
       minX: world.x,
       minY: world.y - 24,
       maxX: world.x + w,

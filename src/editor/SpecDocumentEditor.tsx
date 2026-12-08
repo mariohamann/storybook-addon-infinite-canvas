@@ -32,7 +32,7 @@ import {
   InlineCodeIcon,
   StrikethroughIcon,
 } from '../ui/icons.tsx';
-import { ScButton } from '../ui/primitives.tsx';
+import { IcButton } from '../ui/primitives.tsx';
 
 const SpecImageNode = Node.create({
   name: 'image',
@@ -53,7 +53,7 @@ const SpecImageNode = Node.create({
   },
 
   renderHTML({ HTMLAttributes }) {
-    return ['img', mergeAttributes(HTMLAttributes, { class: 'sc-spec-image' })];
+    return ['img', mergeAttributes(HTMLAttributes, { class: 'ic-spec-image' })];
   },
 });
 
@@ -272,7 +272,7 @@ export function SpecDocumentEditor(props: SpecDocumentEditorProps) {
   }, [props.docId]);
 
   if (!session) {
-    return <div className="sc-spec-card-placeholder">{t`Connecting to collaborative editor…`}</div>;
+    return <div className="ic-spec-card-placeholder">{t`Connecting to collaborative editor…`}</div>;
   }
 
   return <SpecDocumentEditorInner {...props} ydoc={session.ydoc} provider={session.provider} />;
@@ -333,8 +333,8 @@ function SpecDocumentEditorInner({
                 decorations.push(
                   Decoration.Inline(range.from, range.to, {
                     class: item.active
-                      ? 'sc-spec-comment-highlight sc-spec-comment-highlight--active'
-                      : 'sc-spec-comment-highlight',
+                      ? 'ic-spec-comment-highlight ic-spec-comment-highlight--active'
+                      : 'ic-spec-comment-highlight',
                     'data-comment-thread-id': item.id,
                   }),
                 );
@@ -402,7 +402,7 @@ function SpecDocumentEditorInner({
       ],
       editorProps: {
         attributes: {
-          class: 'sc-spec-prosemirror',
+          class: 'ic-spec-prosemirror',
         },
         handleKeyDown: (_view, event) => {
           if (event.key === '/' && !event.metaKey && !event.ctrlKey) {
@@ -611,7 +611,7 @@ function SpecDocumentEditorInner({
   return (
     <div
       ref={editorWrapRef}
-      className="sc-spec-editor-wrap"
+      className="ic-spec-editor-wrap"
       data-drag-over={dragOver ? 'true' : undefined}
       onDragEnter={(event) => {
         if (event.dataTransfer?.types?.includes('Files')) setDragOver(true);
@@ -636,8 +636,8 @@ function SpecDocumentEditorInner({
         }}
       />
 
-      <div className="sc-spec-format-bar" role="toolbar" aria-label={t`Formatting`}>
-        <ScButton
+      <div className="ic-spec-format-bar" role="toolbar" aria-label={t`Formatting`}>
+        <IcButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 1 })}
@@ -645,9 +645,9 @@ function SpecDocumentEditorInner({
           aria-label={t`Heading 1`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
         >
-          <span className="sc-fmt-heading">H1</span>
-        </ScButton>
-        <ScButton
+          <span className="ic-fmt-heading">H1</span>
+        </IcButton>
+        <IcButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 2 })}
@@ -655,9 +655,9 @@ function SpecDocumentEditorInner({
           aria-label={t`Heading 2`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
         >
-          <span className="sc-fmt-heading">H2</span>
-        </ScButton>
-        <ScButton
+          <span className="ic-fmt-heading">H2</span>
+        </IcButton>
+        <IcButton
           size="sm"
           softActive
           active={editor.isActive('heading', { level: 3 })}
@@ -665,12 +665,12 @@ function SpecDocumentEditorInner({
           aria-label={t`Heading 3`}
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
         >
-          <span className="sc-fmt-heading">H3</span>
-        </ScButton>
+          <span className="ic-fmt-heading">H3</span>
+        </IcButton>
 
-        <div className="sc-sep-v" />
+        <div className="ic-sep-v" />
 
-        <ScButton
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -681,8 +681,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleBold().run()}
         >
           <BoldIcon size={13} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -693,8 +693,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleItalic().run()}
         >
           <ItalicIcon size={13} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -704,8 +704,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleStrike().run()}
         >
           <StrikethroughIcon size={14} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -716,11 +716,11 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleCode().run()}
         >
           <InlineCodeIcon size={14} />
-        </ScButton>
+        </IcButton>
 
-        <div className="sc-sep-v" />
+        <div className="ic-sep-v" />
 
-        <ScButton
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -730,8 +730,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         >
           <ListUnorderedIcon size={13} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -741,8 +741,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
         >
           <ListOrderedIcon size={13} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -752,8 +752,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleTaskList().run()}
         >
           <ChecklistIcon size={13} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -763,8 +763,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
         >
           <BlockquoteIcon size={14} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           softActive
@@ -774,8 +774,8 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().toggleCodeBlock().run()}
         >
           <CodeBlockIcon size={14} />
-        </ScButton>
-        <ScButton
+        </IcButton>
+        <IcButton
           iconOnly
           size="sm"
           tooltip={t`Divider`}
@@ -783,11 +783,11 @@ function SpecDocumentEditorInner({
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
         >
           <DividerIcon size={14} />
-        </ScButton>
+        </IcButton>
 
-        <div className="sc-sep-v" />
+        <div className="ic-sep-v" />
 
-        <ScButton
+        <IcButton
           iconOnly
           size="sm"
           tooltip={t`Insert image (or drag & paste)`}
@@ -795,12 +795,12 @@ function SpecDocumentEditorInner({
           onClick={() => fileInputRef.current?.click()}
         >
           <PhotoIcon size={13} />
-        </ScButton>
+        </IcButton>
 
         {commentCtx && (
           <>
-            <div className="sc-sep-v" />
-            <ScButton
+            <div className="ic-sep-v" />
+            <IcButton
               size="sm"
               softActive
               active={Boolean(selectedText)}
@@ -814,66 +814,66 @@ function SpecDocumentEditorInner({
             >
               <CommentIcon size={13} />
               <span>{t`Comment`}</span>
-            </ScButton>
+            </IcButton>
           </>
         )}
       </div>
 
       {slashOpen && (
-        <div className="sc-spec-slash-bar" role="menu" aria-label={t`Insert block`}>
-          <span className="sc-panel-subtitle">{t`Insert:`}</span>
-          <ScButton
+        <div className="ic-spec-slash-bar" role="menu" aria-label={t`Insert block`}>
+          <span className="ic-panel-subtitle">{t`Insert:`}</span>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleHeading({ level: 1 }).run())}
           >
             {t`Heading 1`}
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleHeading({ level: 2 }).run())}
           >
             {t`Heading 2`}
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleTaskList().run())}
           >
             {t`Checklist`}
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleBulletList().run())}
           >
             {t`Bullet list`}
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().toggleCodeBlock().run())}
           >
             {t`Code block`}
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => editor.chain().focus().setHorizontalRule().run())}
           >
             {t`Divider`}
-          </ScButton>
-          <ScButton
+          </IcButton>
+          <IcButton
             size="sm"
             variant="subtle"
             onClick={() => runSlash(() => fileInputRef.current?.click())}
           >
             {t`Image`}
-          </ScButton>
-          <ScButton size="sm" onClick={() => setSlashOpen(false)}>
+          </IcButton>
+          <IcButton size="sm" onClick={() => setSlashOpen(false)}>
             {t`Dismiss`}
-          </ScButton>
+          </IcButton>
         </div>
       )}
 

@@ -16,13 +16,13 @@ import {
 } from '@storybook/icons';
 import { t } from 'ttag';
 import {
-  ScButton,
-  ScDialog,
-  ScDialogContent,
-  ScDialogTitle,
-  ScPopover,
-  ScPopoverContent,
-  ScPopoverTrigger,
+  IcButton,
+  IcDialog,
+  IcDialogContent,
+  IcDialogTitle,
+  IcPopover,
+  IcPopoverContent,
+  IcPopoverTrigger,
 } from '../ui/primitives.tsx';
 import {
   useViewportPresets,
@@ -31,7 +31,7 @@ import {
 } from '../viewport-presets.ts';
 import type { ShellStoryCatalogEntry } from './types.ts';
 
-const RESPONSIVE_STORAGE_KEY = 'stories-canvas-responsive-presets-v1';
+const RESPONSIVE_STORAGE_KEY = 'infinite-canvas-responsive-presets-v1';
 
 function loadSavedViewportIds(): string[] | null {
   try {
@@ -158,17 +158,17 @@ function StoryTreeBranch({
 
   if (node.kind === 'root') {
     return (
-      <div className="sc-story-tree-root">
+      <div className="ic-story-tree-root">
         <button
           type="button"
-          className="sc-story-tree-root-label"
+          className="ic-story-tree-root-label"
           onClick={() => onToggleCollapse(node.key)}
         >
           {isCollapsed ? <ChevronRightIcon size={10} /> : <ChevronDownIcon size={10} />}
           <span>{node.label}</span>
         </button>
         {!isCollapsed && (
-          <div className="sc-list">
+          <div className="ic-list">
             {node.children.map((child) => (
               <StoryTreeBranch
                 key={child.key}
@@ -202,22 +202,22 @@ function StoryTreeBranch({
     <div>
       <button
         type="button"
-        className="sc-row sc-story-tree-group"
+        className="ic-row ic-story-tree-group"
         style={{ paddingLeft: 8 + depth * 14 }}
         onClick={() => onToggleCollapse(node.key)}
       >
-        <span className="sc-story-tree-chevron">
+        <span className="ic-story-tree-chevron">
           {isCollapsed ? <ChevronRightIcon size={11} /> : <ChevronDownIcon size={11} />}
         </span>
         {node.kind === 'folder' ? (
-          <FolderIcon size={13} className="sc-icon-component" />
+          <FolderIcon size={13} className="ic-icon-component" />
         ) : (
-          <ComponentIcon size={13} className="sc-icon-component" />
+          <ComponentIcon size={13} className="ic-icon-component" />
         )}
-        <span className="sc-row-label">{node.label}</span>
+        <span className="ic-row-label">{node.label}</span>
       </button>
       {!isCollapsed && (
-        <div className="sc-list">
+        <div className="ic-list">
           {node.children.map((child) => (
             <StoryTreeBranch
               key={child.key}
@@ -243,7 +243,7 @@ function StoryTreeBranch({
             return (
               <div
                 key={story.id}
-                className="sc-row"
+                className="ic-row"
                 role="button"
                 tabIndex={0}
                 data-active={isCurrent ? 'true' : undefined}
@@ -256,18 +256,18 @@ function StoryTreeBranch({
                   }
                 }}
               >
-                <BookmarkHollowIcon size={13} className="sc-icon-story" />
-                <span className="sc-row-label">{story.name}</span>
+                <BookmarkHollowIcon size={13} className="ic-icon-story" />
+                <span className="ic-row-label">{story.name}</span>
                 {isCurrent && <CheckIcon size={12} />}
                 {mode === 'insert' && (
-                  <span className="sc-row-actions" style={isMenuOpen ? { opacity: 1 } : undefined}>
+                  <span className="ic-row-actions" style={isMenuOpen ? { opacity: 1 } : undefined}>
                     {onInsertStoryViewports && (
-                      <ScPopover
+                      <IcPopover
                         open={isMenuOpen}
                         onOpenChange={(open) => setOpenMenuStoryId(open ? story.id : null)}
                       >
-                        <ScPopoverTrigger asChild>
-                          <ScButton
+                        <IcPopoverTrigger asChild>
+                          <IcButton
                             size="sm"
                             iconOnly
                             softActive
@@ -277,9 +277,9 @@ function StoryTreeBranch({
                             onClick={(event) => event.stopPropagation()}
                           >
                             <GrowIcon size={12} />
-                          </ScButton>
-                        </ScPopoverTrigger>
-                        <ScPopoverContent
+                          </IcButton>
+                        </IcPopoverTrigger>
+                        <IcPopoverContent
                           align="end"
                           style={{ padding: 4, minWidth: 224 }}
                           onClick={(event) => event.stopPropagation()}
@@ -293,10 +293,10 @@ function StoryTreeBranch({
                               padding: '0 4px 0 8px',
                             }}
                           >
-                            <span className="sc-menu-label" style={{ padding: 0 }}>
+                            <span className="ic-menu-label" style={{ padding: 0 }}>
                               {t`Viewports`}
                             </span>
-                            <ScButton
+                            <IcButton
                               size="sm"
                               tabIndex={allSelected ? -1 : 0}
                               aria-hidden={allSelected || undefined}
@@ -308,7 +308,7 @@ function StoryTreeBranch({
                               onClick={onSelectAllViewports}
                             >
                               {t`Select all`}
-                            </ScButton>
+                            </IcButton>
                           </div>
                           {viewportPresets.map((preset) => {
                             const checked = selectedViewportIds.includes(preset.id);
@@ -316,24 +316,24 @@ function StoryTreeBranch({
                               <button
                                 key={preset.id}
                                 type="button"
-                                className="sc-menu-item"
+                                className="ic-menu-item"
                                 data-active={checked ? 'true' : undefined}
                                 onClick={() => onToggleViewportId(preset.id)}
                               >
-                                <span className="sc-menu-check">
+                                <span className="ic-menu-check">
                                   {checked ? <CheckIcon size={12} /> : null}
                                 </span>
                                 <ViewportDeviceIcon type={preset.type} />
                                 <span>{preset.label}</span>
-                                <span className="sc-menu-shortcut">
+                                <span className="ic-menu-shortcut">
                                   {preset.width}×{preset.height}
                                 </span>
                               </button>
                             );
                           })}
-                          <div className="sc-menu-sep" />
+                          <div className="ic-menu-sep" />
                           <div style={{ padding: '4px 4px 2px' }}>
-                            <ScButton
+                            <IcButton
                               variant="primary"
                               size="sm"
                               disabled={chosenViewports.length === 0}
@@ -346,12 +346,12 @@ function StoryTreeBranch({
                               {chosenViewports.length > 1
                                 ? t`Add (${chosenViewports.length})`
                                 : t`Add`}
-                            </ScButton>
+                            </IcButton>
                           </div>
-                        </ScPopoverContent>
-                      </ScPopover>
+                        </IcPopoverContent>
+                      </IcPopover>
                     )}
-                    <ScButton
+                    <IcButton
                       size="sm"
                       iconOnly
                       tooltip={t`Add to board`}
@@ -362,7 +362,7 @@ function StoryTreeBranch({
                       }}
                     >
                       <PlusIcon size={12} />
-                    </ScButton>
+                    </IcButton>
                   </span>
                 )}
               </div>
@@ -458,29 +458,29 @@ export function StoryPickerDialog({
   if (!picker) return null;
 
   return (
-    <ScDialog open onOpenChange={(open) => !open && picker.onClose()}>
-      <ScDialogContent className="sc-story-picker-dialog" aria-describedby={undefined}>
-        <div className="sc-panel-header">
-          <div className="sc-panel-title-group">
-            <BookmarkHollowIcon size={14} className="sc-icon-story" />
-            <ScDialogTitle className="sc-panel-title">
+    <IcDialog open onOpenChange={(open) => !open && picker.onClose()}>
+      <IcDialogContent className="ic-story-picker-dialog" aria-describedby={undefined}>
+        <div className="ic-panel-header">
+          <div className="ic-panel-title-group">
+            <BookmarkHollowIcon size={14} className="ic-icon-story" />
+            <IcDialogTitle className="ic-panel-title">
               {picker.mode === 'change' ? t`Change story` : t`Add story`}
-            </ScDialogTitle>
-            <span className="sc-badge">{stories.length}</span>
+            </IcDialogTitle>
+            <span className="ic-badge">{stories.length}</span>
           </div>
-          <ScButton iconOnly size="sm" aria-label={t`Close story picker`} onClick={picker.onClose}>
+          <IcButton iconOnly size="sm" aria-label={t`Close story picker`} onClick={picker.onClose}>
             <CloseIcon size={13} />
-          </ScButton>
+          </IcButton>
         </div>
 
-        <div className="sc-story-picker-search">
-          <div className="sc-input-wrap">
-            <span className="sc-input-icon" aria-hidden="true">
+        <div className="ic-story-picker-search">
+          <div className="ic-input-wrap">
+            <span className="ic-input-icon" aria-hidden="true">
               <SearchIcon size={13} />
             </span>
             <input
               ref={inputRef}
-              className="sc-input sc-input--search"
+              className="ic-input ic-input--search"
               type="search"
               placeholder={t`Find components or stories…`}
               aria-label={t`Search stories`}
@@ -490,9 +490,9 @@ export function StoryPickerDialog({
           </div>
         </div>
 
-        <div className="sc-panel-body sc-story-picker-body">
+        <div className="ic-panel-body ic-story-picker-body">
           {tree.length === 0 ? (
-            <div className="sc-empty">{t`No matching stories found.`}</div>
+            <div className="ic-empty">{t`No matching stories found.`}</div>
           ) : (
             tree.map((node) => (
               <StoryTreeBranch
@@ -525,7 +525,7 @@ export function StoryPickerDialog({
             ))
           )}
         </div>
-      </ScDialogContent>
-    </ScDialog>
+      </IcDialogContent>
+    </IcDialog>
   );
 }

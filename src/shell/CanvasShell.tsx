@@ -18,15 +18,15 @@ import {
   FULLSCREEN_STATE_EVENT,
 } from '../manager-layout.ts';
 import {
-  ScButton,
-  ScDropdownMenu,
-  ScDropdownMenuCheckboxItem,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuSeparator,
-  ScDropdownMenuTrigger,
-  ScPortalProvider,
-  ScTooltipProvider,
+  IcButton,
+  IcDropdownMenu,
+  IcDropdownMenuCheckboxItem,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuSeparator,
+  IcDropdownMenuTrigger,
+  IcPortalProvider,
+  IcTooltipProvider,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
 import { ExpandedOverlay, type ExpandedTarget } from './ExpandedOverlay.tsx';
@@ -36,7 +36,7 @@ import { RightDrawer } from './RightDrawer.tsx';
 import { StoryPickerDialog, type StoryPickerState } from './StoryPickerDialog.tsx';
 import type { CanvasShellModel, ShellCollaborator } from './types.ts';
 
-const SHELL_STORAGE_KEY = 'stories-canvas-shell-v1';
+const SHELL_STORAGE_KEY = 'infinite-canvas-shell-v1';
 
 function getStorybookChannel() {
   return (
@@ -215,16 +215,16 @@ export function CanvasShell({
     setRightOpen(!rightOpen);
   };
 
-  const topRightOffset = rightOpen ? 'calc(var(--sc-drawer-w) + 20px)' : '12px';
+  const topRightOffset = rightOpen ? 'calc(var(--ic-drawer-w) + 20px)' : '12px';
 
   const collaborators = model.collaborators ?? [];
   const followingPerson = collaborators.find((person) => person.following) ?? null;
   const showPresence = Boolean(model.currentUser) || collaborators.length > 0;
 
   return (
-    <ScPortalProvider value={portalContainer}>
-      <ScTooltipProvider>
-        <div className="sc-overlay">
+    <IcPortalProvider value={portalContainer}>
+      <IcTooltipProvider>
+        <div className="ic-overlay">
           {/* Top-left: either collapsed pill or expanded LeftSidebar */}
           {leftOpen ? (
             <LeftSidebar
@@ -233,7 +233,7 @@ export function CanvasShell({
             />
           ) : (
             <div
-              className="sc-pill sc-top-left-pill sc-interactive"
+              className="ic-pill ic-top-left-pill ic-interactive"
               aria-label={t`Board navigation`}
               onPointerDown={stopCanvasEvent}
               onWheel={stopCanvasEvent}
@@ -244,16 +244,16 @@ export function CanvasShell({
                     display: 'inline-flex',
                     alignItems: 'center',
                     padding: '0 6px',
-                    color: 'var(--sc-accent)',
+                    color: 'var(--ic-accent)',
                   }}
                 >
                   <StorybookIcon size={15} />
                 </span>
               )}
 
-              <ScDropdownMenu>
-                <ScDropdownMenuTrigger asChild>
-                  <ScButton aria-label={t`Switch page`}>
+              <IcDropdownMenu>
+                <IcDropdownMenuTrigger asChild>
+                  <IcButton aria-label={t`Switch page`}>
                     <span
                       style={{
                         maxWidth: 148,
@@ -264,32 +264,32 @@ export function CanvasShell({
                       {activePage?.name ?? t`Pages`}
                     </span>
                     <ChevronDownIcon size={11} />
-                  </ScButton>
-                </ScDropdownMenuTrigger>
-                <ScDropdownMenuContent align="start">
+                  </IcButton>
+                </IcDropdownMenuTrigger>
+                <IcDropdownMenuContent align="start">
                   {model.pages.map((page) => (
-                    <ScDropdownMenuCheckboxItem
+                    <IcDropdownMenuCheckboxItem
                       key={page.id}
                       checked={page.id === model.activePageId}
                       onSelect={() => model.onSelectPage(page.id)}
                     >
                       <span>{page.name}</span>
-                    </ScDropdownMenuCheckboxItem>
+                    </IcDropdownMenuCheckboxItem>
                   ))}
                   {model.mode === 'edit' && model.onCreatePage && (
                     <>
-                      <ScDropdownMenuSeparator />
-                      <ScDropdownMenuItem onSelect={model.onCreatePage}>
+                      <IcDropdownMenuSeparator />
+                      <IcDropdownMenuItem onSelect={model.onCreatePage}>
                         <PlusIcon size={12} /> {t`New page`}
-                      </ScDropdownMenuItem>
+                      </IcDropdownMenuItem>
                     </>
                   )}
-                </ScDropdownMenuContent>
-              </ScDropdownMenu>
+                </IcDropdownMenuContent>
+              </IcDropdownMenu>
 
-              <div className="sc-sep-v" />
+              <div className="ic-sep-v" />
 
-              <ScButton
+              <IcButton
                 iconOnly
                 aria-label={t`Expand sidebar`}
                 tooltip={t`Show pages`}
@@ -297,7 +297,7 @@ export function CanvasShell({
                 onClick={() => setPersisted((prev) => ({ ...prev, leftOpen: true }))}
               >
                 <SidebarToggleIcon size={14} />
-              </ScButton>
+              </IcButton>
             </div>
           )}
 
@@ -317,7 +317,7 @@ export function CanvasShell({
 
           {/* Top-right floating pill (shifts left smoothly when RightDrawer is open) */}
           <div
-            className="sc-pill sc-top-right-pill sc-interactive"
+            className="ic-pill ic-top-right-pill ic-interactive"
             style={{ right: topRightOffset }}
             aria-label={t`Board controls`}
             onPointerDown={stopCanvasEvent}
@@ -325,20 +325,20 @@ export function CanvasShell({
           >
             {model.status.state === 'error' ? (
               <>
-                <span className="sc-offline-badge" title={model.status.message}>
+                <span className="ic-offline-badge" title={model.status.message}>
                   {t`Offline`}
                 </span>
-                <div className="sc-sep-v" />
+                <div className="ic-sep-v" />
               </>
             ) : showPresence ? (
               <>
                 <PresencePopover model={model} />
-                <div className="sc-sep-v" />
+                <div className="ic-sep-v" />
               </>
             ) : null}
 
             {!model.toolbarSlot && (
-              <ScButton
+              <IcButton
                 softActive
                 active={rightOpen}
                 aria-label={t`Toggle comments drawer`}
@@ -347,21 +347,21 @@ export function CanvasShell({
               >
                 <CommentIcon size={13} />
                 {openCommentCount > 0 && (
-                  <span className="sc-badge sc-badge--accent">{openCommentCount}</span>
+                  <span className="ic-badge ic-badge--accent">{openCommentCount}</span>
                 )}
-              </ScButton>
+              </IcButton>
             )}
 
-            <ScButton
+            <IcButton
               iconOnly
               aria-label={t`Open canvas in isolation mode`}
               tooltip={t`Open in isolation mode`}
               onClick={openInIsolationMode}
             >
               <PopOutIcon size={14} />
-            </ScButton>
+            </IcButton>
 
-            <ScButton
+            <IcButton
               iconOnly
               aria-label={isFullscreen ? t`Exit full screen` : t`Enter full screen`}
               tooltip={isFullscreen ? t`Exit full screen` : t`Enter full screen`}
@@ -369,58 +369,58 @@ export function CanvasShell({
               onClick={triggerFullscreen}
             >
               {isFullscreen ? <CloseIcon size={14} /> : <ExpandIcon size={14} />}
-            </ScButton>
+            </IcButton>
           </div>
 
           {/* Bottom-right Zoom pill (shifts left smoothly when RightDrawer is open) */}
           {!expandedTarget && (
             <div
-              className="sc-pill sc-bottom-right-pill sc-interactive"
+              className="ic-pill ic-bottom-right-pill ic-interactive"
               style={{ right: topRightOffset }}
               aria-label={t`Zoom controls`}
               onPointerDown={stopCanvasEvent}
               onWheel={stopCanvasEvent}
             >
-              <ScDropdownMenu>
-                <ScDropdownMenuTrigger asChild>
-                  <ScButton aria-label={t`Zoom options`}>
-                    <span style={{ fontFamily: 'var(--sc-font-mono)', fontSize: 11 }}>
+              <IcDropdownMenu>
+                <IcDropdownMenuTrigger asChild>
+                  <IcButton aria-label={t`Zoom options`}>
+                    <span style={{ fontFamily: 'var(--ic-font-mono)', fontSize: 11 }}>
                       {Math.round(model.zoomPercent)}%
                     </span>
                     <ChevronDownIcon size={10} />
-                  </ScButton>
-                </ScDropdownMenuTrigger>
-                <ScDropdownMenuContent side="top" align="end">
-                  <ScDropdownMenuItem shortcut="⌘+" onSelect={model.onZoomIn}>
+                  </IcButton>
+                </IcDropdownMenuTrigger>
+                <IcDropdownMenuContent side="top" align="end">
+                  <IcDropdownMenuItem shortcut="⌘+" onSelect={model.onZoomIn}>
                     {t`Zoom in`}
-                  </ScDropdownMenuItem>
-                  <ScDropdownMenuItem shortcut="⌘-" onSelect={model.onZoomOut}>
+                  </IcDropdownMenuItem>
+                  <IcDropdownMenuItem shortcut="⌘-" onSelect={model.onZoomOut}>
                     {t`Zoom out`}
-                  </ScDropdownMenuItem>
-                  <ScDropdownMenuItem shortcut="⇧0" onSelect={model.onZoom100}>
+                  </IcDropdownMenuItem>
+                  <IcDropdownMenuItem shortcut="⇧0" onSelect={model.onZoom100}>
                     {t`Zoom to 100%`}
-                  </ScDropdownMenuItem>
-                  <ScDropdownMenuItem shortcut="⇧1" onSelect={model.onZoomFit}>
+                  </IcDropdownMenuItem>
+                  <IcDropdownMenuItem shortcut="⇧1" onSelect={model.onZoomFit}>
                     {t`Zoom to fit`}
-                  </ScDropdownMenuItem>
+                  </IcDropdownMenuItem>
                   {model.onZoomSelection && (
-                    <ScDropdownMenuItem shortcut="⇧2" onSelect={model.onZoomSelection}>
+                    <IcDropdownMenuItem shortcut="⇧2" onSelect={model.onZoomSelection}>
                       {t`Zoom to selection`}
-                    </ScDropdownMenuItem>
+                    </IcDropdownMenuItem>
                   )}
                   {model.onToggleMinimap && (
                     <>
-                      <ScDropdownMenuSeparator />
-                      <ScDropdownMenuCheckboxItem
+                      <IcDropdownMenuSeparator />
+                      <IcDropdownMenuCheckboxItem
                         checked={Boolean(model.minimapVisible)}
                         onSelect={model.onToggleMinimap}
                       >
                         {t`Show minimap`}
-                      </ScDropdownMenuCheckboxItem>
+                      </IcDropdownMenuCheckboxItem>
                     </>
                   )}
-                </ScDropdownMenuContent>
-              </ScDropdownMenu>
+                </IcDropdownMenuContent>
+              </IcDropdownMenu>
             </div>
           )}
 
@@ -430,7 +430,7 @@ export function CanvasShell({
           {/* Bottom floating collaboration toolbar (edit mode) */}
           {model.toolbarSlot && !expandedTarget && (
             <div
-              className="sc-bottom-toolbar-wrap sc-interactive"
+              className="ic-bottom-toolbar-wrap ic-interactive"
               onPointerDown={stopCanvasEvent}
               onWheel={stopCanvasEvent}
             >
@@ -463,16 +463,16 @@ export function CanvasShell({
 
           {/* Save / connection error banner */}
           {model.status.state === 'error' ? (
-            <div className="sc-save-banner sc-interactive" role="status">
+            <div className="ic-save-banner ic-interactive" role="status">
               {model.status.message}
             </div>
           ) : (
-            <span className="sc-sr-only" role="status">
+            <span className="ic-sr-only" role="status">
               {model.status.message}
             </span>
           )}
         </div>
-      </ScTooltipProvider>
-    </ScPortalProvider>
+      </IcTooltipProvider>
+    </IcPortalProvider>
   );
 }

@@ -17,10 +17,13 @@ function isBoardFile(
 }
 
 export function canvasPersistence(
-  boardPath = resolve(process.cwd(), process.env.CANVAS_BOARD_PATH ?? 'boards/stories-canvas.json'),
+  boardPath = resolve(
+    process.cwd(),
+    process.env.CANVAS_BOARD_PATH ?? 'boards/infinite-canvas.json',
+  ),
 ): Plugin {
   return {
-    name: 'stories-canvas-persistence',
+    name: 'infinite-canvas-persistence',
     apply: 'serve',
     configureServer(server) {
       server.middlewares.use((request, response, next) => {

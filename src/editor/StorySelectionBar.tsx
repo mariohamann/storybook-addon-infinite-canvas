@@ -11,11 +11,11 @@ import { useEditor, type TLEmbedShape, type TLShape, type TLShapeId } from 'tldr
 import { t } from 'ttag';
 import { FitToContentIcon } from '../ui/icons.tsx';
 import {
-  ScButton,
-  ScNumberField,
-  ScPopover,
-  ScPopoverContent,
-  ScPopoverTrigger,
+  IcButton,
+  IcNumberField,
+  IcPopover,
+  IcPopoverContent,
+  IcPopoverTrigger,
 } from '../ui/primitives.tsx';
 import type { ViewportDeviceType, ViewportPreset } from '../viewport-presets.ts';
 
@@ -67,27 +67,27 @@ export function StorySelectionBar({
   };
 
   return (
-    <div className="sc-pill" role="toolbar" aria-label={t`Story frame actions`}>
-      <ScButton
+    <div className="ic-pill" role="toolbar" aria-label={t`Story frame actions`}>
+      <IcButton
         iconOnly
         aria-label={t`Change story`}
         tooltip={t`Change story (${displayName})`}
         onClick={() => onChangeStory(shape.id)}
       >
-        <BookmarkHollowIcon size={13} className="sc-icon-story" />
-      </ScButton>
+        <BookmarkHollowIcon size={13} className="ic-icon-story" />
+      </IcButton>
 
-      <div className="sc-sep-v" />
+      <div className="ic-sep-v" />
 
-      <ScPopover
+      <IcPopover
         open={openPopover === 'viewport'}
         onOpenChange={(open) => {
           setOpenPopover(open ? 'viewport' : null);
           if (!open) setCustomOpen(false);
         }}
       >
-        <ScPopoverTrigger asChild>
-          <ScButton
+        <IcPopoverTrigger asChild>
+          <IcButton
             iconOnly
             softActive
             active={openPopover === 'viewport'}
@@ -95,16 +95,16 @@ export function StorySelectionBar({
             tooltip={t`Change viewport (${roundedW}×${roundedH})`}
           >
             <GrowIcon size={14} />
-          </ScButton>
-        </ScPopoverTrigger>
-        <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 210 }}>
+          </IcButton>
+        </IcPopoverTrigger>
+        <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 210 }}>
           {viewportPresets.map((preset) => {
             const isPresetActive = matchedPreset?.id === preset.id;
             return (
               <button
                 key={preset.id}
                 type="button"
-                className="sc-menu-item"
+                className="ic-menu-item"
                 data-active={isPresetActive ? 'true' : undefined}
                 onClick={() => {
                   commitStorySize(preset.width, preset.height);
@@ -114,35 +114,35 @@ export function StorySelectionBar({
               >
                 <ViewportPresetIcon type={preset.type} />
                 <span>{preset.label}</span>
-                <span className="sc-menu-shortcut">
+                <span className="ic-menu-shortcut">
                   {preset.width}×{preset.height}
                 </span>
               </button>
             );
           })}
-          <div className="sc-menu-sep" />
+          <div className="ic-menu-sep" />
           <button
             type="button"
-            className="sc-menu-item"
+            className="ic-menu-item"
             data-active={!matchedPreset ? 'true' : undefined}
             onClick={() => setCustomOpen((prev) => !prev)}
           >
             <GrowIcon size={13} />
             <span>{t`Custom`}</span>
-            <span className="sc-menu-shortcut">
+            <span className="ic-menu-shortcut">
               {roundedW}×{roundedH}
             </span>
           </button>
           {customOpen && (
-            <div className="sc-viewport-custom-fields">
-              <ScNumberField
+            <div className="ic-viewport-custom-fields">
+              <IcNumberField
                 prefix="W"
                 ariaLabel={t`Custom width`}
                 value={roundedW}
                 min={240}
                 onCommit={(nextW) => commitStorySize(nextW, roundedH)}
               />
-              <ScNumberField
+              <IcNumberField
                 prefix="H"
                 ariaLabel={t`Custom height`}
                 value={roundedH}
@@ -151,16 +151,16 @@ export function StorySelectionBar({
               />
             </div>
           )}
-        </ScPopoverContent>
-      </ScPopover>
+        </IcPopoverContent>
+      </IcPopover>
 
-      <ScButton tooltip={t`Resize frame to fit content`} onClick={onFitToContent}>
+      <IcButton tooltip={t`Resize frame to fit content`} onClick={onFitToContent}>
         <FitToContentIcon size={14} />
         <span>{t`Fit to content`}</span>
-      </ScButton>
+      </IcButton>
 
       <a
-        className="sc-btn sc-btn--icon"
+        className="ic-btn ic-btn--icon"
         href={storyHref}
         target="_top"
         rel="noreferrer"
@@ -170,14 +170,14 @@ export function StorySelectionBar({
         <ShareAltIcon size={13} />
       </a>
 
-      <ScButton
+      <IcButton
         iconOnly
         aria-label={t`Expand story`}
         tooltip={t`Expand story`}
         onClick={() => onExpandShape(shape.id)}
       >
         <ExpandIcon size={13} />
-      </ScButton>
+      </IcButton>
     </div>
   );
 }
@@ -194,21 +194,21 @@ export function SpecSelectionBar({
   const specProps = shape.props as { title?: string; file?: string; markdown?: string };
 
   return (
-    <div className="sc-pill" role="toolbar" aria-label={t`Spec document actions`}>
-      <ScButton onClick={onFitToContent} tooltip={t`Resize card to fit content`}>
+    <div className="ic-pill" role="toolbar" aria-label={t`Spec document actions`}>
+      <IcButton onClick={onFitToContent} tooltip={t`Resize card to fit content`}>
         <FitToContentIcon size={14} />
         <span>{t`Fit to content`}</span>
-      </ScButton>
-      <ScButton
+      </IcButton>
+      <IcButton
         iconOnly
         tooltip={t`Expand & edit spec`}
         aria-label={t`Expand & edit spec`}
         onClick={() => onExpandShape(shape.id)}
       >
         <ExpandIcon size={13} />
-      </ScButton>
+      </IcButton>
       {specProps.file && (
-        <span className="sc-badge" title={t`Saved in repo as ${specProps.file}`}>
+        <span className="ic-badge" title={t`Saved in repo as ${specProps.file}`}>
           {specProps.file}
         </span>
       )}

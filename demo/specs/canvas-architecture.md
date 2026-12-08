@@ -1,6 +1,6 @@
 ## Overview
 
-**Stories Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.
+**Infinite Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.
 
 ## Key Architecture Decisions
 
@@ -18,5 +18,5 @@
 
 ```ts
 // .storybook/main.ts
-addons: ['storybook-addon-stories-canvas'];
+addons: ['storybook-addon-infinite-canvas'];
 ```

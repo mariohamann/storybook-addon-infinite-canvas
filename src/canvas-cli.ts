@@ -6,7 +6,7 @@ const [action, ...args] = process.argv.slice(2);
 async function main() {
   if (action === '--help' || action === 'help' || !action) {
     console.log(
-      'Usage: stories-canvas pages | frames | comments | comment <page-id> <shape-id> <x> <y> <text> | reply <thread-id> <text> | resolve <thread-id> | reopen <thread-id> | insert <page-id> <story-id> <x> <y> [width height] | resize <shape-id> <x> <y> <width> <height>',
+      'Usage: infinite-canvas pages | frames | comments | comment <page-id> <shape-id> <x> <y> <text> | reply <thread-id> <text> | resolve <thread-id> | reopen <thread-id> | insert <page-id> <story-id> <x> <y> [width height] | resize <shape-id> <x> <y> <width> <height>',
     );
     return;
   }
@@ -50,7 +50,7 @@ async function main() {
       height: Number(args[4]),
     };
   } else {
-    throw new Error('Use stories-canvas help for available commands.');
+    throw new Error('Use infinite-canvas help for available commands.');
   }
   console.log(JSON.stringify(await requestCanvas(command), null, 2));
 }

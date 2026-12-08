@@ -6,7 +6,7 @@ const meta: Meta<typeof CanvasRoute> = {
   title: 'Demo',
   id: 'demo',
   component: CanvasRoute,
-  tags: ['stories-canvas'],
+  tags: ['infinite-canvas'],
   parameters: canvasStoryParameters,
 };
 

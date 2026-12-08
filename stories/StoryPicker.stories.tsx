@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { StoryPickerDialog } from '../src/shell/StoryPickerDialog.tsx';
 import type { ShellStoryCatalogEntry } from '../src/shell/types.ts';
-import { ScButton } from '../src/ui/primitives.tsx';
+import { IcButton } from '../src/ui/primitives.tsx';
 
 const SAMPLE_STORIES: ShellStoryCatalogEntry[] = [
   { id: 'components-primitives--buttons', title: 'Components/Primitives', name: 'Buttons' },
@@ -28,10 +28,10 @@ function StoryPickerDemo() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-      <ScButton variant="primary" onClick={() => setOpen(true)}>
+      <IcButton variant="primary" onClick={() => setOpen(true)}>
         Open Story Picker
-      </ScButton>
-      <span style={{ fontSize: 12, color: 'var(--sc-text-muted)' }}>
+      </IcButton>
+      <span style={{ fontSize: 12, color: 'var(--ic-text-muted)' }}>
         {lastPicked ? `Selected: ${lastPicked}` : 'Browse Storybook tree & responsive viewports'}
       </span>
       <StoryPickerDialog

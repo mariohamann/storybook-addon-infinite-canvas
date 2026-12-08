@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkHollowIcon, DocumentIcon, ExpandIcon } from '@storybook/icons';
-import rawBoardData from 'virtual:stories-canvas-static-data';
+import rawBoardData from 'virtual:infinite-canvas-static-data';
 import './ui/canvas-shell.css';
 import { buildCanvasDeepLink, readCurrentDeepLink, resolveShareBaseUrl } from './deep-link.ts';
 import type { ViewportInsets } from './editor/camera-insets.ts';
@@ -486,14 +486,14 @@ export function CanvasRoute() {
   if (!activePage) {
     return (
       <main
-        className="sc-shell static-canvas-empty"
+        className="ic-shell static-canvas-empty"
         data-theme={theme.mode}
         style={themeTokensToStyle(theme)}
       >
         <p>
           {boardData.skipped
-            ? 'Stories Canvas is not available in this static build.'
-            : 'No Stories Canvas board snapshot was found at build time.'}
+            ? 'Infinite Canvas is not available in this static build.'
+            : 'No Infinite Canvas board snapshot was found at build time.'}
         </p>
       </main>
     );
@@ -569,7 +569,7 @@ export function CanvasRoute() {
   return (
     <div
       ref={setPortalContainer}
-      className="static-canvas-root sc-shell sb-unstyled"
+      className="static-canvas-root ic-shell sb-unstyled"
       data-theme={theme.mode}
       style={themeTokensToStyle(theme)}
     >
@@ -637,9 +637,9 @@ export function CanvasRoute() {
                   transform: frame.rotation ? `rotate(${frame.rotation}rad)` : undefined,
                 }}
               >
-                <div className="sc-card-wrap">
+                <div className="ic-card-wrap">
                   <div
-                    className="sc-card-frame-header"
+                    className="ic-card-frame-header"
                     data-selected={isSelected ? 'true' : undefined}
                     style={{
                       width: frame.w * camera.zoom,
@@ -649,7 +649,7 @@ export function CanvasRoute() {
                   >
                     <button
                       type="button"
-                      className="sc-card-frame-title"
+                      className="ic-card-frame-title"
                       title={`${label} — double-click to expand`}
                       onClick={(event) => {
                         event.stopPropagation();
@@ -660,13 +660,13 @@ export function CanvasRoute() {
                         setExpandedItemId(frame.id);
                       }}
                     >
-                      <BookmarkHollowIcon size={12} className="sc-icon-story" />
+                      <BookmarkHollowIcon size={12} className="ic-icon-story" />
                       <span>{label}</span>
                     </button>
-                    <div className="sc-card-frame-actions">
+                    <div className="ic-card-frame-actions">
                       <button
                         type="button"
-                        className="sc-card-action-btn"
+                        className="ic-card-action-btn"
                         title="Expand story"
                         aria-label={`Expand ${label}`}
                         onClick={(event) => {
@@ -679,21 +679,21 @@ export function CanvasRoute() {
                       </button>
                     </div>
                   </div>
-                  <div className="sc-card-frame" data-selected={isSelected ? 'true' : undefined}>
-                    <div className="sc-card-frame-body">
+                  <div className="ic-card-frame" data-selected={isSelected ? 'true' : undefined}>
+                    <div className="ic-card-frame-body">
                       {isMounted && (
                         <iframe
                           title={label}
                           src={storyIframeSrc(frame.storyId)}
-                          className={`sc-card-iframe${isPaused ? ' sc-card-iframe--paused' : ''}`}
+                          className={`ic-card-iframe${isPaused ? ' ic-card-iframe--paused' : ''}`}
                           loading="lazy"
                         />
                       )}
                       {(!isMounted || isPaused) && (
-                        <div className="sc-iframe-placeholder">
-                          <BookmarkHollowIcon size={20} className="sc-icon-story" />
-                          <span className="sc-iframe-placeholder-title">{label}</span>
-                          <span className="sc-iframe-placeholder-meta">
+                        <div className="ic-iframe-placeholder">
+                          <BookmarkHollowIcon size={20} className="ic-icon-story" />
+                          <span className="ic-iframe-placeholder-title">{label}</span>
+                          <span className="ic-iframe-placeholder-meta">
                             {Math.round(frame.w)} × {Math.round(frame.h)}
                           </span>
                         </div>
@@ -717,9 +717,9 @@ export function CanvasRoute() {
                 transform: spec.rotation ? `rotate(${spec.rotation}rad)` : undefined,
               }}
             >
-              <div className="sc-card-wrap">
+              <div className="ic-card-wrap">
                 <div
-                  className="sc-card-frame-header"
+                  className="ic-card-frame-header"
                   style={{
                     width: spec.w * camera.zoom,
                     transform: `scale(${1 / camera.zoom})`,
@@ -728,20 +728,20 @@ export function CanvasRoute() {
                 >
                   <button
                     type="button"
-                    className="sc-card-frame-title"
+                    className="ic-card-frame-title"
                     title={spec.title}
                     onClick={(event) => {
                       event.stopPropagation();
                       setExpandedItemId(spec.id);
                     }}
                   >
-                    <DocumentIcon size={13} className="sc-card-frame-icon" />
+                    <DocumentIcon size={13} className="ic-card-frame-icon" />
                     <span>{spec.title}</span>
                   </button>
-                  <div className="sc-card-frame-actions">
+                  <div className="ic-card-frame-actions">
                     <button
                       type="button"
-                      className="sc-card-action-btn"
+                      className="ic-card-action-btn"
                       title="Expand spec"
                       aria-label={`Expand ${spec.title}`}
                       onClick={(event) => {
@@ -754,16 +754,16 @@ export function CanvasRoute() {
                   </div>
                 </div>
                 <div
-                  className="sc-card-frame"
+                  className="ic-card-frame"
                   onDoubleClick={(event) => {
                     event.stopPropagation();
                     setExpandedItemId(spec.id);
                   }}
                 >
-                  <div className="sc-card-frame-body sc-card-frame-body--spec">
-                    <h2 className="sc-spec-card-h1">{spec.title}</h2>
+                  <div className="ic-card-frame-body ic-card-frame-body--spec">
+                    <h2 className="ic-spec-card-h1">{spec.title}</h2>
                     <div
-                      className="sc-markdown-body"
+                      className="ic-markdown-body"
                       dangerouslySetInnerHTML={{ __html: markdownToHtml(spec.markdown) }}
                     />
                   </div>
@@ -834,19 +834,19 @@ export function CanvasRoute() {
           inset: 0;
           display: flex;
           flex-direction: column;
-          background: var(--sc-bg);
-          color: var(--sc-text);
+          background: var(--ic-bg);
+          color: var(--ic-text);
         }
         .static-canvas-empty {
           padding: 32px;
-          color: var(--sc-text-muted);
+          color: var(--ic-text-muted);
         }
         .static-canvas-viewport {
           position: relative;
           flex: 1;
           overflow: hidden;
           cursor: grab;
-          background-image: radial-gradient(var(--sc-border-strong) 1px, transparent 1px);
+          background-image: radial-gradient(var(--ic-border-strong) 1px, transparent 1px);
           background-size: 20px 20px;
         }
         .static-canvas-viewport:active {
@@ -876,14 +876,14 @@ export function CanvasRoute() {
           height: 26px;
           border: 2px solid #ffffff;
           border-radius: 999px;
-          background: var(--sc-accent);
+          background: var(--ic-accent);
           color: #ffffff;
-          font: 600 12px/1 var(--sc-font-sans);
+          font: 600 12px/1 var(--ic-font-sans);
           cursor: pointer;
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
         }
         .static-canvas-pin.is-resolved {
-          background: var(--sc-text-muted);
+          background: var(--ic-text-muted);
         }
         .static-canvas-popover {
           position: absolute;
@@ -894,28 +894,28 @@ export function CanvasRoute() {
           width: min(340px, calc(100vw - 32px));
           max-height: 55vh;
           overflow: auto;
-          background: var(--sc-surface-elevated);
-          color: var(--sc-text);
-          border: 1px solid var(--sc-border);
-          border-radius: var(--sc-radius-md);
-          box-shadow: var(--sc-shadow-popover);
+          background: var(--ic-surface-elevated);
+          color: var(--ic-text);
+          border: 1px solid var(--ic-border);
+          border-radius: var(--ic-radius-md);
+          box-shadow: var(--ic-shadow-popover);
         }
         .static-canvas-popover-header {
           display: flex;
           align-items: center;
           justify-content: space-between;
           padding: 10px 12px;
-          border-bottom: 1px solid var(--sc-border);
+          border-bottom: 1px solid var(--ic-border);
           font-size: 12px;
           font-weight: 600;
-          color: var(--sc-text-muted);
+          color: var(--ic-text-muted);
         }
         .static-canvas-close {
           border: 0;
           background: transparent;
           font-size: 18px;
           line-height: 1;
-          color: var(--sc-text-muted);
+          color: var(--ic-text-muted);
           cursor: pointer;
         }
         .static-canvas-messages {

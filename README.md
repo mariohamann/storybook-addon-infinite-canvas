@@ -1,4 +1,4 @@
-# Stories Canvas
+# Infinite Canvas
 
 Storybook addon for visually comparing variants of apps, components, and pages on a collaborative [tldraw](https://tldraw.dev/) whiteboard powered by **real, live code**—with a local JSON board, Git-backed Markdown specs, CLI, stdio MCP server, and installable agent skill.
 
@@ -15,7 +15,7 @@ The canvas opens with floating navigation and collaboration controls (press `⌘
 ## Install
 
 ```sh
-pnpm add -D storybook-addon-stories-canvas
+pnpm add -D storybook-addon-infinite-canvas
 ```
 
 ## Configure Storybook
@@ -28,7 +28,7 @@ import type { StorybookConfig } from '@storybook/react-vite';
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../src/**/*.stories.@(ts|tsx)'],
-  addons: ['storybook-addon-stories-canvas'],
+  addons: ['storybook-addon-infinite-canvas'],
 };
 
 export default config;
@@ -41,9 +41,9 @@ Configure the board path, excluded story IDs, or disable the built-in story dire
 ```ts
 addons: [
   {
-    name: 'storybook-addon-stories-canvas',
+    name: 'storybook-addon-infinite-canvas',
     options: {
-      boardPath: 'boards/stories-canvas.json', // overridden by CANVAS_BOARD_PATH
+      boardPath: 'boards/infinite-canvas.json', // overridden by CANVAS_BOARD_PATH
       specsDir: 'boards/specs', // Markdown spec files; defaults to <boardDir>/specs, overridden by CANVAS_SPECS_DIR
       defaultStory: true, // set false when placing CanvasRoute in your own story
       excludeStoryIds: [], // optional extra story IDs to omit from seeding
@@ -61,12 +61,12 @@ To place Canvas under your own sidebar location, set `defaultStory: false` in ad
 
 ```tsx
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CanvasRoute, canvasStoryParameters } from 'storybook-addon-stories-canvas/canvas';
+import { CanvasRoute, canvasStoryParameters } from 'storybook-addon-infinite-canvas/canvas';
 
 const meta = {
   title: 'Overview/Canvas',
   component: CanvasRoute,
-  tags: ['stories-canvas'],
+  tags: ['infinite-canvas'],
   parameters: canvasStoryParameters,
 } satisfies Meta<typeof CanvasRoute>;
 
@@ -74,11 +74,11 @@ export default meta;
 export const Board: StoryObj<typeof meta> = {};
 ```
 
-Tagging the story with `'stories-canvas'` automatically prevents Canvas from embedding itself regardless of its title or ID, and `canvasStoryParameters` disables the Controls, Actions, and Docs panels.
+Tagging the story with `'infinite-canvas'` automatically prevents Canvas from embedding itself regardless of its title or ID, and `canvasStoryParameters` disables the Controls, Actions, and Docs panels.
 
 Start Storybook on `127.0.0.1` and open your Canvas story. A new board is seeded from the story catalog. The JSON board stores the arrangement, drawings and comments; your story source files stay where they are.
 
-The default board is `boards/stories-canvas.json`. Paths are relative to the Storybook process's working directory, unless absolute. `CANVAS_BOARD_PATH` overrides `boardPath` and the default. For example:
+The default board is `boards/infinite-canvas.json`. Paths are relative to the Storybook process's working directory, unless absolute. `CANVAS_BOARD_PATH` overrides `boardPath` and the default. For example:
 
 ```sh
 CANVAS_BOARD_PATH="$PWD/boards/review.json" pnpm storybook
@@ -101,7 +101,7 @@ Only one Storybook server may own a board. Do not edit or replace the JSON while
   pnpm add -D playwright && pnpm exec playwright install chromium
   ```
 - **`'fallback'`**: Pure-Node SVG renderer with no browser required. Fast for CI without Chromium, but fonts, sketchy strokes, and text wrapping are approximate.
-- **`'skip'`**: Skips board export and displays a clean "Stories Canvas is not available in this static build" message.
+- **`'skip'`**: Skips board export and displays a clean "Infinite Canvas is not available in this static build" message.
 
 ## Typography
 
@@ -109,19 +109,21 @@ Canvas UI and story labels inherit the font from your Storybook preview styleshe
 
 ## MCP Server
 
-With Storybook running, the included stdio MCP server (`stories-canvas-mcp`) exposes `canvas_list`, `canvas_comment`, and `canvas_frame`.
+With Storybook running, the included stdio MCP server (`infinite-canvas-mcp`) exposes `canvas_list`, `canvas_comment`, and `canvas_frame`.
 
 The MCP server is a separate process and does not read Storybook addon options. Set `CANVAS_BOARD_PATH` to the **absolute** path of the board used by Storybook, including when `boardPath` is configured there. Example `.vscode/mcp.json`:
 
 ```json
 {
   "servers": {
-    "stories-canvas": {
+    "infinite-canvas": {
       "type": "stdio",
       "command": "node",
-      "args": ["${workspaceFolder}/node_modules/storybook-addon-stories-canvas/dist/canvas-mcp.js"],
+      "args": [
+        "${workspaceFolder}/node_modules/storybook-addon-infinite-canvas/dist/canvas-mcp.js"
+      ],
       "env": {
-        "CANVAS_BOARD_PATH": "${workspaceFolder}/boards/stories-canvas.json"
+        "CANVAS_BOARD_PATH": "${workspaceFolder}/boards/infinite-canvas.json"
       }
     }
   }
@@ -130,23 +132,23 @@ The MCP server is a separate process and does not read Storybook addon options. 
 
 ## Agent Skill
 
-Install the included `stories-canvas` skill using the [Vercel Skills CLI](https://github.com/vercel-labs/skills):
+Install the included `infinite-canvas` skill using the [Vercel Skills CLI](https://github.com/vercel-labs/skills):
 
 ```sh
 # From GitHub
-pnpm dlx skills add mariohamann/storybook-addon-stories-canvas
+pnpm dlx skills add mariohamann/storybook-addon-infinite-canvas
 
 # Or directly from your installed package
-pnpm dlx skills add ./node_modules/storybook-addon-stories-canvas
+pnpm dlx skills add ./node_modules/storybook-addon-infinite-canvas
 ```
 
 ## CLI
 
 ```sh
-pnpm exec stories-canvas help
-pnpm exec stories-canvas pages
-pnpm exec stories-canvas frames
-pnpm exec stories-canvas comments
+pnpm exec infinite-canvas help
+pnpm exec infinite-canvas pages
+pnpm exec infinite-canvas frames
+pnpm exec infinite-canvas comments
 ```
 
 For a custom board, set `CANVAS_BOARD_PATH` to the same path used by Storybook. The CLI provides commands to insert or resize frames and add, reply to, resolve, or reopen comments; run `help` for arguments. MCP and CLI edits go through the running room and are attributed to `Agent`.

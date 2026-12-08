@@ -9,12 +9,12 @@ import {
 } from '@storybook/icons';
 import { t } from 'ttag';
 import {
-  ScButton,
-  ScDropdownMenu,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuSeparator,
-  ScDropdownMenuTrigger,
+  IcButton,
+  IcDropdownMenu,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuSeparator,
+  IcDropdownMenuTrigger,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
 import type { CanvasShellModel } from './types.ts';
@@ -105,17 +105,17 @@ export function LeftSidebar({
 
   return (
     <aside
-      className="sc-sidebar-left sc-interactive"
+      className="ic-sidebar-left ic-interactive"
       aria-label={t`Canvas navigation`}
       onPointerDown={stopCanvasEvent}
       onWheel={stopCanvasEvent}
     >
-      <div className="sc-panel-header" style={{ minHeight: 40, padding: '6px 6px 6px 8px' }}>
-        <div className="sc-panel-title-group">
+      <div className="ic-panel-header" style={{ minHeight: 40, padding: '6px 6px 6px 8px' }}>
+        <div className="ic-panel-title-group">
           {model.mainMenuTrigger}
-          <span className="sc-panel-title">{model.boardTitle ?? t`Infinite Canvas`}</span>
+          <span className="ic-panel-title">{model.boardTitle ?? t`Infinite Canvas`}</span>
         </div>
-        <ScButton
+        <IcButton
           iconOnly
           aria-label={t`Collapse sidebar`}
           tooltip={t`Collapse sidebar`}
@@ -123,17 +123,17 @@ export function LeftSidebar({
           onClick={onCollapse}
         >
           <SidebarToggleIcon size={14} />
-        </ScButton>
+        </IcButton>
       </div>
 
-      <div className="sc-panel-body">
-        <div className="sc-section">
-          <div className="sc-section-header">
-            <span className="sc-menu-label" style={{ paddingLeft: 4 }}>
+      <div className="ic-panel-body">
+        <div className="ic-section">
+          <div className="ic-section-header">
+            <span className="ic-menu-label" style={{ paddingLeft: 4 }}>
               {t`Pages`}
             </span>
             {model.mode === 'edit' && model.onCreatePage && (
-              <ScButton
+              <IcButton
                 size="sm"
                 iconOnly
                 aria-label={t`Add page`}
@@ -141,11 +141,11 @@ export function LeftSidebar({
                 onClick={model.onCreatePage}
               >
                 <PlusIcon size={13} />
-              </ScButton>
+              </IcButton>
             )}
           </div>
 
-          <div className="sc-list" ref={listRef}>
+          <div className="ic-list" ref={listRef}>
             {model.pages.map((page, index) => {
               const isActive = page.id === model.activePageId;
               const isRenaming = renamingPageId === page.id;
@@ -154,7 +154,7 @@ export function LeftSidebar({
                 return (
                   <input
                     key={page.id}
-                    className="sc-input"
+                    className="ic-input"
                     aria-label={t`Rename page`}
                     autoFocus
                     value={renameDraft}
@@ -173,7 +173,7 @@ export function LeftSidebar({
                 <div
                   key={page.id}
                   data-page-id={page.id}
-                  className="sc-row sc-page-row"
+                  className="ic-row ic-page-row"
                   role="button"
                   tabIndex={0}
                   data-active={isActive ? 'true' : undefined}
@@ -219,16 +219,16 @@ export function LeftSidebar({
                     }
                   }}
                 >
-                  <span className="sc-row-label" title={page.name}>
+                  <span className="ic-row-label" title={page.name}>
                     {page.name}
                   </span>
                   {model.mode === 'edit' && (isActive || isMenuOpen) && (
-                    <ScDropdownMenu
+                    <IcDropdownMenu
                       open={isMenuOpen}
                       onOpenChange={(open) => setOpenMenuPageId(open ? page.id : null)}
                     >
-                      <ScDropdownMenuTrigger asChild>
-                        <ScButton
+                      <IcDropdownMenuTrigger asChild>
+                        <IcButton
                           size="sm"
                           iconOnly
                           aria-label={t`Page options for ${page.name}`}
@@ -240,52 +240,52 @@ export function LeftSidebar({
                           onClick={(event) => event.stopPropagation()}
                         >
                           <EllipsisIcon size={13} />
-                        </ScButton>
-                      </ScDropdownMenuTrigger>
-                      <ScDropdownMenuContent align="end">
+                        </IcButton>
+                      </IcDropdownMenuTrigger>
+                      <IcDropdownMenuContent align="end">
                         {model.onRenamePage && (
-                          <ScDropdownMenuItem
+                          <IcDropdownMenuItem
                             onSelect={() => {
                               setRenamingPageId(page.id);
                               setRenameDraft(page.name);
                             }}
                           >
                             {t`Rename`}
-                          </ScDropdownMenuItem>
+                          </IcDropdownMenuItem>
                         )}
                         {model.onDuplicatePage && (
-                          <ScDropdownMenuItem onSelect={() => model.onDuplicatePage?.(page.id)}>
+                          <IcDropdownMenuItem onSelect={() => model.onDuplicatePage?.(page.id)}>
                             <CopyIcon size={12} /> {t`Duplicate`}
-                          </ScDropdownMenuItem>
+                          </IcDropdownMenuItem>
                         )}
                         {model.onCopyPageLink && (
-                          <ScDropdownMenuItem onSelect={() => model.onCopyPageLink?.(page.id)}>
+                          <IcDropdownMenuItem onSelect={() => model.onCopyPageLink?.(page.id)}>
                             <LinkIcon size={12} /> {t`Copy link`}
-                          </ScDropdownMenuItem>
+                          </IcDropdownMenuItem>
                         )}
                         {model.onMovePage && index > 0 && (
-                          <ScDropdownMenuItem onSelect={() => model.onMovePage?.(page.id, 'up')}>
+                          <IcDropdownMenuItem onSelect={() => model.onMovePage?.(page.id, 'up')}>
                             {t`Move up`}
-                          </ScDropdownMenuItem>
+                          </IcDropdownMenuItem>
                         )}
                         {model.onMovePage && index < model.pages.length - 1 && (
-                          <ScDropdownMenuItem onSelect={() => model.onMovePage?.(page.id, 'down')}>
+                          <IcDropdownMenuItem onSelect={() => model.onMovePage?.(page.id, 'down')}>
                             {t`Move down`}
-                          </ScDropdownMenuItem>
+                          </IcDropdownMenuItem>
                         )}
                         {model.onDeletePage && model.pages.length > 1 && (
                           <>
-                            <ScDropdownMenuSeparator />
-                            <ScDropdownMenuItem
+                            <IcDropdownMenuSeparator />
+                            <IcDropdownMenuItem
                               danger
                               onSelect={() => model.onDeletePage?.(page.id)}
                             >
                               <TrashIcon size={12} /> {t`Delete page`}
-                            </ScDropdownMenuItem>
+                            </IcDropdownMenuItem>
                           </>
                         )}
-                      </ScDropdownMenuContent>
-                    </ScDropdownMenu>
+                      </IcDropdownMenuContent>
+                    </IcDropdownMenu>
                   )}
                 </div>
               );

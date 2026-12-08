@@ -195,7 +195,7 @@ test('boardStoreToStaticData extracts spec cards and prefers markdown from specs
     [DocumentRecordType.create({ id: TLDOCUMENT_ID }), page, specShape].map((r) => [r.id, r]),
   );
 
-  const specsDir = mkdtempSync(join(tmpdir(), 'stories-canvas-static-specs-'));
+  const specsDir = mkdtempSync(join(tmpdir(), 'infinite-canvas-static-specs-'));
   try {
     writeFileSync(join(specsDir, 'checkout-prd.md'), '## From Repo\n\nUpdated by agent.', 'utf8');
     const result = boardStoreToStaticData(store, specsDir);

@@ -22,18 +22,18 @@ import {
 import { FitToContentIcon, SectionIcon } from '../ui/icons.tsx';
 import { t } from 'ttag';
 import {
-  ScButton,
-  ScDropdownMenu,
-  ScDropdownMenuCheckboxItem,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuLabel,
-  ScDropdownMenuSeparator,
-  ScDropdownMenuTrigger,
-  ScPopover,
-  ScPopoverContent,
-  ScPopoverTrigger,
-  ScSlider,
+  IcButton,
+  IcDropdownMenu,
+  IcDropdownMenuCheckboxItem,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuLabel,
+  IcDropdownMenuSeparator,
+  IcDropdownMenuTrigger,
+  IcPopover,
+  IcPopoverContent,
+  IcPopoverTrigger,
+  IcSlider,
   stopCanvasEvent,
 } from '../ui/primitives.tsx';
 import { useViewportPresets } from '../viewport-presets.ts';
@@ -100,9 +100,9 @@ export function SelectionToolbar({
     const onOutside = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
       if (
-        target?.closest('.sc-selection-anchor') ||
-        target?.closest('.sc-popover-content') ||
-        target?.closest('.sc-menu-content')
+        target?.closest('.ic-selection-anchor') ||
+        target?.closest('.ic-popover-content') ||
+        target?.closest('.ic-menu-content')
       ) {
         return;
       }
@@ -134,7 +134,7 @@ export function SelectionToolbar({
 
   const wrapAnchored = (content: ReactNode) => (
     <div
-      className="sc-selection-anchor"
+      className="ic-selection-anchor"
       style={{ left: anchor.left, top: anchor.top }}
       onPointerDown={stopCanvasEvent}
       onWheel={stopCanvasEvent}
@@ -290,95 +290,95 @@ export function SelectionToolbar({
   };
 
   return wrapAnchored(
-    <div className="sc-pill" role="toolbar" aria-label={t`Selection actions`}>
+    <div className="ic-pill" role="toolbar" aria-label={t`Selection actions`}>
       {/* Multi-selection Fit to content, Wrap in Section & Tidy Up */}
       {selectedShapes.length >= 2 && (
         <>
           {fittableShapes.length > 0 && (
-            <ScButton
+            <IcButton
               tooltip={t`Resize selected cards to fit content`}
               onClick={() => fitShapesToContent(fittableShapes)}
             >
               <FitToContentIcon size={14} />
               <span>{t`Fit to content`}</span>
-            </ScButton>
+            </IcButton>
           )}
 
-          <ScButton tooltip={t`Wrap selection in a section`} onClick={onWrapInSection}>
+          <IcButton tooltip={t`Wrap selection in a section`} onClick={onWrapInSection}>
             <SectionIcon size={14} />
             <span>{t`Section`}</span>
-          </ScButton>
+          </IcButton>
 
-          <ScDropdownMenu
+          <IcDropdownMenu
             open={openPopover === 'tidy'}
             onOpenChange={(open) => setOpenPopover(open ? 'tidy' : null)}
           >
-            <ScDropdownMenuTrigger asChild>
-              <ScButton
+            <IcDropdownMenuTrigger asChild>
+              <IcButton
                 softActive
                 active={openPopover === 'tidy'}
                 tooltip={t`Align, distribute, and stack`}
               >
                 <span>{t`Tidy up`}</span>
                 <ChevronDownIcon size={10} />
-              </ScButton>
-            </ScDropdownMenuTrigger>
-            <ScDropdownMenuContent side="top" align="center">
-              <ScDropdownMenuLabel>{t`Stack & Distribute`}</ScDropdownMenuLabel>
-              <ScDropdownMenuItem onSelect={() => runAction('stack-horizontal')}>
+              </IcButton>
+            </IcDropdownMenuTrigger>
+            <IcDropdownMenuContent side="top" align="center">
+              <IcDropdownMenuLabel>{t`Stack & Distribute`}</IcDropdownMenuLabel>
+              <IcDropdownMenuItem onSelect={() => runAction('stack-horizontal')}>
                 {t`Stack horizontally`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('stack-vertical')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('stack-vertical')}>
                 {t`Stack vertically`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('distribute-horizontal')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('distribute-horizontal')}>
                 {t`Distribute horizontally`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('distribute-vertical')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('distribute-vertical')}>
                 {t`Distribute vertically`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuSeparator />
-              <ScDropdownMenuLabel>{t`Align`}</ScDropdownMenuLabel>
-              <ScDropdownMenuItem onSelect={() => runAction('align-left')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuSeparator />
+              <IcDropdownMenuLabel>{t`Align`}</IcDropdownMenuLabel>
+              <IcDropdownMenuItem onSelect={() => runAction('align-left')}>
                 {t`Align left`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('align-center-horizontal')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('align-center-horizontal')}>
                 {t`Align center`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('align-right')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('align-right')}>
                 {t`Align right`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('align-top')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('align-top')}>
                 {t`Align top`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('align-center-vertical')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('align-center-vertical')}>
                 {t`Align middle`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem onSelect={() => runAction('align-bottom')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem onSelect={() => runAction('align-bottom')}>
                 {t`Align bottom`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuSeparator />
-              <ScDropdownMenuItem shortcut="⌘G" onSelect={() => runAction('group')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuSeparator />
+              <IcDropdownMenuItem shortcut="⌘G" onSelect={() => runAction('group')}>
                 {t`Group`}
-              </ScDropdownMenuItem>
-              <ScDropdownMenuItem shortcut="⇧⌘G" onSelect={() => runAction('ungroup')}>
+              </IcDropdownMenuItem>
+              <IcDropdownMenuItem shortcut="⇧⌘G" onSelect={() => runAction('ungroup')}>
                 {t`Ungroup`}
-              </ScDropdownMenuItem>
-            </ScDropdownMenuContent>
-          </ScDropdownMenu>
+              </IcDropdownMenuItem>
+            </IcDropdownMenuContent>
+          </IcDropdownMenu>
 
-          {hasStyleControls && <div className="sc-sep-v" />}
+          {hasStyleControls && <div className="ic-sep-v" />}
         </>
       )}
 
       {/* Color swatch popover (opens above toolbar so it never covers content) */}
       {colorStyle && (
-        <ScPopover
+        <IcPopover
           open={openPopover === 'color'}
           onOpenChange={(open) => setOpenPopover(open ? 'color' : null)}
         >
-          <ScPopoverTrigger asChild>
-            <ScButton
+          <IcPopoverTrigger asChild>
+            <IcButton
               softActive
               active={openPopover === 'color'}
               aria-label={t`Color`}
@@ -394,15 +394,15 @@ export function SelectionToolbar({
                 }}
               />
               <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="start">
-            <div className="sc-swatch-grid">
+            </IcButton>
+          </IcPopoverTrigger>
+          <IcPopoverContent side="top" align="start">
+            <div className="ic-swatch-grid">
               {COLOR_SWATCHES.map((swatch) => (
                 <button
                   key={swatch.id}
                   type="button"
-                  className="sc-swatch"
+                  className="ic-swatch"
                   title={swatch.label}
                   aria-label={swatch.label}
                   data-active={currentColor === swatch.id ? 'true' : undefined}
@@ -414,10 +414,10 @@ export function SelectionToolbar({
                 />
               ))}
             </div>
-            <div className="sc-sep-h" />
+            <div className="ic-sep-h" />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className="sc-num-prefix">Opacity</span>
-              <ScSlider
+              <span className="ic-num-prefix">Opacity</span>
+              <IcSlider
                 ariaLabel="Opacity"
                 value={opacityPercent}
                 min={10}
@@ -428,20 +428,20 @@ export function SelectionToolbar({
                   editor.setOpacityForNextShapes(next / 100);
                 }}
               />
-              <span className="sc-row-meta">{opacityPercent}%</span>
+              <span className="ic-row-meta">{opacityPercent}%</span>
             </div>
-          </ScPopoverContent>
-        </ScPopover>
+          </IcPopoverContent>
+        </IcPopover>
       )}
 
       {/* FigJam-style Font dropdown (Aa ▾) */}
       {fontStyle && (
-        <ScDropdownMenu
+        <IcDropdownMenu
           open={openPopover === 'font'}
           onOpenChange={(open) => setOpenPopover(open ? 'font' : null)}
         >
-          <ScDropdownMenuTrigger asChild>
-            <ScButton
+          <IcDropdownMenuTrigger asChild>
+            <IcButton
               softActive
               active={openPopover === 'font'}
               aria-label="Font"
@@ -449,11 +449,11 @@ export function SelectionToolbar({
             >
               <span style={{ fontFamily: currentFont.fontFamily, fontSize: 13 }}>Aa</span>
               <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent side="top" align="start">
+            </IcButton>
+          </IcDropdownMenuTrigger>
+          <IcDropdownMenuContent side="top" align="start">
             {FONT_OPTIONS.map((opt) => (
-              <ScDropdownMenuCheckboxItem
+              <IcDropdownMenuCheckboxItem
                 key={opt.value}
                 checked={fontStyle.type === 'shared' && fontStyle.value === opt.value}
                 onSelect={() => {
@@ -462,21 +462,21 @@ export function SelectionToolbar({
                 }}
               >
                 <span style={{ fontFamily: opt.fontFamily, fontSize: 13 }}>{opt.label}</span>
-              </ScDropdownMenuCheckboxItem>
+              </IcDropdownMenuCheckboxItem>
             ))}
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
+          </IcDropdownMenuContent>
+        </IcDropdownMenu>
       )}
 
       {/* Size selector: FigJam-style label dropdown for text, or tldraw icon pill for shapes/strokes */}
       {sizeStyle &&
         (fontStyle ? (
-          <ScDropdownMenu
+          <IcDropdownMenu
             open={openPopover === 'text-size'}
             onOpenChange={(open) => setOpenPopover(open ? 'text-size' : null)}
           >
-            <ScDropdownMenuTrigger asChild>
-              <ScButton
+            <IcDropdownMenuTrigger asChild>
+              <IcButton
                 softActive
                 active={openPopover === 'text-size'}
                 aria-label="Text size"
@@ -484,11 +484,11 @@ export function SelectionToolbar({
               >
                 <span>{currentSize.label}</span>
                 <ChevronDownIcon size={9} />
-              </ScButton>
-            </ScDropdownMenuTrigger>
-            <ScDropdownMenuContent side="top" align="start">
+              </IcButton>
+            </IcDropdownMenuTrigger>
+            <IcDropdownMenuContent side="top" align="start">
               {SIZE_OPTIONS.map((opt) => (
-                <ScDropdownMenuCheckboxItem
+                <IcDropdownMenuCheckboxItem
                   key={opt.value}
                   checked={sizeStyle.type === 'shared' && sizeStyle.value === opt.value}
                   onSelect={() => {
@@ -497,17 +497,17 @@ export function SelectionToolbar({
                   }}
                 >
                   <span style={{ fontSize: opt.previewPx, lineHeight: 1.2 }}>{opt.label}</span>
-                </ScDropdownMenuCheckboxItem>
+                </IcDropdownMenuCheckboxItem>
               ))}
-            </ScDropdownMenuContent>
-          </ScDropdownMenu>
+            </IcDropdownMenuContent>
+          </IcDropdownMenu>
         ) : (
-          <ScPopover
+          <IcPopover
             open={openPopover === 'size'}
             onOpenChange={(open) => setOpenPopover(open ? 'size' : null)}
           >
-            <ScPopoverTrigger asChild>
-              <ScButton
+            <IcPopoverTrigger asChild>
+              <IcButton
                 iconOnly
                 softActive
                 active={openPopover === 'size'}
@@ -515,12 +515,12 @@ export function SelectionToolbar({
                 tooltip={`Size: ${currentSize.label}`}
               >
                 <TlIcon icon={currentSize.icon} />
-              </ScButton>
-            </ScPopoverTrigger>
-            <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
-              <div className="sc-icon-pill-row">
+              </IcButton>
+            </IcPopoverTrigger>
+            <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
+              <div className="ic-icon-pill-row">
                 {SIZE_OPTIONS.map((opt) => (
-                  <ScButton
+                  <IcButton
                     key={opt.value}
                     iconOnly
                     softActive
@@ -534,21 +534,21 @@ export function SelectionToolbar({
                     }}
                   >
                     <TlIcon icon={opt.icon} />
-                  </ScButton>
+                  </IcButton>
                 ))}
               </div>
-            </ScPopoverContent>
-          </ScPopover>
+            </IcPopoverContent>
+          </IcPopover>
         ))}
 
       {/* Unified inline Rich Text formatting (single-click & double-click) */}
       {isTextCapableSelection && (
         <>
-          <div className="sc-sep-v" />
+          <div className="ic-sep-v" />
           {RICH_TEXT_BUTTONS.map((btn) => {
             const isActive = Boolean(richTextEditor?.view && richTextEditor.isActive(btn.id));
             return (
-              <ScButton
+              <IcButton
                 key={btn.id}
                 iconOnly
                 softActive
@@ -562,7 +562,7 @@ export function SelectionToolbar({
                 onClick={() => runRichTextOp(btn.command)}
               >
                 <TlIcon icon={btn.icon} />
-              </ScButton>
+              </IcButton>
             );
           })}
         </>
@@ -570,12 +570,12 @@ export function SelectionToolbar({
 
       {/* FigJam-style Align horizontal icon pill popover (opens above) */}
       {textAlignStyle && (
-        <ScPopover
+        <IcPopover
           open={openPopover === 'align'}
           onOpenChange={(open) => setOpenPopover(open ? 'align' : null)}
         >
-          <ScPopoverTrigger asChild>
-            <ScButton
+          <IcPopoverTrigger asChild>
+            <IcButton
               softActive
               active={openPopover === 'align'}
               aria-label="Text alignment"
@@ -583,12 +583,12 @@ export function SelectionToolbar({
             >
               <TlIcon icon={currentAlign.icon} />
               <ChevronDownIcon size={9} />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
-            <div className="sc-icon-pill-row">
+            </IcButton>
+          </IcPopoverTrigger>
+          <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
+            <div className="ic-icon-pill-row">
               {ALIGN_OPTIONS.map((opt) => (
-                <ScButton
+                <IcButton
                   key={opt.value}
                   iconOnly
                   softActive
@@ -602,21 +602,21 @@ export function SelectionToolbar({
                   }}
                 >
                   <TlIcon icon={opt.icon} />
-                </ScButton>
+                </IcButton>
               ))}
             </div>
-          </ScPopoverContent>
-        </ScPopover>
+          </IcPopoverContent>
+        </IcPopover>
       )}
 
       {/* Fill icon pill popover (shapes) */}
       {fillStyle && (
-        <ScPopover
+        <IcPopover
           open={openPopover === 'fill'}
           onOpenChange={(open) => setOpenPopover(open ? 'fill' : null)}
         >
-          <ScPopoverTrigger asChild>
-            <ScButton
+          <IcPopoverTrigger asChild>
+            <IcButton
               iconOnly
               softActive
               active={openPopover === 'fill'}
@@ -624,12 +624,12 @@ export function SelectionToolbar({
               tooltip={currentFill.label}
             >
               <TlIcon icon={currentFill.icon} />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
-            <div className="sc-icon-pill-row">
+            </IcButton>
+          </IcPopoverTrigger>
+          <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
+            <div className="ic-icon-pill-row">
               {FILL_OPTIONS.map((opt) => (
-                <ScButton
+                <IcButton
                   key={opt.value}
                   iconOnly
                   softActive
@@ -643,21 +643,21 @@ export function SelectionToolbar({
                   }}
                 >
                   <TlIcon icon={opt.icon} />
-                </ScButton>
+                </IcButton>
               ))}
             </div>
-          </ScPopoverContent>
-        </ScPopover>
+          </IcPopoverContent>
+        </IcPopover>
       )}
 
       {/* Stroke dash icon pill popover (shapes / lines / arrows) */}
       {dashStyle && (
-        <ScPopover
+        <IcPopover
           open={openPopover === 'dash'}
           onOpenChange={(open) => setOpenPopover(open ? 'dash' : null)}
         >
-          <ScPopoverTrigger asChild>
-            <ScButton
+          <IcPopoverTrigger asChild>
+            <IcButton
               iconOnly
               softActive
               active={openPopover === 'dash'}
@@ -665,12 +665,12 @@ export function SelectionToolbar({
               tooltip={`Stroke: ${currentDash.label}`}
             >
               <TlIcon icon={currentDash.icon} />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
-            <div className="sc-icon-pill-row">
+            </IcButton>
+          </IcPopoverTrigger>
+          <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
+            <div className="ic-icon-pill-row">
               {DASH_OPTIONS.map((opt) => (
-                <ScButton
+                <IcButton
                   key={opt.value}
                   iconOnly
                   softActive
@@ -684,21 +684,21 @@ export function SelectionToolbar({
                   }}
                 >
                   <TlIcon icon={opt.icon} />
-                </ScButton>
+                </IcButton>
               ))}
             </div>
-          </ScPopoverContent>
-        </ScPopover>
+          </IcPopoverContent>
+        </IcPopover>
       )}
 
       {/* Connector / Arrowhead controls */}
       {arrowKindStyle && (
-        <ScPopover
+        <IcPopover
           open={openPopover === 'arrow'}
           onOpenChange={(open) => setOpenPopover(open ? 'arrow' : null)}
         >
-          <ScPopoverTrigger asChild>
-            <ScButton
+          <IcPopoverTrigger asChild>
+            <IcButton
               iconOnly
               softActive
               active={openPopover === 'arrow'}
@@ -712,12 +712,12 @@ export function SelectionToolbar({
                     : 'arrow-arc'
                 }
               />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
-            <div className="sc-icon-pill-row">
+            </IcButton>
+          </IcPopoverTrigger>
+          <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
+            <div className="ic-icon-pill-row">
               {(['arc', 'elbow'] as const).map((opt) => (
-                <ScButton
+                <IcButton
                   key={opt}
                   iconOnly
                   softActive
@@ -731,20 +731,20 @@ export function SelectionToolbar({
                   }}
                 >
                   <TlIcon icon={opt === 'arc' ? 'arrow-arc' : 'arrow-elbow'} />
-                </ScButton>
+                </IcButton>
               ))}
             </div>
-          </ScPopoverContent>
-        </ScPopover>
+          </IcPopoverContent>
+        </IcPopover>
       )}
 
       {arrowStartStyle && arrowEndStyle && (
-        <ScDropdownMenu
+        <IcDropdownMenu
           open={openPopover === 'arrowheads'}
           onOpenChange={(open) => setOpenPopover(open ? 'arrowheads' : null)}
         >
-          <ScDropdownMenuTrigger asChild>
-            <ScButton
+          <IcDropdownMenuTrigger asChild>
+            <IcButton
               iconOnly
               softActive
               active={openPopover === 'arrowheads'}
@@ -752,12 +752,12 @@ export function SelectionToolbar({
               tooltip="Arrowheads"
             >
               <TlIcon icon="arrowhead-arrow" />
-            </ScButton>
-          </ScDropdownMenuTrigger>
-          <ScDropdownMenuContent side="top" align="center">
-            <ScDropdownMenuLabel>End arrowhead</ScDropdownMenuLabel>
+            </IcButton>
+          </IcDropdownMenuTrigger>
+          <IcDropdownMenuContent side="top" align="center">
+            <IcDropdownMenuLabel>End arrowhead</IcDropdownMenuLabel>
             {ARROWHEAD_OPTIONS.map((opt) => (
-              <ScDropdownMenuCheckboxItem
+              <IcDropdownMenuCheckboxItem
                 key={`end-${opt.value}`}
                 checked={arrowEndStyle.type === 'shared' && arrowEndStyle.value === opt.value}
                 onSelect={() => {
@@ -768,12 +768,12 @@ export function SelectionToolbar({
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <TlIcon icon={opt.icon} /> {opt.label}
                 </span>
-              </ScDropdownMenuCheckboxItem>
+              </IcDropdownMenuCheckboxItem>
             ))}
-            <ScDropdownMenuSeparator />
-            <ScDropdownMenuLabel>Start arrowhead</ScDropdownMenuLabel>
+            <IcDropdownMenuSeparator />
+            <IcDropdownMenuLabel>Start arrowhead</IcDropdownMenuLabel>
             {ARROWHEAD_OPTIONS.map((opt) => (
-              <ScDropdownMenuCheckboxItem
+              <IcDropdownMenuCheckboxItem
                 key={`start-${opt.value}`}
                 checked={arrowStartStyle.type === 'shared' && arrowStartStyle.value === opt.value}
                 onSelect={() => {
@@ -784,19 +784,19 @@ export function SelectionToolbar({
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                   <TlIcon icon={opt.icon} /> {opt.label}
                 </span>
-              </ScDropdownMenuCheckboxItem>
+              </IcDropdownMenuCheckboxItem>
             ))}
-          </ScDropdownMenuContent>
-        </ScDropdownMenu>
+          </IcDropdownMenuContent>
+        </IcDropdownMenu>
       )}
 
       {splineStyle && (
-        <ScPopover
+        <IcPopover
           open={openPopover === 'spline'}
           onOpenChange={(open) => setOpenPopover(open ? 'spline' : null)}
         >
-          <ScPopoverTrigger asChild>
-            <ScButton
+          <IcPopoverTrigger asChild>
+            <IcButton
               iconOnly
               softActive
               active={openPopover === 'spline'}
@@ -810,12 +810,12 @@ export function SelectionToolbar({
                     : 'spline-line'
                 }
               />
-            </ScButton>
-          </ScPopoverTrigger>
-          <ScPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
-            <div className="sc-icon-pill-row">
+            </IcButton>
+          </IcPopoverTrigger>
+          <IcPopoverContent side="top" align="center" style={{ padding: 4, minWidth: 0 }}>
+            <div className="ic-icon-pill-row">
               {(['line', 'cubic'] as const).map((opt) => (
-                <ScButton
+                <IcButton
                   key={opt}
                   iconOnly
                   softActive
@@ -829,11 +829,11 @@ export function SelectionToolbar({
                   }}
                 >
                   <TlIcon icon={opt === 'line' ? 'spline-line' : 'spline-cubic'} />
-                </ScButton>
+                </IcButton>
               ))}
             </div>
-          </ScPopoverContent>
-        </ScPopover>
+          </IcPopoverContent>
+        </IcPopover>
       )}
     </div>,
   );

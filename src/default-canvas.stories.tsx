@@ -5,7 +5,7 @@ const meta = {
   title: 'Workspace/Canvas',
   id: 'workspace-canvas',
   component: CanvasRoute,
-  tags: ['stories-canvas'],
+  tags: ['infinite-canvas'],
   parameters: canvasStoryParameters,
 };
 

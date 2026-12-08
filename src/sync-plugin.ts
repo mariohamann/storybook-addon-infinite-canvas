@@ -32,7 +32,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
   const configuredPath =
     typeof options === 'string'
       ? options
-      : (process.env.CANVAS_BOARD_PATH ?? options?.boardPath ?? 'boards/stories-canvas.json');
+      : (process.env.CANVAS_BOARD_PATH ?? options?.boardPath ?? 'boards/infinite-canvas.json');
   const boardPath = resolve(process.cwd(), configuredPath);
   const configuredSpecsDir =
     typeof options === 'object'
@@ -52,7 +52,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
   ]);
 
   return {
-    name: 'stories-canvas-collaboration',
+    name: 'infinite-canvas-collaboration',
     apply: 'serve',
     configureServer(server) {
       const hmr = server.config.server.hmr;

@@ -1,123 +1,123 @@
-/* Stories Canvas — Theme Tokens, Floating Chrome & Docked Panels
- * Scoped under .sc-shell so styles never leak into user stories.
+/* Infinite Canvas — Theme Tokens, Floating Chrome & Docked Panels
+ * Scoped under .ic-shell so styles never leak into user stories.
  */
 
-.sc-shell {
-  --sc-bg: #f6f9fc;
-  --sc-surface: #ffffff;
-  --sc-surface-elevated: #ffffff;
-  --sc-bar-bg: #ffffff;
-  --sc-bar-text: #5c6570;
-  --sc-bar-hover: #005cc7;
-  --sc-bar-selected: #0063d6;
-  --sc-hover: #dbecff;
-  --sc-active: #dbecff;
-  --sc-menu-hover: rgba(0, 0, 0, 0.06);
-  --sc-border: hsl(212 50% 30% / 0.15);
-  --sc-border-strong: hsl(212 50% 30% / 0.28);
-  --sc-text: #2e3338;
-  --sc-text-muted: #5c6570;
-  --sc-text-inverse: #ffffff;
-  --sc-accent: #006deb;
-  --sc-accent-hover: #005cc7;
-  --sc-accent-subtle: rgba(0, 109, 235, 0.12);
-  --sc-danger: #d92d20;
-  --sc-success: #17823b;
-  --sc-warning: #b56b00;
-  --sc-font-sans:
+.ic-shell {
+  --ic-bg: #f6f9fc;
+  --ic-surface: #ffffff;
+  --ic-surface-elevated: #ffffff;
+  --ic-bar-bg: #ffffff;
+  --ic-bar-text: #5c6570;
+  --ic-bar-hover: #005cc7;
+  --ic-bar-selected: #0063d6;
+  --ic-hover: #dbecff;
+  --ic-active: #dbecff;
+  --ic-menu-hover: rgba(0, 0, 0, 0.06);
+  --ic-border: hsl(212 50% 30% / 0.15);
+  --ic-border-strong: hsl(212 50% 30% / 0.28);
+  --ic-text: #2e3338;
+  --ic-text-muted: #5c6570;
+  --ic-text-inverse: #ffffff;
+  --ic-accent: #006deb;
+  --ic-accent-hover: #005cc7;
+  --ic-accent-subtle: rgba(0, 109, 235, 0.12);
+  --ic-danger: #d92d20;
+  --ic-success: #17823b;
+  --ic-warning: #b56b00;
+  --ic-font-sans:
     'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
     sans-serif;
-  --sc-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --sc-radius-sm: 6px;
-  --sc-radius-md: 10px;
-  --sc-radius-lg: 13px;
-  --sc-control-h: 28px;
-  --sc-sidebar-w: 248px;
-  --sc-drawer-w: 276px;
-  --sc-shadow-pill: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.08);
-  --sc-shadow-popover: 0 4px 12px rgba(15, 23, 42, 0.1), 0 12px 28px rgba(15, 23, 42, 0.12);
+  --ic-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ic-radius-sm: 6px;
+  --ic-radius-md: 10px;
+  --ic-radius-lg: 13px;
+  --ic-control-h: 28px;
+  --ic-sidebar-w: 248px;
+  --ic-drawer-w: 276px;
+  --ic-shadow-pill: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.08);
+  --ic-shadow-popover: 0 4px 12px rgba(15, 23, 42, 0.1), 0 12px 28px rgba(15, 23, 42, 0.12);
 
-  font-family: var(--sc-font-sans);
+  font-family: var(--ic-font-sans);
   font-size: 12px;
   line-height: 1.4;
-  color: var(--sc-text);
+  color: var(--ic-text);
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
 }
 
-.sc-shell[data-theme='dark'] {
-  --sc-menu-hover: rgba(255, 255, 255, 0.08);
-  --sc-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.36), 0 8px 20px rgba(0, 0, 0, 0.28);
-  --sc-shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.35);
+.ic-shell[data-theme='dark'] {
+  --ic-menu-hover: rgba(255, 255, 255, 0.08);
+  --ic-shadow-pill: 0 2px 8px rgba(0, 0, 0, 0.36), 0 8px 20px rgba(0, 0, 0, 0.28);
+  --ic-shadow-popover: 0 6px 20px rgba(0, 0, 0, 0.45), 0 14px 32px rgba(0, 0, 0, 0.35);
 }
 
-.sc-shell *,
-.sc-shell *::before,
-.sc-shell *::after {
+.ic-shell *,
+.ic-shell *::before,
+.ic-shell *::after {
   box-sizing: border-box;
 }
 
 /* Overlay root inside canvas container */
-.sc-overlay {
+.ic-overlay {
   position: fixed;
   inset: 0;
   z-index: 350;
   pointer-events: none;
-  font-family: var(--sc-font-sans);
-  color: var(--sc-text);
+  font-family: var(--ic-font-sans);
+  color: var(--ic-text);
 }
 
-.sc-interactive {
+.ic-interactive {
   pointer-events: auto;
 }
 
 /* Floating pills (Storybook toolbar surface + border) */
-.sc-pill {
+.ic-pill {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border-radius: var(--sc-radius-lg);
-  border: 1px solid var(--sc-border);
-  background: var(--sc-bar-bg);
-  color: var(--sc-bar-text);
-  box-shadow: var(--sc-shadow-pill);
+  border-radius: var(--ic-radius-lg);
+  border: 1px solid var(--ic-border);
+  background: var(--ic-bar-bg);
+  color: var(--ic-bar-text);
+  box-shadow: var(--ic-shadow-pill);
   backdrop-filter: blur(12px);
 }
 
-.sc-toolbar-stack {
+.ic-toolbar-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
 }
 
-.sc-subtoolbar {
+.ic-subtoolbar {
   padding: 4px 6px;
   border-radius: 999px;
 }
 
-.sc-toolbar-pill {
+.ic-toolbar-pill {
   padding: 5px 6px;
   border-radius: 16px;
   gap: 3px;
 }
 
-.sc-toolbar-pill .sc-btn {
+.ic-toolbar-pill .ic-btn {
   height: 32px;
   border-radius: 10px;
 }
 
-.sc-toolbar-pill .sc-btn--icon {
+.ic-toolbar-pill .ic-btn--icon {
   width: 32px;
 }
 
-.sc-toolbar-pill .sc-tool-chevron {
+.ic-toolbar-pill .ic-tool-chevron {
   width: 15px;
   height: 32px;
 }
 
-.sc-unread-dot {
+.ic-unread-dot {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -125,11 +125,11 @@
   height: 7px;
   border-radius: 999px;
   background: #f24822;
-  border: 1.5px solid var(--sc-surface-elevated);
+  border: 1.5px solid var(--ic-surface-elevated);
   pointer-events: none;
 }
 
-.sc-sub-swatch {
+.ic-sub-swatch {
   width: 20px;
   height: 20px;
   border-radius: 999px;
@@ -140,39 +140,39 @@
   transition: transform 100ms ease;
 }
 
-.sc-sub-swatch:hover {
+.ic-sub-swatch:hover {
   transform: scale(1.1);
 }
 
-.sc-sub-swatch[data-active='true'] {
-  border-color: var(--sc-accent);
+.ic-sub-swatch[data-active='true'] {
+  border-color: var(--ic-accent);
   box-shadow:
-    0 0 0 2px var(--sc-surface-elevated) inset,
-    0 0 0 1px var(--sc-accent);
+    0 0 0 2px var(--ic-surface-elevated) inset,
+    0 0 0 1px var(--ic-accent);
 }
 
-.sc-top-left-pill {
+.ic-top-left-pill {
   position: fixed;
   top: 12px;
   left: 12px;
   z-index: 360;
 }
 
-.sc-top-right-pill {
+.ic-top-right-pill {
   position: fixed;
   top: 12px;
   right: 12px;
   z-index: 360;
 }
 
-.sc-bottom-right-pill {
+.ic-bottom-right-pill {
   position: fixed;
   bottom: 12px;
   right: 12px;
   z-index: 360;
 }
 
-.sc-bottom-toolbar-wrap {
+.ic-bottom-toolbar-wrap {
   position: fixed;
   bottom: 12px;
   left: 50%;
@@ -181,7 +181,7 @@
   max-width: calc(100vw - 24px);
 }
 
-.sc-selection-bar-wrap {
+.ic-selection-bar-wrap {
   position: fixed;
   top: 12px;
   left: 50%;
@@ -191,49 +191,49 @@
 }
 
 /* Docked sidebars (left grows with pages up to viewport height; right is full-height) */
-.sc-sidebar-left {
+.ic-sidebar-left {
   position: fixed;
   top: 12px;
   left: 12px;
-  width: var(--sc-sidebar-w);
+  width: var(--ic-sidebar-w);
   max-height: calc(100vh - 24px);
   z-index: 360;
   display: flex;
   flex-direction: column;
-  border-radius: var(--sc-radius-lg);
-  border: 1px solid var(--sc-border);
-  background: var(--sc-bar-bg);
-  box-shadow: var(--sc-shadow-pill);
+  border-radius: var(--ic-radius-lg);
+  border: 1px solid var(--ic-border);
+  background: var(--ic-bar-bg);
+  box-shadow: var(--ic-shadow-pill);
   overflow: hidden;
 }
 
-.sc-drawer-right {
+.ic-drawer-right {
   position: fixed;
   top: 12px;
   bottom: 12px;
   right: 12px;
-  width: var(--sc-drawer-w);
+  width: var(--ic-drawer-w);
   z-index: 360;
   display: flex;
   flex-direction: column;
-  border-radius: var(--sc-radius-lg);
-  border: 1px solid var(--sc-border);
-  background: var(--sc-bar-bg);
-  box-shadow: var(--sc-shadow-pill);
+  border-radius: var(--ic-radius-lg);
+  border: 1px solid var(--ic-border);
+  background: var(--ic-bar-bg);
+  box-shadow: var(--ic-shadow-pill);
   overflow: hidden;
 }
 
-.sc-panel-header {
+.ic-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   padding: 8px 8px 8px 10px;
-  border-bottom: 1px solid var(--sc-border);
+  border-bottom: 1px solid var(--ic-border);
   min-height: 44px;
 }
 
-.sc-panel-title-group {
+.ic-panel-title-group {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -241,24 +241,24 @@
   flex: 1;
 }
 
-.sc-panel-title {
+.ic-panel-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--sc-text);
+  color: var(--ic-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sc-panel-subtitle {
+.ic-panel-subtitle {
   font-size: 11px;
-  color: var(--sc-text-muted);
+  color: var(--ic-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sc-panel-body {
+.ic-panel-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;

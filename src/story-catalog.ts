@@ -1,6 +1,6 @@
 const builtInCanvasStoryIds = new Set([
   'workspace-canvas--board',
-  'stories-canvas--board',
+  'infinite-canvas--board',
   'overview--canvas',
 ]);
 
@@ -15,7 +15,7 @@ export function isEmbeddableStory(
 ): boolean {
   if (entry.type !== 'story') return false;
   if (builtInCanvasStoryIds.has(id)) return false;
-  if (entry.tags?.includes('stories-canvas')) return false;
+  if (entry.tags?.includes('infinite-canvas')) return false;
   if (extraExcludedIds?.has(id)) return false;
   return true;
 }

@@ -1,4 +1,4 @@
-export const canvasStoryTags = ['stories-canvas'] as const;
+export const canvasStoryTags = ['infinite-canvas'] as const;
 
 export const canvasStoryParameters = {
   layout: 'fullscreen',
@@ -6,5 +6,5 @@ export const canvasStoryParameters = {
   actions: { disable: true },
   docs: { disable: true },
   options: { showPanel: false, showToolbar: false },
-  storiesCanvas: { isCanvas: true },
+  infiniteCanvas: { isCanvas: true },
 } as const;

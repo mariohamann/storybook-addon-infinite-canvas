@@ -24,7 +24,7 @@ test('spec file helpers sanitize paths and persist markdown to specsDir', () => 
   assert.equal(sanitizeSpecFileName('notes.txt'), null);
   assert.equal(sanitizeSpecFileName('checkout-prd-a1b2.md'), 'checkout-prd-a1b2.md');
 
-  const dir = mkdtempSync(join(tmpdir(), 'stories-canvas-specs-'));
+  const dir = mkdtempSync(join(tmpdir(), 'infinite-canvas-specs-'));
   try {
     assert.equal(readSpecMarkdownFile(dir, 'checkout-prd-a1b2.md'), null);
     assert.equal(writeSpecMarkdownFile(dir, 'checkout-prd-a1b2.md', '# PRD\n\n- [x] Ready'), true);

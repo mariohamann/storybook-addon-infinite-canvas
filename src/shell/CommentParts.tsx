@@ -10,15 +10,15 @@ import {
 } from '@storybook/icons';
 import { msgid, ngettext, t } from 'ttag';
 import {
-  ScButton,
-  ScDialog,
-  ScDialogContent,
-  ScDialogTitle,
-  ScDropdownMenu,
-  ScDropdownMenuContent,
-  ScDropdownMenuItem,
-  ScDropdownMenuSeparator,
-  ScDropdownMenuTrigger,
+  IcButton,
+  IcDialog,
+  IcDialogContent,
+  IcDialogTitle,
+  IcDropdownMenu,
+  IcDropdownMenuContent,
+  IcDropdownMenuItem,
+  IcDropdownMenuSeparator,
+  IcDropdownMenuTrigger,
 } from '../ui/primitives.tsx';
 
 const AVATAR_PALETTE = ['#e04f33', '#006deb', '#0d9488', '#7c3aed', '#d97706', '#db2777'];
@@ -49,7 +49,7 @@ export function CommentAvatar({ name, size = 22 }: { name: string; size?: number
   const display = name || t`Reviewer`;
   return (
     <span
-      className="sc-comment-avatar"
+      className="ic-comment-avatar"
       style={{
         background: authorAvatarColor(display),
         width: size,
@@ -80,47 +80,47 @@ export function CommentThreadActions({
 
   return (
     <div
-      className="sc-comment-thread-actions"
+      className="ic-comment-thread-actions"
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <ScDropdownMenu>
-        <ScDropdownMenuTrigger asChild>
-          <ScButton
+      <IcDropdownMenu>
+        <IcDropdownMenuTrigger asChild>
+          <IcButton
             iconOnly
             size="sm"
             aria-label={t`More comment actions`}
             tooltip={t`More actions`}
           >
             <EllipsisIcon size={13} />
-          </ScButton>
-        </ScDropdownMenuTrigger>
-        <ScDropdownMenuContent align="end">
-          <ScDropdownMenuItem
+          </IcButton>
+        </IcDropdownMenuTrigger>
+        <IcDropdownMenuContent align="end">
+          <IcDropdownMenuItem
             onSelect={() => {
               if (resolved) onReopen?.();
               else onResolve?.();
             }}
           >
             {resolved ? t`Reopen thread` : t`Resolve thread`}
-          </ScDropdownMenuItem>
+          </IcDropdownMenuItem>
           {onCopyLink && (
-            <ScDropdownMenuItem onSelect={onCopyLink}>
+            <IcDropdownMenuItem onSelect={onCopyLink}>
               <LinkIcon size={12} /> {t`Copy link`}
-            </ScDropdownMenuItem>
+            </IcDropdownMenuItem>
           )}
           {onDelete && (
             <>
-              <ScDropdownMenuSeparator />
-              <ScDropdownMenuItem danger onSelect={() => setConfirmDeleteOpen(true)}>
+              <IcDropdownMenuSeparator />
+              <IcDropdownMenuItem danger onSelect={() => setConfirmDeleteOpen(true)}>
                 <TrashIcon size={12} /> {t`Delete thread…`}
-              </ScDropdownMenuItem>
+              </IcDropdownMenuItem>
             </>
           )}
-        </ScDropdownMenuContent>
-      </ScDropdownMenu>
+        </IcDropdownMenuContent>
+      </IcDropdownMenu>
 
-      <ScButton
+      <IcButton
         iconOnly
         size="sm"
         aria-label={resolved ? t`Reopen thread` : t`Resolve thread`}
@@ -131,20 +131,20 @@ export function CommentThreadActions({
         }}
       >
         {resolved ? <UndoIcon size={12} /> : <CheckIcon size={13} />}
-      </ScButton>
+      </IcButton>
 
       {onDelete && (
-        <ScDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
-          <ScDialogContent className="sc-confirm-dialog">
-            <ScDialogTitle className="sc-confirm-dialog-title">{t`Delete thread?`}</ScDialogTitle>
-            <p className="sc-confirm-dialog-body">
+        <IcDialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+          <IcDialogContent className="ic-confirm-dialog">
+            <IcDialogTitle className="ic-confirm-dialog-title">{t`Delete thread?`}</IcDialogTitle>
+            <p className="ic-confirm-dialog-body">
               {t`This will permanently delete this comment thread and all its replies.`}
             </p>
-            <div className="sc-confirm-dialog-actions">
-              <ScButton variant="subtle" onClick={() => setConfirmDeleteOpen(false)}>
+            <div className="ic-confirm-dialog-actions">
+              <IcButton variant="subtle" onClick={() => setConfirmDeleteOpen(false)}>
                 {t`Cancel`}
-              </ScButton>
-              <ScButton
+              </IcButton>
+              <IcButton
                 variant="danger-solid"
                 onClick={() => {
                   setConfirmDeleteOpen(false);
@@ -152,10 +152,10 @@ export function CommentThreadActions({
                 }}
               >
                 {t`Delete thread`}
-              </ScButton>
+              </IcButton>
             </div>
-          </ScDialogContent>
-        </ScDialog>
+          </IcDialogContent>
+        </IcDialog>
       )}
     </div>
   );
@@ -165,14 +165,14 @@ export function CommentQuoteChip({ quote, onClear }: { quote: string; onClear?: 
   return (
     <div
       className={
-        onClear ? 'sc-doc-comment-quote sc-doc-comment-quote--draft' : 'sc-doc-comment-quote'
+        onClear ? 'ic-doc-comment-quote ic-doc-comment-quote--draft' : 'ic-doc-comment-quote'
       }
     >
       <span>“{quote}”</span>
       {onClear && (
         <button
           type="button"
-          className="sc-doc-quote-clear"
+          className="ic-doc-quote-clear"
           aria-label={t`Clear quoted text`}
           onClick={onClear}
         >
@@ -196,13 +196,13 @@ export function CommentReplyInput({
 }) {
   return (
     <div
-      className="sc-doc-reply-pill"
+      className="ic-doc-reply-pill"
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
     >
       <input
         type="text"
-        className="sc-doc-reply-pill-input"
+        className="ic-doc-reply-pill-input"
         placeholder={placeholder ?? t`Reply`}
         aria-label={t`Reply to thread`}
         value={value}
@@ -216,7 +216,7 @@ export function CommentReplyInput({
       />
       <button
         type="button"
-        className="sc-doc-reply-send"
+        className="ic-doc-reply-send"
         aria-label={t`Send reply`}
         disabled={!value.trim()}
         onClick={onSubmit}
@@ -245,12 +245,12 @@ export function CommentComposer({
   onClearQuote?: () => void;
 }) {
   return (
-    <div className="sc-expanded-comment-composer">
+    <div className="ic-expanded-comment-composer">
       {quote && <CommentQuoteChip quote={quote} onClear={onClearQuote} />}
       <textarea
         ref={inputRef}
         rows={2}
-        className="sc-comment-composer-input"
+        className="ic-comment-composer-input"
         placeholder={placeholder}
         aria-label={t`Add comment`}
         value={value}
@@ -263,9 +263,9 @@ export function CommentComposer({
         }}
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <ScButton size="sm" variant="primary" disabled={!value.trim()} onClick={onSubmit}>
+        <IcButton size="sm" variant="primary" disabled={!value.trim()} onClick={onSubmit}>
           {t`Comment`}
-        </ScButton>
+        </IcButton>
       </div>
     </div>
   );

@@ -45,11 +45,11 @@ test('resolveCanvasThemeTokens applies Storybook theme overrides and emits CSS v
   assert.equal(custom.radiusMd, '10px');
 
   const style = themeTokensToStyle(custom) as Record<string, string>;
-  assert.equal(style['--sc-bg'], '#101418');
-  assert.equal(style['--sc-bar-bg'], '#181e24');
-  assert.equal(style['--sc-bar-text'], '#a0a8b0');
-  assert.equal(style['--sc-bar-hover'], '#66b2ff');
-  assert.equal(style['--sc-bar-selected'], '#3399ff');
-  assert.equal(style['--sc-accent'], '#7c3aed');
-  assert.equal(style['--sc-font-sans'], '"Inter", sans-serif');
+  assert.equal(style['--ic-bg'], '#101418');
+  assert.equal(style['--ic-bar-bg'], '#181e24');
+  assert.equal(style['--ic-bar-text'], '#a0a8b0');
+  assert.equal(style['--ic-bar-hover'], '#66b2ff');
+  assert.equal(style['--ic-bar-selected'], '#3399ff');
+  assert.equal(style['--ic-accent'], '#7c3aed');
+  assert.equal(style['--ic-font-sans'], '"Inter", sans-serif');
 });

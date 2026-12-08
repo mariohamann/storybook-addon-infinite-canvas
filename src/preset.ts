@@ -28,9 +28,9 @@ export interface StoriesCanvasAddonOptions {
   /**
    * Controls how non-embed shapes (sections, notes, arrows, drawings, shapes) are rendered to SVG
    * during `storybook build`:
-   * - `'auto'` (default): use tldraw's real SVG exporter via Playwright if installed, else pure-Node fallback.
-   * - `'playwright'`: require Playwright + Chromium (fails build if unavailable).
-   * - `'fallback'`: always use the fast pure-Node SVG renderer without launching a browser.
+   * - `'playwright'` (default): render exact light & dark tldraw SVGs via Playwright + Chromium (errors with setup options if Playwright is not installed).
+   * - `'fallback'`: use the fast pure-Node SVG renderer without a browser (approximate fonts, strokes, and text wrapping).
+   * - `'skip'`: omit the board from static builds and show a placeholder message.
    * Overridden by `CANVAS_STATIC_EXPORT`.
    */
   staticExport?: StaticExportMode;

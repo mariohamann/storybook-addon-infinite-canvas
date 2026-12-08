@@ -56,7 +56,7 @@ export interface StaticSpecCard {
   rotation: number;
 }
 
-export type StaticExportMode = 'auto' | 'playwright' | 'fallback';
+export type StaticExportMode = 'playwright' | 'fallback' | 'skip';
 
 export interface StaticBoardPage {
   id: string;
@@ -74,4 +74,5 @@ export interface StaticBoardPage {
 export interface StaticBoardData {
   pages: StaticBoardPage[];
   missingBoard?: boolean;
+  skipped?: boolean;
 }

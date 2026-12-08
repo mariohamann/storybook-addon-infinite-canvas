@@ -48,6 +48,7 @@ addons: [
       specsDir: 'boards/specs', // Markdown spec files; defaults to <boardDir>/specs, overridden by CANVAS_SPECS_DIR
       defaultStory: true, // set false when placing CanvasRoute in your own story
       excludeStoryIds: [], // optional extra story IDs to omit from seeding
+      staticExport: 'playwright', // 'playwright' (default) | 'fallback' | 'skip'; overridden by CANVAS_STATIC_EXPORT
     },
   },
 ],
@@ -88,12 +89,20 @@ Only one Storybook server may own a board. Do not edit or replace the JSON while
 
 ## Static Builds (`storybook build`)
 
-`storybook build` automatically replaces the tldraw editor with a lightweight static viewer—**zero tldraw runtime code is bundled into `storybook-static`**:
+`storybook build` automatically replaces the tldraw editor with a lightweight read-only viewer—**zero tldraw runtime code is bundled into `storybook-static`**:
 
-- Non-embed annotations (shapes, drawings, arrows, lines, text, notes, frames) are captured from the board JSON as crisp SVG at build time.
-- Story embeds render as live Storybook `<iframe>`s at their exact board coordinates with labels.
-- Comment threads appear as clickable read-only pins.
-- A page selector bar and pan/zoom controls let reviewers switch between board pages (`Components`, `Pages`, `Flows`, `Comparisons`, etc.).
+- Non-embed annotations (sections, drawings, arrows, lines, text, notes, shapes) are exported to crisp light & dark SVGs at build time.
+- Story embeds render as live Storybook `<iframe>`s at their exact board coordinates; Markdown specs render as expandable cards; comment threads appear as clickable read-only pins.
+- Deep links (`?canvasPage=`, `?canvasNode=`, `?canvasThread=`) work in both dev and static builds.
+
+### Static Export Modes (`staticExport` / `CANVAS_STATIC_EXPORT`)
+
+- **`'playwright'` (default)**: Uses tldraw's own SVG exporter via headless Chromium for exact fidelity in light & dark mode (zero iframes loaded during export). Requires `playwright` (or `playwright-core`) installed in your project:
+  ```sh
+  pnpm add -D playwright && pnpm exec playwright install chromium
+  ```
+- **`'fallback'`**: Pure-Node SVG renderer with no browser required. Fast for CI without Chromium, but fonts, sketchy strokes, and text wrapping are approximate.
+- **`'skip'`**: Skips board export and displays a clean "Stories Canvas is not available in this static build" message.
 
 ## Typography
 

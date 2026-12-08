@@ -410,7 +410,11 @@ export function CanvasRoute() {
         data-theme={theme.mode}
         style={themeTokensToStyle(theme)}
       >
-        <p>No Stories Canvas board snapshot was found at build time.</p>
+        <p>
+          {boardData.skipped
+            ? 'Stories Canvas is not available in this static build.'
+            : 'No Stories Canvas board snapshot was found at build time.'}
+        </p>
       </main>
     );
   }

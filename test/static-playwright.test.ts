@@ -9,12 +9,14 @@ import {
 } from '../src/static-playwright.ts';
 import { boardFileToStaticData } from '../src/static-svg.ts';
 
-test('resolveStaticExportMode prefers env override, falls back to configured mode or auto', () => {
-  assert.equal(resolveStaticExportMode(undefined, undefined), 'auto');
+test('resolveStaticExportMode defaults to playwright and respects env overrides', () => {
+  assert.equal(resolveStaticExportMode(undefined, undefined), 'playwright');
   assert.equal(resolveStaticExportMode('fallback', undefined), 'fallback');
+  assert.equal(resolveStaticExportMode('skip', undefined), 'skip');
   assert.equal(resolveStaticExportMode('fallback', 'playwright'), 'playwright');
   assert.equal(resolveStaticExportMode('playwright', 'FALLBACK'), 'fallback');
-  assert.equal(resolveStaticExportMode(undefined, 'unknown'), 'auto');
+  assert.equal(resolveStaticExportMode('playwright', 'SKIP'), 'skip');
+  assert.equal(resolveStaticExportMode(undefined, 'unknown'), 'playwright');
 });
 
 test('stripEmbedAndSpecRecords removes story embeds, spec cards, comments, and dangling bindings', () => {
@@ -64,9 +66,20 @@ test('stripEmbedAndSpecRecords removes story embeds, spec cards, comments, and d
   assert.ok(stripped['binding:to-note']);
 });
 
-test('exportStaticBoardData handles fallback, auto success, auto error fallback, and strict playwright error', async () => {
-  // fallback mode skips Playwright renderer
+test('exportStaticBoardData handles skip, fallback, playwright success, and actionable playwright error', async () => {
+  // skip mode returns skipped placeholder without touching board or Playwright
   let called = 0;
+  const skippedRes = await exportStaticBoardData('demo/board.json', 'demo/specs', 'skip', {
+    renderPages: async () => {
+      called += 1;
+      return {};
+    },
+  });
+  assert.equal(called, 0);
+  assert.equal(skippedRes.skipped, true);
+  assert.deepEqual(skippedRes.pages, []);
+
+  // fallback mode skips Playwright renderer
   const fallbackRes = await exportStaticBoardData('demo/board.json', 'demo/specs', 'fallback', {
     renderPages: async () => {
       called += 1;
@@ -76,8 +89,8 @@ test('exportStaticBoardData handles fallback, auto success, auto error fallback,
   assert.equal(called, 0);
   assert.equal(fallbackRes.pages.length, 2);
 
-  // auto mode merges light + dark SVGs
-  const merged = await exportStaticBoardData('demo/board.json', 'demo/specs', 'auto', {
+  // default playwright mode merges light + dark SVGs
+  const merged = await exportStaticBoardData('demo/board.json', 'demo/specs', undefined, {
     renderPages: async () => ({
       'page:design-system': { svg: '<svg data-light="1"/>', svgDark: '<svg data-dark="1"/>' },
     }),
@@ -86,26 +99,21 @@ test('exportStaticBoardData handles fallback, auto success, auto error fallback,
   assert.equal(merged.pages[0].svgDark, '<svg data-dark="1"/>');
   assert.ok(merged.pages[1].svg.includes('<svg '));
 
-  // auto mode falls back cleanly with info log when renderer fails
-  const logs: string[] = [];
-  const recovered = await exportStaticBoardData('demo/board.json', 'demo/specs', 'auto', {
-    renderPages: async () => {
-      throw new Error('Chromium missing');
-    },
-    log: (msg) => logs.push(msg),
-  });
-  assert.equal(recovered.pages.length, 2);
-  assert.match(logs[0] ?? '', /Playwright static export unavailable/);
-
-  // strict playwright mode rethrows with clear context
+  // default playwright mode throws actionable error listing install, fallback, and skip options
   await assert.rejects(
     () =>
-      exportStaticBoardData('demo/board.json', 'demo/specs', 'playwright', {
+      exportStaticBoardData('demo/board.json', 'demo/specs', undefined, {
         renderPages: async () => {
           throw new Error('Chromium missing');
         },
       }),
-    /Playwright static SVG export failed: Chromium missing/,
+    (err: Error) => {
+      assert.match(err.message, /Static SVG export with Playwright failed: Chromium missing/);
+      assert.match(err.message, /playwright install chromium/);
+      assert.match(err.message, /staticExport: "fallback"/);
+      assert.match(err.message, /staticExport: "skip"/);
+      return true;
+    },
   );
 
   // applyPlaywrightSvgs leaves unmatched pages untouched

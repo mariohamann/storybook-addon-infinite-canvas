@@ -15,18 +15,17 @@ export interface PlaywrightExportDeps {
     boardPath: string,
     data: StaticBoardData,
   ) => Promise<Record<string, RenderedPageSvg>>;
-  log?: (message: string) => void;
 }
 
 export function resolveStaticExportMode(
   configured?: StaticExportMode,
   envValue: string | undefined = process.env.CANVAS_STATIC_EXPORT,
 ): StaticExportMode {
-  const raw = (envValue ?? configured ?? 'auto').trim().toLowerCase();
-  if (raw === 'playwright' || raw === 'fallback' || raw === 'auto') {
+  const raw = (envValue ?? configured ?? 'playwright').trim().toLowerCase();
+  if (raw === 'playwright' || raw === 'fallback' || raw === 'skip') {
     return raw;
   }
-  return 'auto';
+  return 'playwright';
 }
 
 function isStoryEmbedRecord(record: AnyRecord): boolean {
@@ -299,26 +298,31 @@ export async function exportStaticBoardData(
   configuredMode?: StaticExportMode,
   deps: PlaywrightExportDeps = {},
 ): Promise<StaticBoardData> {
-  const fallbackData = boardFileToStaticData(boardPath, specsDir);
   const mode = resolveStaticExportMode(configuredMode);
+  if (mode === 'skip') {
+    return { pages: [], skipped: true };
+  }
+
+  const fallbackData = boardFileToStaticData(boardPath, specsDir);
   if (mode === 'fallback' || fallbackData.missingBoard || fallbackData.pages.length === 0) {
     return fallbackData;
   }
 
   const renderPages = deps.renderPages ?? renderBoardSvgsWithPlaywright;
-  const log = deps.log ?? ((msg: string) => console.info(msg));
 
   try {
     const rendered = await renderPages(boardPath, fallbackData);
     return applyPlaywrightSvgs(fallbackData, rendered);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    if (mode === 'playwright') {
-      throw new Error(`[stories-canvas] Playwright static SVG export failed: ${reason}`);
-    }
-    log(
-      `[stories-canvas] Playwright static export unavailable (${reason}); using pure-Node SVG fallback.`,
+    throw new Error(
+      [
+        `[stories-canvas] Static SVG export with Playwright failed: ${reason}`,
+        'Choose one of the following options:',
+        '  1. Install Playwright & Chromium for exact tldraw SVGs (light & dark): `pnpm add -D playwright && pnpm exec playwright install chromium`',
+        '  2. Set `staticExport: "fallback"` (or `CANVAS_STATIC_EXPORT=fallback`) to use the pure-Node SVG renderer (no browser needed, but approximate fonts, strokes, and text wrapping).',
+        '  3. Set `staticExport: "skip"` (or `CANVAS_STATIC_EXPORT=skip`) to disable the canvas in static builds and display a placeholder message.',
+      ].join('\n'),
     );
-    return fallbackData;
   }
 }

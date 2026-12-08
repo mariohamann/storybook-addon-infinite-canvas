@@ -9,8 +9,10 @@ import { getIndexAbove, type IndexKey } from '@tldraw/utils';
 import {
   assertValidBoardStore,
   boardLockPath,
+  externalizeInlineAssets,
   LATEST_BOARD_FORMAT_VERSION,
   loadBoardFromDisk,
+  pruneUnusedAssets,
   resolveBoardLayout,
   saveBoardV2Sync,
 } from './board-storage.ts';
@@ -86,10 +88,21 @@ export async function openCanvasRoom(boardPath: string) {
     let needsSeed = loaded === null;
     const schema = createCanvasTLSchema();
     const storage = new InMemorySyncStorage<TLRecord>();
+    let prunedOnStartup = false;
     if (loaded !== null) {
       assertValidBoardStore(loaded.document.store as Record<string, unknown>);
+      const externalized = externalizeInlineAssets(
+        loaded.document.store as unknown as Record<string, unknown>,
+        layout.assetsDir,
+      );
+      const pruned = pruneUnusedAssets(externalized.store, layout.assetsDir);
+      prunedOnStartup = pruned.prunedRecords > 0 || externalized.extracted > 0;
+      const docToLoad = {
+        ...loaded.document,
+        store: pruned.store as typeof loaded.document.store,
+      };
       storage.transaction((transaction) => {
-        loadSnapshotIntoStorage(transaction, schema, loaded.document);
+        loadSnapshotIntoStorage(transaction, schema, docToLoad);
         transaction.setSchema(schema.serialize());
       });
     } else {
@@ -117,9 +130,9 @@ export async function openCanvasRoom(boardPath: string) {
       }
     }
 
-    // Forward-only startup migration: if an older manifest version was loaded, persist immediately
-    // in the newest formatVersion so all subsequent loads run on the latest version.
-    if (loaded?.migrated) {
+    // Forward-only startup migration: if an older manifest version was loaded or orphaned assets
+    // were cleaned up on startup, persist immediately in the newest formatVersion.
+    if (loaded?.migrated || prunedOnStartup) {
       saveSync(true);
     }
 
@@ -139,6 +152,21 @@ export async function openCanvasRoom(boardPath: string) {
       closed = true;
       room.close();
       unsubscribe();
+      if (!saveError) {
+        const snapshot = roomToStoreSnapshot(storage.getSnapshot());
+        const pruned = pruneUnusedAssets(
+          snapshot.store as unknown as Record<string, unknown>,
+          layout.assetsDir,
+        );
+        if (pruned.prunedRecords > 0) {
+          savedFiles = saveBoardV2Sync(
+            boardPath,
+            { ...snapshot, store: pruned.store as typeof snapshot.store },
+            savedFiles,
+            maxSnapshotBytes,
+          );
+        }
+      }
       try {
         saveSync();
       } catch (error) {

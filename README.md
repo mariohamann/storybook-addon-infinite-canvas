@@ -11,7 +11,7 @@ Infinite Canvas adds a collaborative [tldraw](https://tldraw.dev/) canvas right 
 ## Why Infinite Canvas?
 
 - **Real, interactive code on the board** — click buttons, type into inputs, resize frames, and compare responsive states side by side.
-- **Whiteboard meets Git** — boards save as clean, per-page JSON (`board.json` + `pages/*.json`) and Markdown specs (`specs/*.md`), so diffs stay readable and versioned right next to your code.
+- **Whiteboard meets Git** — boards save as clean, per-page JSON (`board.json` + `pages/*.json`), local image files (`assets/`), and Markdown specs (`specs/*.md`), so diffs stay readable and AI agents can inspect images directly.
 - **Built for humans and AI agents** — pin comments directly on stories or highlight text in a spec, then let agents read, reply, resolve, or arrange layouts through the built-in CLI, stdio MCP server, and installable skill.
 - **Fast static builds, zero tldraw bundle** — `storybook build` swaps the editor for a lightweight read-only viewer with crisp build-time SVGs, live story iframes, and working deep links.
 
@@ -60,6 +60,7 @@ addons: [
       specsDir: 'boards/infinite-canvas/specs', // Markdown specs folder (env: CANVAS_SPECS_DIR)
       defaultStory: true, // set false if you render CanvasRoute in your own story
       excludeStoryIds: [], // extra story IDs to skip when seeding
+      maxAssetBytes: 10 * 1024 * 1024, // max image/video upload size in bytes (default 10 MB; env: CANVAS_MAX_ASSET_BYTES)
       staticExport: 'playwright', // 'playwright' (default) | 'fallback' | 'skip' (env: CANVAS_STATIC_EXPORT)
     },
   },

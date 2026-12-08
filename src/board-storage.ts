@@ -10,17 +10,65 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import type { TLRecord, TLStoreSnapshot } from '@tldraw/tlschema';
 import { createCanvasTLSchema } from './spec-shape.ts';
 import { parseStoryIdFromUrl, storyEmbedUrl } from './story-catalog.ts';
 
-export const LATEST_BOARD_FORMAT_VERSION = 2;
+export const LATEST_BOARD_FORMAT_VERSION = 3;
+export const CANVAS_ASSET_URL_PREFIX = '/__canvas/assets/';
+export const DEFAULT_MAX_ASSET_BYTES = 10 * 1024 * 1024;
+
+/**
+ * Resolves the maximum allowed upload size (in bytes) for board assets.
+ * Precedence: `CANVAS_MAX_ASSET_BYTES` env var > `configured` option > `DEFAULT_MAX_ASSET_BYTES` (10 MB).
+ */
+export function resolveMaxAssetBytes(
+  configured?: number,
+  envValue: string | undefined = process.env.CANVAS_MAX_ASSET_BYTES,
+): number {
+  if (envValue !== undefined && envValue.trim() !== '') {
+    const parsed = Number(envValue.trim());
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.floor(parsed);
+    }
+  }
+  if (typeof configured === 'number' && Number.isFinite(configured) && configured > 0) {
+    return Math.floor(configured);
+  }
+  return DEFAULT_MAX_ASSET_BYTES;
+}
+
+const ASSET_MIME_BY_EXT: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.avif': 'image/avif',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+};
+
+const ASSET_EXT_BY_MIME: Record<string, string> = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'image/svg+xml': '.svg',
+  'image/avif': '.avif',
+  'video/mp4': '.mp4',
+  'video/webm': '.webm',
+  'video/quicktime': '.mov',
+};
 
 export interface BoardLayout {
   boardPath: string;
   manifestPath: string;
   pagesDir: string;
+  assetsDir: string;
   specsDir: string;
 }
 
@@ -30,7 +78,7 @@ export interface BoardManifestPageRef {
 }
 
 export interface BoardManifestV2 {
-  formatVersion: 2;
+  formatVersion: 2 | 3;
   schema: TLStoreSnapshot['schema'];
   document: Record<string, unknown> | null;
   assets: Record<string, unknown>;
@@ -94,6 +142,7 @@ export function resolveBoardLayout(boardPath: string, specsDirOverride?: string)
   const resolved = resolve(boardPath);
   let manifestPath: string;
   let pagesDir: string;
+  let assetsDir: string;
   let defaultSpecsDir: string;
 
   const isExistingDir = existsSync(resolved) && statSync(resolved).isDirectory();
@@ -102,15 +151,18 @@ export function resolveBoardLayout(boardPath: string, specsDirOverride?: string)
     const base = basename(resolved);
     if (base === 'board.json') {
       pagesDir = join(dirname(resolved), 'pages');
+      assetsDir = join(dirname(resolved), 'assets');
       defaultSpecsDir = join(dirname(resolved), 'specs');
     } else {
       const stem = basename(resolved, '.json');
       pagesDir = join(dirname(resolved), `${stem}.pages`);
+      assetsDir = join(dirname(resolved), `${stem}.assets`);
       defaultSpecsDir = join(dirname(resolved), 'specs');
     }
   } else {
     manifestPath = join(resolved, 'board.json');
     pagesDir = join(resolved, 'pages');
+    assetsDir = join(resolved, 'assets');
     defaultSpecsDir = join(resolved, 'specs');
   }
 
@@ -118,8 +170,241 @@ export function resolveBoardLayout(boardPath: string, specsDirOverride?: string)
     boardPath: resolved,
     manifestPath,
     pagesDir,
+    assetsDir,
     specsDir: specsDirOverride ? resolve(specsDirOverride) : defaultSpecsDir,
   };
+}
+
+export function sanitizeAssetFileName(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (
+    !trimmed ||
+    trimmed.includes('/') ||
+    trimmed.includes('\\') ||
+    trimmed.includes('..') ||
+    trimmed.includes('\0')
+  ) {
+    return null;
+  }
+  const ext = extname(trimmed).toLowerCase();
+  if (!ext || !(ext in ASSET_MIME_BY_EXT)) return null;
+  const stem = basename(trimmed, extname(trimmed))
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  if (!stem) return null;
+  return `${stem}${ext}`;
+}
+
+export function mimeTypeForAssetFile(fileName: string): string {
+  return ASSET_MIME_BY_EXT[extname(fileName).toLowerCase()] ?? 'application/octet-stream';
+}
+
+export function parseDataUri(
+  src: string,
+): { mimeType: string; ext: string; buffer: Buffer } | null {
+  const match = /^data:([a-z0-9.+\-/]+);base64,([A-Za-z0-9+/=\s]+)$/i.exec(src);
+  if (!match) return null;
+  const mimeType = match[1].toLowerCase();
+  const ext = ASSET_EXT_BY_MIME[mimeType];
+  if (!ext) return null;
+  return { mimeType, ext, buffer: Buffer.from(match[2], 'base64') };
+}
+
+export function writeAssetFileSync(assetsDir: string, fileName: string, data: Buffer): string {
+  const safeName = sanitizeAssetFileName(fileName);
+  if (!safeName) {
+    throw new Error(`Invalid Canvas asset file name: ${fileName}`);
+  }
+  const targetPath = join(assetsDir, safeName);
+  mkdirSync(assetsDir, { recursive: true });
+  const tmpPath = `${targetPath}.${randomUUID()}.tmp`;
+  let created = false;
+  try {
+    writeFileSync(tmpPath, data, { flag: 'wx', mode: 0o644 });
+    created = true;
+    renameSync(tmpPath, targetPath);
+    created = false;
+  } finally {
+    if (created) {
+      try {
+        unlinkSync(tmpPath);
+      } catch {
+        // Ignore cleanup errors.
+      }
+    }
+  }
+  return `${CANVAS_ASSET_URL_PREFIX}${safeName}`;
+}
+
+export function readAssetFileSync(
+  assetsDir: string,
+  fileName: string,
+): { buffer: Buffer; mimeType: string } | null {
+  const safeName = sanitizeAssetFileName(fileName);
+  if (!safeName) return null;
+  try {
+    const buffer = readFileSync(join(assetsDir, safeName));
+    return { buffer, mimeType: mimeTypeForAssetFile(safeName) };
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+const GENERIC_ASSET_STEMS = new Set([
+  'tldrawfile',
+  'image',
+  'blob',
+  'file',
+  'asset',
+  'untitled',
+  'pasted-image',
+]);
+
+/**
+ * Produces a clean, deterministic asset filename from an optional original name,
+ * media kind (`image` | `video`), extension, and content hash.
+ */
+export function buildAssetFileName(
+  rawName: string | undefined,
+  kind: 'image' | 'video',
+  ext: string,
+  contentHash: string,
+  assetsDir?: string,
+  buffer?: Buffer,
+): string {
+  const shortHash = contentHash.slice(0, 8);
+  const rawStem = rawName
+    ? basename(rawName, extname(rawName))
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48)
+    : '';
+  const isMeaningful = Boolean(rawStem && !GENERIC_ASSET_STEMS.has(rawStem));
+  const prefix = kind === 'video' ? 'vid' : 'img';
+  const preferredName = isMeaningful ? `${rawStem}${ext}` : `${prefix}-${shortHash}${ext}`;
+
+  if (!assetsDir || !buffer) {
+    return isMeaningful ? `${rawStem}-${shortHash}${ext}` : preferredName;
+  }
+  const existing = readAssetFileSync(assetsDir, preferredName);
+  if (!existing || existing.buffer.equals(buffer)) {
+    return preferredName;
+  }
+  return isMeaningful
+    ? `${rawStem}-${shortHash}${ext}`
+    : `${prefix}-${contentHash.slice(0, 12)}${ext}`;
+}
+
+/**
+ * Extracts any inline `data:*;base64,...` image/video assets into local files inside `assetsDir`
+ * and rewrites their `props.src` to host-less `/__canvas/assets/<fileName>` URLs.
+ */
+export function externalizeInlineAssets(
+  store: Record<string, unknown>,
+  assetsDir: string,
+): { store: Record<string, unknown>; extracted: number } {
+  let extracted = 0;
+  const nextStore: Record<string, unknown> = { ...store };
+  for (const [id, raw] of Object.entries(store)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const record = raw as {
+      typeName?: string;
+      type?: string;
+      props?: { src?: unknown; name?: unknown };
+    };
+    if (record.typeName !== 'asset' || (record.type !== 'image' && record.type !== 'video')) {
+      continue;
+    }
+    const src = typeof record.props?.src === 'string' ? record.props.src : '';
+    const parsed = parseDataUri(src);
+    if (!parsed) continue;
+
+    const rawName = typeof record.props?.name === 'string' ? record.props.name : undefined;
+    const hash = createHash('sha256').update(parsed.buffer).digest('hex');
+    const fileName = buildAssetFileName(
+      rawName,
+      record.type,
+      parsed.ext,
+      hash,
+      assetsDir,
+      parsed.buffer,
+    );
+    const existing = readAssetFileSync(assetsDir, fileName);
+    const assetUrl =
+      existing && existing.buffer.equals(parsed.buffer)
+        ? `${CANVAS_ASSET_URL_PREFIX}${fileName}`
+        : writeAssetFileSync(assetsDir, fileName, parsed.buffer);
+
+    nextStore[id] = {
+      ...record,
+      props: {
+        ...record.props,
+        src: assetUrl,
+      },
+    };
+    extracted += 1;
+  }
+  return { store: nextStore, extracted };
+}
+
+/**
+ * Removes orphaned `asset:` records not referenced by any shape in `store` and deletes
+ * unreferenced asset files from `assetsDir`. Called on server startup and shutdown so
+ * live-session undo (`⌘Z`) keeps working while stale files never accumulate in Git.
+ */
+export function pruneUnusedAssets(
+  store: Record<string, unknown>,
+  assetsDir: string,
+): { store: Record<string, unknown>; prunedRecords: number; prunedFiles: number } {
+  const referencedAssetIds = new Set<string>();
+  for (const raw of Object.values(store)) {
+    if (!raw || typeof raw !== 'object') continue;
+    const record = raw as { typeName?: string; props?: { assetId?: unknown } };
+    if (record.typeName === 'shape' && typeof record.props?.assetId === 'string') {
+      referencedAssetIds.add(record.props.assetId);
+    }
+  }
+
+  let prunedRecords = 0;
+  const activeAssetFiles = new Set<string>();
+  const nextStore: Record<string, unknown> = {};
+  for (const [id, raw] of Object.entries(store)) {
+    if (raw && typeof raw === 'object' && (raw as { typeName?: string }).typeName === 'asset') {
+      if (!referencedAssetIds.has(id)) {
+        prunedRecords += 1;
+        continue;
+      }
+      const src = (raw as { props?: { src?: unknown } }).props?.src;
+      if (typeof src === 'string' && src.startsWith(CANVAS_ASSET_URL_PREFIX)) {
+        const fileName = sanitizeAssetFileName(
+          decodeURIComponent(src.slice(CANVAS_ASSET_URL_PREFIX.length)),
+        );
+        if (fileName) activeAssetFiles.add(fileName);
+      }
+    }
+    nextStore[id] = raw;
+  }
+
+  let prunedFiles = 0;
+  if (existsSync(assetsDir)) {
+    for (const entry of readdirSync(assetsDir)) {
+      const safe = sanitizeAssetFileName(entry);
+      if (!safe) continue;
+      if (!activeAssetFiles.has(safe)) {
+        try {
+          unlinkSync(join(assetsDir, entry));
+          prunedFiles += 1;
+        } catch {
+          // Ignore cleanup race.
+        }
+      }
+    }
+  }
+
+  return { store: nextStore, prunedRecords, prunedFiles };
 }
 
 function readOptionalSync(filePath: string): string | null {
@@ -258,7 +543,7 @@ export function snapshotToV2Files(document: TLStoreSnapshot): {
 
   const sortedGlobals = sortRecordMap(globals);
   const manifest: BoardManifestV2 = {
-    formatVersion: 2,
+    formatVersion: LATEST_BOARD_FORMAT_VERSION,
     schema: document.schema,
     document: docRecord,
     assets: sortRecordMap(assets),
@@ -305,6 +590,14 @@ const BOARD_MIGRATIONS: Record<number, BoardMigrationFn> = {
     return {
       formatVersion: 2,
       __inMemoryDocument: { ...doc, store: normalizedStore } as unknown as TLStoreSnapshot,
+    };
+  },
+  2: (raw, layout, fileContents) => {
+    // v2 -> v3: inline base64 data URI assets are externalized to `assets/` on first save.
+    const doc = assembleV2Document(raw, layout, fileContents);
+    return {
+      formatVersion: 3,
+      __inMemoryDocument: doc,
     };
   },
 };
@@ -497,7 +790,14 @@ export function saveBoardV2Sync(
   maxTotalBytes = 10 * 1024 * 1024,
 ): Map<string, string> {
   const layout = resolveBoardLayout(boardPath);
-  const { manifest, pages } = snapshotToV2Files(document);
+  const { store: externalizedStore } = externalizeInlineAssets(
+    document.store as unknown as Record<string, unknown>,
+    layout.assetsDir,
+  );
+  const { manifest, pages } = snapshotToV2Files({
+    ...document,
+    store: externalizedStore as TLStoreSnapshot['store'],
+  });
 
   const nextFiles = new Map<string, string>();
   let totalBytes = 0;

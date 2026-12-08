@@ -1,5 +1,10 @@
 import type { Plugin } from 'vite';
-import { loadBoardFromDisk } from './board-storage.ts';
+import {
+  CANVAS_ASSET_URL_PREFIX,
+  loadBoardFromDisk,
+  readAssetFileSync,
+  resolveBoardLayout,
+} from './board-storage.ts';
 import { boardFileToStaticData } from './static-svg.ts';
 import type { StaticBoardData, StaticBounds, StaticExportMode } from './static-types.ts';
 
@@ -116,7 +121,7 @@ async function loadPlaywright(): Promise<PlaywrightLike> {
   }
 }
 
-function createExportHarnessPlugin(recordsJson: string): Plugin {
+function createExportHarnessPlugin(recordsJson: string, assetsDir: string): Plugin {
   const htmlPath = '/__infinite_canvas_export__.html';
   const entryVirtualId = 'virtual:infinite-canvas-export-harness';
   const resolvedEntryId = `\0${entryVirtualId}`;
@@ -125,6 +130,18 @@ function createExportHarnessPlugin(recordsJson: string): Plugin {
     name: 'infinite-canvas-playwright-export-harness',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        if (req.url && req.url.startsWith(CANVAS_ASSET_URL_PREFIX)) {
+          const rawFile = decodeURIComponent(
+            req.url.split('?')[0].slice(CANVAS_ASSET_URL_PREFIX.length),
+          );
+          const asset = readAssetFileSync(assetsDir, rawFile);
+          if (asset) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', asset.mimeType);
+            res.end(asset.buffer);
+            return;
+          }
+        }
         if (req.url === htmlPath) {
           const html = `<!doctype html>
 <html>
@@ -236,6 +253,7 @@ export async function renderBoardSvgsWithPlaywright(
     stripEmbedAndSpecRecords(loaded.document.store as Record<string, unknown>),
   );
 
+  const layout = resolveBoardLayout(boardPath);
   const { createServer } = await import('vite');
   const viteServer = await createServer({
     root: process.cwd(),
@@ -246,7 +264,7 @@ export async function renderBoardSvgsWithPlaywright(
       port: 0,
       strictPort: false,
     },
-    plugins: [createExportHarnessPlugin(JSON.stringify(strippedRecords))],
+    plugins: [createExportHarnessPlugin(JSON.stringify(strippedRecords), layout.assetsDir)],
   });
 
   let browser: Awaited<ReturnType<PlaywrightLike['chromium']['launch']>> | null = null;

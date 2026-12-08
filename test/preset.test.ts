@@ -90,7 +90,7 @@ test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {
         const response = await fetch(`http://127.0.0.1:${address.port}/__canvas/status`);
         assert.equal(response.status, 200);
         const manifestFile = useEnvironment ? environmentPath : join(optionPath, 'board.json');
-        assert.equal(JSON.parse(await readFile(manifestFile, 'utf8')).formatVersion, 2);
+        assert.equal(JSON.parse(await readFile(manifestFile, 'utf8')).formatVersion, 3);
       } finally {
         await new Promise<void>((resolve) => server.close(() => resolve()));
       }

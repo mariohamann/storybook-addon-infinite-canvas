@@ -18,13 +18,22 @@ import { executeCanvasCommand } from '../src/agent-commands.ts';
 import {
   assertValidBoardStore,
   boardLockPath,
+  buildAssetFileName,
+  CANVAS_ASSET_URL_PREFIX,
   collectStoreValidationErrors,
+  DEFAULT_MAX_ASSET_BYTES,
+  externalizeInlineAssets,
   LATEST_BOARD_FORMAT_VERSION,
   loadBoardFromDisk,
+  pruneUnusedAssets,
+  readAssetFileSync,
   resolveBoardLayout,
+  resolveMaxAssetBytes,
+  sanitizeAssetFileName,
   saveBoardV2Sync,
   snapshotToV2Files,
   validateBoardAtPath,
+  writeAssetFileSync,
 } from '../src/board-storage.ts';
 import { createCanvasTLSchema } from '../src/spec-shape.ts';
 import { parseStoryIdFromUrl, storyEmbedUrl } from '../src/story-catalog.ts';
@@ -151,7 +160,7 @@ test('startup migration upgrades legacy v1 single-file board to v2 once on openC
 
     const validation = validateBoardAtPath(boardPath);
     assert.equal(validation.ok, true);
-    assert.equal(validation.formatVersion, 2);
+    assert.equal(validation.formatVersion, LATEST_BOARD_FORMAT_VERSION);
     assert.equal(validation.pageCount, 1);
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -432,6 +441,140 @@ test('expanded agent commands support page CRUD, annotations, quote comments, du
     assert.ok(removed.deletedRecords >= 8);
   } finally {
     await room.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+test('v3 local asset storage externalizes base64 images with clean IDs and prunes unreferenced assets on close', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'canvas-assets-v3-'));
+  const boardPath = join(dir, 'board');
+  const pngBytes = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const dataUri = `data:image/png;base64,${pngBytes.toString('base64')}`;
+
+  try {
+    // Clean filename helpers
+    assert.equal(sanitizeAssetFileName('../evil.png'), null);
+    assert.equal(sanitizeAssetFileName('notes.txt'), null);
+    assert.equal(sanitizeAssetFileName('Hero Banner.PNG'), 'Hero-Banner.png');
+    assert.equal(
+      buildAssetFileName('tldrawFile', 'image', '.png', 'abcdef123456'),
+      'img-abcdef12.png',
+    );
+    assert.equal(
+      buildAssetFileName('pages-menu.png', 'image', '.png', 'abcdef123456'),
+      'pages-menu-abcdef12.png',
+    );
+    assert.equal(DEFAULT_MAX_ASSET_BYTES, 10 * 1024 * 1024);
+    assert.equal(resolveMaxAssetBytes(undefined, ''), 10 * 1024 * 1024);
+    assert.equal(resolveMaxAssetBytes(5 * 1024 * 1024, ''), 5 * 1024 * 1024);
+    assert.equal(resolveMaxAssetBytes(5 * 1024 * 1024, '2048'), 2048);
+    assert.equal(resolveMaxAssetBytes(5 * 1024 * 1024, 'invalid'), 5 * 1024 * 1024);
+
+    // Direct asset write/read round-trip
+    const layout = resolveBoardLayout(boardPath);
+    const src = writeAssetFileSync(layout.assetsDir, 'sample.png', pngBytes);
+    assert.equal(src, `${CANVAS_ASSET_URL_PREFIX}sample.png`);
+    const readBack = readAssetFileSync(layout.assetsDir, 'sample.png');
+    assert.ok(readBack);
+    assert.equal(readBack.mimeType, 'image/png');
+    assert.ok(readBack.buffer.equals(pngBytes));
+
+    // Seed a v2 board with one referenced inline base64 asset (generic name) + one orphaned asset
+    const v1 = makeV1Board('Assets Page');
+    const schema = createCanvasTLSchema();
+    const usedAsset = {
+      id: 'asset:used',
+      typeName: 'asset',
+      type: 'image',
+      props: {
+        name: 'tldrawFile',
+        src: dataUri,
+        w: 1,
+        h: 1,
+        mimeType: 'image/png',
+        isAnimated: false,
+      },
+      meta: {},
+    };
+    const orphanAsset = {
+      id: 'asset:orphan',
+      typeName: 'asset',
+      type: 'image',
+      props: {
+        name: 'unused.png',
+        src: dataUri,
+        w: 1,
+        h: 1,
+        mimeType: 'image/png',
+        isAnimated: false,
+      },
+      meta: {},
+    };
+    const imageShape = schema.types.shape.create({
+      id: createShapeId('img1'),
+      type: 'image',
+      parentId: 'page:overview' as TLPageId,
+      index: 'a3' as IndexKey,
+      x: 10,
+      y: 10,
+      props: {
+        w: 100,
+        h: 100,
+        assetId: 'asset:used' as never,
+        playing: true,
+        url: '',
+        crop: null,
+        flipX: false,
+        flipY: false,
+        altText: '',
+      },
+    });
+    v1.document.store[usedAsset.id] = usedAsset as unknown as TLRecord;
+    v1.document.store[orphanAsset.id] = orphanAsset as unknown as TLRecord;
+    v1.document.store[imageShape.id] = imageShape;
+
+    // Externalize + prune helper unit check
+    const extResult = externalizeInlineAssets(
+      v1.document.store as unknown as Record<string, unknown>,
+      layout.assetsDir,
+    );
+    assert.equal(extResult.extracted, 2);
+    const usedSrc = (extResult.store['asset:used'] as { props: { src: string } }).props.src;
+    assert.match(usedSrc, /^\/__canvas\/assets\/img-[0-9a-f]{8}\.png$/);
+
+    const pruned = pruneUnusedAssets(extResult.store, layout.assetsDir);
+    assert.equal(pruned.prunedRecords, 1);
+    assert.ok(pruned.prunedFiles >= 1);
+    assert.equal(pruned.store['asset:orphan'], undefined);
+    assert.ok(!existsSync(join(layout.assetsDir, 'sample.png')));
+    assert.ok(!existsSync(join(layout.assetsDir, 'unused.png')));
+
+    // Full room lifecycle: open v1 board with inline image -> auto-migrates to v3 + externalizes;
+    // deleting the image shape prunes the asset file on room.close()
+    const v1Path = join(dir, 'v1-with-image.json');
+    await writeFile(v1Path, JSON.stringify(v1), 'utf8');
+    const room = await openCanvasRoom(v1Path);
+    const v1Layout = resolveBoardLayout(v1Path);
+    const manifestAfterOpen = JSON.parse(await readFile(v1Path, 'utf8'));
+    assert.equal(manifestAfterOpen.formatVersion, 3);
+    assert.equal(manifestAfterOpen.assets['asset:orphan'], undefined);
+    const migratedSrc = manifestAfterOpen.assets['asset:used'].props.src as string;
+    const migratedFile = migratedSrc.slice(CANVAS_ASSET_URL_PREFIX.length);
+    assert.ok(existsSync(join(v1Layout.assetsDir, migratedFile)));
+
+    // Delete the image shape while live -> file stays on disk until close (for undo), then is pruned on close
+    room.storage.transaction((tx) => {
+      tx.delete(imageShape.id);
+    });
+    await room.flush();
+    assert.ok(existsSync(join(v1Layout.assetsDir, migratedFile)));
+    await room.close();
+    assert.ok(!existsSync(join(v1Layout.assetsDir, migratedFile)));
+    const manifestAfterClose = JSON.parse(await readFile(v1Path, 'utf8'));
+    assert.deepEqual(manifestAfterClose.assets, {});
+  } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });

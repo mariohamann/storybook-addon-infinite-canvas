@@ -1,5 +1,10 @@
 import { b64Vecs } from '@tldraw/tlschema';
-import { loadBoardFromDisk, resolveBoardLayout } from './board-storage.ts';
+import {
+  CANVAS_ASSET_URL_PREFIX,
+  loadBoardFromDisk,
+  readAssetFileSync,
+  resolveBoardLayout,
+} from './board-storage.ts';
 import { readSpecMarkdownFile } from './doc-sync.ts';
 import { richTextToPlainText } from './markdown.ts';
 import { parseStoryIdFromUrl } from './story-catalog.ts';
@@ -193,6 +198,7 @@ function renderShapeToSvg(
   shape: AnyRecord,
   world: WorldTransform,
   assetsById: Map<string, AnyRecord>,
+  assetsDir?: string,
 ): RenderedShape | null {
   const type = String(shape.type ?? '');
   const props = (shape.props && typeof shape.props === 'object' ? shape.props : {}) as AnyRecord;
@@ -395,7 +401,14 @@ function renderShapeToSvg(
     const asset = assetsById.get(String(props.assetId ?? ''));
     const assetProps =
       asset && typeof asset.props === 'object' ? (asset.props as AnyRecord) : undefined;
-    const src = typeof assetProps?.src === 'string' ? assetProps.src : '';
+    let src = typeof assetProps?.src === 'string' ? assetProps.src : '';
+    if (src.startsWith(CANVAS_ASSET_URL_PREFIX) && assetsDir) {
+      const fileName = decodeURIComponent(src.slice(CANVAS_ASSET_URL_PREFIX.length));
+      const local = readAssetFileSync(assetsDir, fileName);
+      if (local) {
+        src = `data:${local.mimeType};base64,${local.buffer.toString('base64')}`;
+      }
+    }
     if (!src) return null;
     return {
       svg: `<g transform="${transform}" opacity="${opacity}"><image href="${escapeXml(src)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" /></g>`,
@@ -451,6 +464,7 @@ function resolveCommentPoint(
 export function boardStoreToStaticData(
   store: Record<string, unknown>,
   specsDir?: string,
+  assetsDir?: string,
 ): StaticBoardData {
   const records = Object.values(store).filter((r): r is AnyRecord =>
     Boolean(r && typeof r === 'object'),
@@ -552,7 +566,7 @@ export function boardStoreToStaticData(
         continue;
       }
 
-      const rendered = renderShapeToSvg(shape, world, assetsById);
+      const rendered = renderShapeToSvg(shape, world, assetsById, assetsDir);
       if (rendered) {
         svgParts.push(rendered.svg);
         includeBounds(rendered.minX, rendered.minY, rendered.maxX, rendered.maxY);
@@ -736,6 +750,7 @@ export function boardFileToStaticData(boardPath: string, specsDir?: string): Sta
       const layout = resolveBoardLayout(boardPath, specsDir);
       return boardStoreToStaticData(
         loaded.document.store as Record<string, unknown>,
+        layout.assetsDir,
         layout.specsDir,
       );
     }

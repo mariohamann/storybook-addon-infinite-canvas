@@ -45,7 +45,7 @@ test('one owner saves comments and flushes changes on close', async () => {
     });
     await active.close();
     const manifest = JSON.parse(await readFile(boardPath, 'utf8'));
-    assert.equal(manifest.formatVersion, 2);
+    assert.equal(manifest.formatVersion, 3);
     assert.equal(manifest.pages.length, 1);
     const pageFile = JSON.parse(
       await readFile(join(directory, 'pages', manifest.pages[0].file), 'utf8'),

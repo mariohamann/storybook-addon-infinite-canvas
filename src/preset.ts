@@ -27,6 +27,11 @@ export interface InfiniteCanvasAddonOptions {
    */
   defaultStory?: boolean;
   /**
+   * Maximum file size in bytes for uploaded/pasted board assets (images/videos).
+   * Defaults to `10 * 1024 * 1024` (10 MB). Overridden by `CANVAS_MAX_ASSET_BYTES`.
+   */
+  maxAssetBytes?: number;
+  /**
    * Controls how non-embed shapes (sections, notes, arrows, drawings, shapes) are rendered to SVG
    * during `storybook build`:
    * - `'playwright'` (default): render exact light & dark tldraw SVGs via Playwright + Chromium (errors with setup options if Playwright is not installed).
@@ -160,6 +165,7 @@ export async function viteFinal(
         specsDir: resolvedSpecsDir,
         excludeStoryIds: options.excludeStoryIds,
         allowedOrigins: configuredAllowedOrigins,
+        maxAssetBytes: options.maxAssetBytes,
       }),
     );
   }

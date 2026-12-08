@@ -317,7 +317,7 @@ test('committed demo/board converts cleanly to multi-page static data with specs
   // Every record across all per-page files in demo/board must pass strict tldraw schema validation.
   const validation = validateBoardAtPath('demo/board');
   assert.equal(validation.ok, true);
-  assert.equal(validation.formatVersion, 2);
+  assert.equal(validation.formatVersion, 3);
   assert.equal(validation.pageCount, 3);
   assert.deepEqual(validation.errors, []);
 

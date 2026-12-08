@@ -275,6 +275,31 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     assert.equal(resized.find((item: { id: string }) => item.id === frames[1].id).width, 390);
     await run(process.execPath, [cli, 'delete-thread', contexts[0].id], { env });
     await run(process.execPath, [cli, 'page', 'delete', createdPage.pageId], { env });
+
+    // Local asset upload & serving via /__canvas/assets/:file
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const putAsset = await fetch(`${owner}/__canvas/assets/img-deadbeef.png`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'image/png' },
+      body: tinyPng,
+    });
+    assert.equal(putAsset.status, 200);
+    const putJson = (await putAsset.json()) as { ok: boolean; src: string };
+    assert.equal(putJson.ok, true);
+    assert.equal(putJson.src, '/__canvas/assets/img-deadbeef.png');
+    const getAsset = await fetch(`${owner}/__canvas/assets/img-deadbeef.png`);
+    assert.equal(getAsset.status, 200);
+    assert.equal(getAsset.headers.get('content-type'), 'image/png');
+    assert.equal((await fetch(`${owner}/__canvas/assets/missing.png`)).status, 404);
+    assert.equal((await fetch(`${owner}/__canvas/assets/bad.exe`)).status, 400);
+    assert.equal(
+      (await fetch(`${owner}/__canvas/assets/img-deadbeef.png`, { method: 'DELETE' })).status,
+      405,
+    );
+
     assert.equal((await fetch(`${owner}/__canvas/board`, { method: 'PUT' })).status, 405);
     const second = await start();
     const denied = await fetch(`${second}/__canvas/status`);

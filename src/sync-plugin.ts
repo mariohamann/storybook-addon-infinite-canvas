@@ -3,7 +3,14 @@ import { Server as HttpServer } from 'node:http';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { startAgentServer } from './agent-server.ts';
-import { resolveBoardLayout } from './board-storage.ts';
+import {
+  CANVAS_ASSET_URL_PREFIX,
+  readAssetFileSync,
+  resolveBoardLayout,
+  resolveMaxAssetBytes,
+  sanitizeAssetFileName,
+  writeAssetFileSync,
+} from './board-storage.ts';
 import {
   DocSyncServer,
   readSpecMarkdownFile,
@@ -27,6 +34,11 @@ export interface CanvasCollaborationOptions {
    * `https://*.ngrok-free.app`). Merged with `CANVAS_ALLOWED_ORIGIN` / `CANVAS_ALLOWED_ORIGINS`.
    */
   allowedOrigins?: string[];
+  /**
+   * Maximum file size in bytes for uploaded/pasted board assets.
+   * Defaults to `10 * 1024 * 1024` (10 MB). Overridden by `CANVAS_MAX_ASSET_BYTES`.
+   */
+  maxAssetBytes?: number;
 }
 
 export function canvasCollaboration(options?: string | CanvasCollaborationOptions): Plugin {
@@ -39,10 +51,15 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
     typeof options === 'object'
       ? (process.env.CANVAS_SPECS_DIR ?? options?.specsDir)
       : process.env.CANVAS_SPECS_DIR;
-  const specsDir = resolveBoardLayout(
+  const layout = resolveBoardLayout(
     boardPath,
     configuredSpecsDir ? resolve(process.cwd(), configuredSpecsDir) : undefined,
-  ).specsDir;
+  );
+  const specsDir = layout.specsDir;
+  const assetsDir = layout.assetsDir;
+  const maxAssetBytes = resolveMaxAssetBytes(
+    typeof options === 'object' ? options?.maxAssetBytes : undefined,
+  );
   const excludeStoryIds =
     typeof options === 'object' && options?.excludeStoryIds?.length
       ? new Set(options.excludeStoryIds)
@@ -145,6 +162,78 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
 
       server.middlewares.use((request, response, next) => {
         const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+        if (path.startsWith(CANVAS_ASSET_URL_PREFIX)) {
+          const rawFile = decodeURIComponent(path.slice(CANVAS_ASSET_URL_PREFIX.length));
+          const safeFile = sanitizeAssetFileName(rawFile);
+          if (!safeFile) {
+            response.statusCode = 400;
+            response.setHeader('Content-Type', 'application/json; charset=utf-8');
+            response.end(JSON.stringify({ error: 'Invalid asset file name.' }));
+            return;
+          }
+          if (request.method === 'GET') {
+            try {
+              const asset = readAssetFileSync(assetsDir, safeFile);
+              if (!asset) {
+                response.statusCode = 404;
+                response.setHeader('Content-Type', 'application/json; charset=utf-8');
+                response.end(JSON.stringify({ error: 'Asset not found.' }));
+                return;
+              }
+              response.statusCode = 200;
+              response.setHeader('Content-Type', asset.mimeType);
+              response.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+              response.end(asset.buffer);
+            } catch (error) {
+              response.statusCode = 500;
+              response.setHeader('Content-Type', 'application/json; charset=utf-8');
+              response.end(
+                JSON.stringify({
+                  error: error instanceof Error ? error.message : 'Could not read asset.',
+                }),
+              );
+            }
+            return;
+          }
+          if (request.method === 'PUT') {
+            const chunks: Buffer[] = [];
+            let bytes = 0;
+            request.on('data', (chunk: Buffer) => {
+              bytes += chunk.length;
+              if (bytes <= maxAssetBytes) chunks.push(chunk);
+            });
+            request.on('end', () => {
+              response.setHeader('Content-Type', 'application/json; charset=utf-8');
+              if (bytes > maxAssetBytes) {
+                const limitLabel =
+                  maxAssetBytes >= 1024 * 1024
+                    ? `${(maxAssetBytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '')}MB`
+                    : `${maxAssetBytes} bytes`;
+                response.statusCode = 413;
+                response.end(JSON.stringify({ error: `Asset exceeds ${limitLabel} limit.` }));
+                return;
+              }
+              try {
+                const src = writeAssetFileSync(assetsDir, safeFile, Buffer.concat(chunks));
+                response.statusCode = 200;
+                response.end(JSON.stringify({ ok: true, file: safeFile, src }));
+              } catch (error) {
+                response.statusCode = 400;
+                response.end(
+                  JSON.stringify({
+                    error: error instanceof Error ? error.message : 'Could not save asset.',
+                  }),
+                );
+              }
+            });
+            return;
+          }
+          response.statusCode = 405;
+          response.setHeader('Allow', 'GET, PUT');
+          response.setHeader('Content-Type', 'application/json; charset=utf-8');
+          response.end(JSON.stringify({ error: 'Use GET or PUT for Canvas assets.' }));
+          return;
+        }
         if (path.startsWith('/__canvas/specs/')) {
           const rawFile = decodeURIComponent(path.slice('/__canvas/specs/'.length));
           const safeFile = sanitizeSpecFileName(rawFile);

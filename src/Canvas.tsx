@@ -22,7 +22,6 @@ import {
   getUserPreferences,
   Group2d,
   HTMLContainer,
-  inlineBase64AssetStore,
   loadSnapshot,
   Rectangle2d,
   Tldraw,
@@ -33,6 +32,7 @@ import {
   useEditor,
   useValue,
   type Editor,
+  type TLAssetStore,
   type TLEditorSnapshot,
   type TLEmbedShape,
   type TLEmbedDefinition,
@@ -744,6 +744,57 @@ export function CanvasRoute() {
   return <CanvasWorkspace stories={stories} session={session} />;
 }
 
+const GENERIC_UPLOAD_NAMES = new Set([
+  'tldrawfile',
+  'image',
+  'blob',
+  'file',
+  'asset',
+  'untitled',
+  'pasted-image',
+]);
+
+async function shortSha256(file: File): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const buf = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0'))
+      .join('')
+      .slice(0, 8);
+  }
+  return Math.random().toString(36).slice(2, 10);
+}
+
+const canvasAssetStore: TLAssetStore = {
+  async upload(_asset, file) {
+    const rawName = file.name || 'image.png';
+    const dot = rawName.lastIndexOf('.');
+    const ext = dot > 0 ? rawName.slice(dot).toLowerCase() : '.png';
+    const stem = (dot > 0 ? rawName.slice(0, dot) : rawName)
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48);
+    const hash = await shortSha256(file);
+    const prefix = file.type.startsWith('video/') ? 'vid' : 'img';
+    const fileName =
+      stem && !GENERIC_UPLOAD_NAMES.has(stem) ? `${stem}-${hash}${ext}` : `${prefix}-${hash}${ext}`;
+    const response = await fetch(`/__canvas/assets/${encodeURIComponent(fileName)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    });
+    if (!response.ok) {
+      throw new Error(`Could not upload Canvas asset (${response.status}).`);
+    }
+    const result = (await response.json()) as { src: string };
+    return { src: result.src };
+  },
+  resolve(asset) {
+    return asset.props.src;
+  },
+};
+
 function CanvasWorkspace({
   stories,
   session,
@@ -766,7 +817,7 @@ function CanvasWorkspace({
     uri: socketUrl.href,
     records: commentSchemaRecords,
     shapeUtils: syncShapeUtils,
-    assets: inlineBase64AssetStore,
+    assets: canvasAssetStore,
   });
 
   const applyDeepLinkIfPresent = (editor: Editor) => {

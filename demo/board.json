@@ -130,7 +130,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Arrange live Storybook stories, write Git-backed Markdown specs, and review with threaded comments — all on one infinite canvas."
+                    "text": "Visually compare variants of apps, components, and pages on a creative whiteboard — backed by real, live code."
                   }
                 ]
               }
@@ -155,7 +155,7 @@
           "dash": "draw",
           "url": "",
           "w": 290,
-          "h": 96,
+          "h": 114,
           "growY": 0,
           "scale": 1,
           "labelColor": "black",
@@ -173,7 +173,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Live Story Iframes"
+                    "text": "Compare Real Code"
                   }
                 ]
               },
@@ -182,7 +182,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Real interactive components — never stale screenshots."
+                    "text": "Embed live interactive variants of apps, components & pages side by side."
                   }
                 ]
               }
@@ -209,7 +209,7 @@
           "dash": "draw",
           "url": "",
           "w": 290,
-          "h": 96,
+          "h": 114,
           "growY": 0,
           "scale": 1,
           "labelColor": "black",
@@ -227,7 +227,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Git-Backed Specs"
+                    "text": "Whiteboard + Git Specs"
                   }
                 ]
               },
@@ -236,7 +236,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Collaborative TipTap + Yjs Markdown saved as .md files."
+                    "text": "Sketch freely, group into sections, and write collaborative .md specs."
                   }
                 ]
               }
@@ -263,7 +263,7 @@
           "dash": "draw",
           "url": "",
           "w": 290,
-          "h": 96,
+          "h": 114,
           "growY": 0,
           "scale": 1,
           "labelColor": "black",
@@ -281,7 +281,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Multiplayer, CLI & MCP"
+                    "text": "Live Team + Agent Mode"
                   }
                 ]
               },
@@ -290,7 +290,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Comment threads, spotlighting, and AI agent tools."
+                    "text": "Run dev mode via Expose, ngrok, Ona, or Amp to collaborate live. Static builds are read-only."
                   }
                 ]
               }

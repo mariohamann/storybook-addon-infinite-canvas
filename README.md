@@ -1,10 +1,10 @@
 # Stories Canvas
 
-Storybook addon for arranging, annotating, and reviewing live Storybook stories on a collaborative [tldraw](https://tldraw.dev/) canvas—with a local JSON board, CLI, stdio MCP server, and installable agent skill.
+Storybook addon for visually comparing variants of apps, components, and pages on a collaborative [tldraw](https://tldraw.dev/) whiteboard powered by **real, live code**—with a local JSON board, Git-backed Markdown specs, CLI, stdio MCP server, and installable agent skill.
 
-Place and resize interactive story frames, organize them in sections, draw annotations, and discuss them in anchored comment threads. Browsers connected to the same local Storybook room share changes.
+Place and resize interactive story frames, organize them in sections, sketch ideas, and collaborate live with teammates and AI agents in anchored comment threads.
 
-The canvas opens with floating navigation and collaboration controls (press `⌘\` / `Ctrl+\` to toggle the Pages/Outline/Stories sidebar and Review & Specs drawer), and inherits Storybook's active theme tokens and typography automatically.
+The canvas opens with floating navigation and collaboration controls (press `⌘\` / `Ctrl+\` to toggle the Pages sidebar and Comments drawer), and inherits Storybook's active theme tokens and typography automatically.
 
 ## Requirements
 
@@ -151,17 +151,17 @@ pnpm exec stories-canvas comments
 
 For a custom board, set `CANVAS_BOARD_PATH` to the same path used by Storybook. The CLI provides commands to insert or resize frames and add, reply to, resolve, or reopen comments; run `help` for arguments. MCP and CLI edits go through the running room and are attributed to `Agent`.
 
-## Limitations & Tunnels
+## Live Collaboration, Tunnels & Cloud Dev Environments
 
-Canvas is a local development tool. Run Storybook on loopback: the collaboration server does not authenticate users. Static Storybook builds do not run the room. Keep sensitive data out of boards, and review the [tldraw license](https://tldraw.dev/community/license) before redistribution or deployment.
+Real-time multiplayer features (live editing, cursors, spotlighting, TipTap/Yjs specs, and live agent review via CLI/MCP) require a running Storybook dev server (`storybook dev`); static builds are read-only.
 
-If you intentionally share a live dev session through a tunnel such as [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/), pass wildcard origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options. This configures Storybook's `core.allowedHosts`, Vite's `server.allowedHosts`, and the Canvas WebSocket origin check:
+To collaborate live with teammates and an AI agent together, run Storybook in a cloud dev environment where dev mode stays reachable (such as [Ona](https://ona.com/) or [Amp](https://ampcode.com/)), or expose your local dev server through an authenticated tunnel such as [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/). Pass wildcard origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options to configure Storybook's `core.allowedHosts`, Vite's `server.allowedHosts`, and the Canvas WebSocket origin check:
 
 ```sh
 CANVAS_ALLOWED_ORIGIN="https://*.sharedwithexpose.com,https://*.ngrok-free.dev,https://*.ngrok-free.app" pnpm storybook
 ```
 
-Always protect tunneled sessions with tunnel authentication (for example `expose share ... --auth`)—anyone with access to the tunnel can edit the board and linked Markdown spec files.
+Because the collaboration room does not authenticate users itself, always protect exposed dev sessions with tunnel or platform authentication (for example `expose share ... --auth`)—anyone with access can edit the board and linked Markdown spec files. Keep sensitive data out of boards, and review the [tldraw license](https://tldraw.dev/community/license) before redistribution or deployment.
 
 ## Contributing
 

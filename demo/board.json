@@ -146,6 +146,15 @@
         "index": "a4",
         "props": {
           "color": "yellow",
+          "labelColor": "black",
+          "size": "m",
+          "font": "draw",
+          "fontSizeAdjustment": 0,
+          "align": "middle",
+          "verticalAlign": "middle",
+          "growY": 0,
+          "url": "",
+          "scale": 1,
           "richText": {
             "type": "doc",
             "content": [
@@ -159,7 +168,8 @@
                 ]
               }
             ]
-          }
+          },
+          "textLastEditedBy": ""
         },
         "typeName": "shape"
       },
@@ -251,7 +261,14 @@
         "parentId": "page:design-system",
         "index": "a4",
         "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
           "color": "blue",
+          "labelColor": "black",
+          "bend": 0,
           "start": {
             "x": 0,
             "y": 0
@@ -260,6 +277,11 @@
             "x": 85,
             "y": 0
           },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
           "richText": {
             "type": "doc",
             "content": [
@@ -549,6 +571,15 @@
         "index": "a4",
         "props": {
           "color": "light-green",
+          "labelColor": "black",
+          "size": "m",
+          "font": "draw",
+          "fontSizeAdjustment": 0,
+          "align": "middle",
+          "verticalAlign": "middle",
+          "growY": 0,
+          "url": "",
+          "scale": 1,
           "richText": {
             "type": "doc",
             "content": [
@@ -562,7 +593,8 @@
                 ]
               }
             ]
-          }
+          },
+          "textLastEditedBy": ""
         },
         "typeName": "shape"
       },

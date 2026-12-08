@@ -479,6 +479,9 @@ export function CanvasRoute() {
     },
   };
 
+  const activeSvg =
+    theme.mode === 'dark' && activePage.svgDark ? activePage.svgDark : activePage.svg;
+
   return (
     <div
       ref={setPortalContainer}
@@ -509,7 +512,7 @@ export function CanvasRoute() {
             transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`,
           }}
         >
-          {activePage.svg && (
+          {activeSvg && (
             <div
               className="static-canvas-svg"
               style={{
@@ -518,7 +521,7 @@ export function CanvasRoute() {
                 width: activePage.bounds.width,
                 height: activePage.bounds.height,
               }}
-              dangerouslySetInnerHTML={{ __html: activePage.svg }}
+              dangerouslySetInnerHTML={{ __html: activeSvg }}
             />
           )}
 

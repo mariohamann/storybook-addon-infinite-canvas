@@ -128,6 +128,9 @@ importers:
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@1.8.2)
+      playwright:
+        specifier: ^1.65.2
+        version: 1.65.2
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -6112,6 +6115,22 @@ packages:
       }
     engines: { node: '>=16.20.0' }
 
+  playwright-core@1.65.2:
+    resolution:
+      {
+        integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==,
+      }
+    engines: { node: '>=20' }
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution:
+      {
+        integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==,
+      }
+    engines: { node: '>=20' }
+    hasBin: true
+
   plural-forms@0.5.3:
     resolution:
       {
@@ -11313,6 +11332,12 @@ snapshots:
   picomatch@4.0.7: {}
 
   pkce-challenge@5.0.2: {}
+
+  playwright-core@1.65.2: {}
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
 
   plural-forms@0.5.3: {}
 

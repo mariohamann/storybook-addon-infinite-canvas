@@ -206,7 +206,7 @@ test('preventBrowserPinch blocks ctrl+wheel, multi-touch, and Safari gesture eve
   assert.equal(fire('gesturestart', {}), false);
 });
 
-test('canvasStaticBuild resolves virtual module and swaps Canvas imports to StaticCanvas', () => {
+test('canvasStaticBuild resolves virtual module and swaps Canvas imports to StaticCanvas', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'stories-canvas-plugin-'));
   try {
     const boardPath = join(dir, 'board.json');
@@ -231,9 +231,9 @@ test('canvasStaticBuild resolves virtual module and swaps Canvas imports to Stat
       'utf8',
     );
 
-    const plugin = canvasStaticBuild(boardPath);
+    const plugin = canvasStaticBuild(boardPath, undefined, 'fallback');
     const resolveId = plugin.resolveId as (source: string, importer?: string) => string | null;
-    const load = plugin.load as (id: string) => string | null;
+    const load = plugin.load as (id: string) => Promise<string | null>;
 
     const virtualId = resolveId('virtual:stories-canvas-static-data');
     assert.equal(virtualId, '\0virtual:stories-canvas-static-data');
@@ -244,11 +244,11 @@ test('canvasStaticBuild resolves virtual module and swaps Canvas imports to Stat
     );
     assert.equal(resolveId('./other.ts', '/tmp/foo.ts'), null);
 
-    const loaded = load(virtualId!);
+    const loaded = await load(virtualId!);
     assert.ok(loaded);
     assert.match(loaded, /export default /);
     assert.match(loaded, /"name":"Pages"/);
-    assert.equal(load('other-id'), null);
+    assert.equal(await load('other-id'), null);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

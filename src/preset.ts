@@ -2,6 +2,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { InlineConfig, PluginOption } from 'vite';
 import { canvasStaticBuild } from './static-plugin.ts';
+import type { StaticExportMode } from './static-types.ts';
 import { canvasCollaboration } from './sync-plugin.ts';
 import { originPatternsToAllowedHosts, parseAllowedOrigins } from './sync-socket.ts';
 
@@ -24,6 +25,15 @@ export interface StoriesCanvasAddonOptions {
    * Defaults to `true`.
    */
   defaultStory?: boolean;
+  /**
+   * Controls how non-embed shapes (sections, notes, arrows, drawings, shapes) are rendered to SVG
+   * during `storybook build`:
+   * - `'auto'` (default): use tldraw's real SVG exporter via Playwright if installed, else pure-Node fallback.
+   * - `'playwright'`: require Playwright + Chromium (fails build if unavailable).
+   * - `'fallback'`: always use the fast pure-Node SVG renderer without launching a browser.
+   * Overridden by `CANVAS_STATIC_EXPORT`.
+   */
+  staticExport?: StaticExportMode;
 }
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
@@ -153,7 +163,7 @@ export async function viteFinal(
     );
   }
   if (!hasPlugin(plugins, 'stories-canvas-static-build')) {
-    plugins.push(canvasStaticBuild(resolvedBoardPath, resolvedSpecsDir));
+    plugins.push(canvasStaticBuild(resolvedBoardPath, resolvedSpecsDir, options.staticExport));
   }
   return {
     ...config,

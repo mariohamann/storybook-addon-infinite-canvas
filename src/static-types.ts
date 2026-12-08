@@ -56,12 +56,15 @@ export interface StaticSpecCard {
   rotation: number;
 }
 
+export type StaticExportMode = 'auto' | 'playwright' | 'fallback';
+
 export interface StaticBoardPage {
   id: string;
   name: string;
   index: string;
   bounds: StaticBounds;
   svg: string;
+  svgDark?: string;
   frames: StaticStoryFrame[];
   specs: StaticSpecCard[];
   outline: StaticOutlineItem[];

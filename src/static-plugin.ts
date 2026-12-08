@@ -1,7 +1,8 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import { boardFileToStaticData } from './static-svg.ts';
+import { exportStaticBoardData } from './static-playwright.ts';
+import type { StaticExportMode } from './static-types.ts';
 
 const VIRTUAL_DATA_ID = 'virtual:stories-canvas-static-data';
 const RESOLVED_VIRTUAL_DATA_ID = `\0${VIRTUAL_DATA_ID}`;
@@ -11,7 +12,11 @@ const staticCanvasPath = resolve(currentDir, 'StaticCanvas.js');
 const devCanvasJsPath = resolve(currentDir, 'Canvas.js');
 const devCanvasTsxPath = resolve(currentDir, '../src/Canvas.tsx');
 
-export function canvasStaticBuild(boardPath: string, specsDir?: string): Plugin {
+export function canvasStaticBuild(
+  boardPath: string,
+  specsDir?: string,
+  staticExport?: StaticExportMode,
+): Plugin {
   return {
     name: 'stories-canvas-static-build',
     apply: 'build',
@@ -31,9 +36,9 @@ export function canvasStaticBuild(boardPath: string, specsDir?: string): Plugin 
       }
       return null;
     },
-    load(id) {
+    async load(id) {
       if (id === RESOLVED_VIRTUAL_DATA_ID) {
-        const data = boardFileToStaticData(boardPath, specsDir);
+        const data = await exportStaticBoardData(boardPath, specsDir, staticExport);
         return `export default ${JSON.stringify(data)};`;
       }
       return null;

@@ -1,0 +1,466 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:design-system",
+    "name": "Design System",
+    "index": "a2",
+    "typeName": "page"
+  },
+  "records": {
+    "comment-thread:demo-1": {
+      "id": "comment-thread:demo-1",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:story-buttons",
+        "x": 0.92,
+        "y": 0.14,
+        "isPrecise": true
+      },
+      "createdBy": "Maria",
+      "createdAt": 1796691035216,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment-thread:demo-2": {
+      "id": "comment-thread:demo-2",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:spec-arch",
+        "x": 0.94,
+        "y": 0.22,
+        "isPrecise": true
+      },
+      "createdBy": "Alex",
+      "createdAt": 1796691035216,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment-thread:demo-3": {
+      "id": "comment-thread:demo-3",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:story-controls",
+        "x": 0.88,
+        "y": 0.18,
+        "isPrecise": true
+      },
+      "createdBy": "Sam",
+      "createdAt": 1796691035216,
+      "resolved": {
+        "at": 1796689235215,
+        "by": "Sam"
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:demo-1a": {
+      "id": "comment:demo-1a",
+      "typeName": "comment",
+      "threadId": "comment-thread:demo-1",
+      "pageId": "page:design-system",
+      "authorId": "Maria",
+      "createdAt": 1796688515215,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Love the Storybook 11 theme token sync on these buttons! Can we confirm delete actions always show a confirmation dialog?"
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:demo-1b": {
+      "id": "comment:demo-1b",
+      "typeName": "comment",
+      "threadId": "comment-thread:demo-1",
+      "pageId": "page:design-system",
+      "authorId": "canvas-agent",
+      "createdAt": 1796690315215,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Verified — destructive thread actions open a confirmation dialog before deleting."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:demo-2a": {
+      "id": "comment:demo-2a",
+      "typeName": "comment",
+      "threadId": "comment-thread:demo-2",
+      "pageId": "page:design-system",
+      "authorId": "Alex",
+      "createdAt": 1796685335215,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "> \"Bounded LRU + LOD iframe pool\""
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Tested with 100 story frames — panning stays smooth with zero reloads on warm frames."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:demo-3a": {
+      "id": "comment:demo-3a",
+      "typeName": "comment",
+      "threadId": "comment-thread:demo-3",
+      "pageId": "page:design-system",
+      "authorId": "Sam",
+      "createdAt": 1796680235215,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Dark mode contrast on the number inputs looks super crisp now."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:arrow-picker-hint": {
+      "x": 1020,
+      "y": 960,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-picker-hint",
+      "type": "arrow",
+      "parentId": "page:design-system",
+      "index": "a5",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "dash": "draw",
+        "size": "m",
+        "fill": "none",
+        "color": "violet",
+        "labelColor": "violet",
+        "bend": 20,
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -65,
+          "y": 0
+        },
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "font": "draw",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Click Open Story Picker!"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-to-spec": {
+      "x": 990,
+      "y": 250,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-to-spec",
+      "type": "arrow",
+      "parentId": "page:design-system",
+      "index": "a4",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "dash": "draw",
+        "size": "m",
+        "fill": "none",
+        "color": "blue",
+        "labelColor": "blue",
+        "bend": -16,
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 96,
+          "y": -10
+        },
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "font": "draw",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Architecture spec"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:note-dogfood": {
+      "x": 540,
+      "y": 410,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-dogfood",
+      "type": "note",
+      "parentId": "shape:sec-primitives",
+      "index": "a4",
+      "props": {
+        "color": "yellow",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "fontSizeAdjustment": 1,
+        "align": "middle",
+        "verticalAlign": "middle",
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "textLastEditedBy": "",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Every frame on this board is a live Storybook iframe of our own addon UI kit!"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:sec-collab": {
+      "x": 40,
+      "y": 780,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:sec-collab",
+      "type": "frame",
+      "parentId": "page:design-system",
+      "index": "a2",
+      "props": {
+        "w": 940,
+        "h": 360,
+        "name": "Collaboration Chrome",
+        "color": "black"
+      },
+      "typeName": "shape"
+    },
+    "shape:sec-primitives": {
+      "x": 40,
+      "y": 40,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:sec-primitives",
+      "type": "frame",
+      "parentId": "page:design-system",
+      "index": "a1",
+      "props": {
+        "w": 940,
+        "h": 680,
+        "name": "UI Kit Primitives",
+        "color": "black"
+      },
+      "typeName": "shape"
+    },
+    "shape:spec-arch": {
+      "x": 1100,
+      "y": 80,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:spec-arch",
+      "type": "spec",
+      "parentId": "page:design-system",
+      "index": "a3",
+      "props": {
+        "w": 540,
+        "h": 620,
+        "title": "Canvas Architecture",
+        "markdown": "## Overview\n\n**Infinite Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-infinite-canvas'];\n```\n",
+        "docId": "spec-canvas-architecture",
+        "file": "canvas-architecture.md"
+      },
+      "typeName": "shape"
+    },
+    "shape:story-buttons": {
+      "x": 32,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-buttons",
+      "type": "embed",
+      "parentId": "shape:sec-primitives",
+      "index": "a1",
+      "props": {
+        "url": "/iframe.html?id=components-primitives--buttons&viewMode=story",
+        "w": 420,
+        "h": 280
+      },
+      "typeName": "shape"
+    },
+    "shape:story-controls": {
+      "x": 488,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-controls",
+      "type": "embed",
+      "parentId": "shape:sec-primitives",
+      "index": "a2",
+      "props": {
+        "url": "/iframe.html?id=components-primitives--controls&viewMode=story",
+        "w": 416,
+        "h": 280
+      },
+      "typeName": "shape"
+    },
+    "shape:story-icons": {
+      "x": 32,
+      "y": 384,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-icons",
+      "type": "embed",
+      "parentId": "shape:sec-primitives",
+      "index": "a3",
+      "props": {
+        "url": "/iframe.html?id=components-primitives--icons&viewMode=story",
+        "w": 420,
+        "h": 260
+      },
+      "typeName": "shape"
+    },
+    "shape:story-picker": {
+      "x": 488,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-picker",
+      "type": "embed",
+      "parentId": "shape:sec-collab",
+      "index": "a2",
+      "props": {
+        "url": "/iframe.html?id=components-story-picker--interactive&viewMode=story",
+        "w": 416,
+        "h": 260
+      },
+      "typeName": "shape"
+    },
+    "shape:story-presence": {
+      "x": 32,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-presence",
+      "type": "embed",
+      "parentId": "shape:sec-collab",
+      "index": "a1",
+      "props": {
+        "url": "/iframe.html?id=components-presence-spotlight--collaborators&viewMode=story",
+        "w": 420,
+        "h": 260
+      },
+      "typeName": "shape"
+    }
+  }
+}

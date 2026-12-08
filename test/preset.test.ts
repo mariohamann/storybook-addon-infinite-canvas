@@ -92,7 +92,7 @@ test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {
         assert.equal(
           JSON.parse(await readFile(useEnvironment ? environmentPath : optionPath, 'utf8'))
             .formatVersion,
-          1,
+          2,
         );
       } finally {
         await new Promise<void>((resolve) => server.close(() => resolve()));

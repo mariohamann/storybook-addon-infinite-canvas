@@ -176,6 +176,7 @@ test('agent comments are validated and saved through the room', async () => {
       y: 0,
       width: 1100,
       height: 760,
+      allowDuplicate: true,
     });
     assert.ok(!Array.isArray(added) && 'shapeId' in added);
     await executeCanvasCommand(room, stories, {

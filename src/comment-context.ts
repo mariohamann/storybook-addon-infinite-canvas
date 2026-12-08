@@ -1,4 +1,5 @@
 import type { RoomSnapshot } from '@tldraw/sync-core';
+import { parseStoryIdFromUrl } from './story-catalog.ts';
 import {
   createUserId,
   type TLComment,
@@ -108,14 +109,8 @@ export function listCommentContexts(snapshot: RoomSnapshot, stories: StoryEntry[
         if (shape.type !== 'embed') return [];
         const chain = shapeChain(shape, shapes, thread.pageId);
         if (!chain) return [];
-        let storyId: string | null;
-        try {
-          const url = new URL(shape.props.url);
-          if (url.pathname !== '/iframe.html') return [];
-          storyId = url.searchParams.get('id');
-        } catch {
-          return [];
-        }
+        const storyId = parseStoryIdFromUrl(shape.props.url);
+        if (!storyId) return [];
         const story = stories.find((item) => item.id === storyId);
         if (!story) return [];
         const local = point ? fromPage(point, chain) : null;

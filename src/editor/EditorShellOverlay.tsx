@@ -28,6 +28,7 @@ import {
   type TLUserId,
 } from 'tldraw';
 import { buildCanvasDeepLink, resolveShareBaseUrl } from '../deep-link.ts';
+import { parseStoryIdFromUrl } from '../story-catalog.ts';
 import { slugifySpecFile } from '../markdown.ts';
 import { CanvasShell } from '../shell/CanvasShell.tsx';
 import type { ExpandedTarget } from '../shell/ExpandedOverlay.tsx';
@@ -73,11 +74,7 @@ export interface EditorShellOverlayProps {
 }
 
 function getStoryIdFromUrl(url: string): string | null {
-  try {
-    return new URL(url).searchParams.get('id');
-  } catch {
-    return null;
-  }
+  return parseStoryIdFromUrl(url);
 }
 
 function getShapeTextPreview(shape: TLShape): string {

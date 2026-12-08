@@ -47,6 +47,10 @@ test('parseCanvasDeepLink handles query strings, empty inputs, and malformed URL
 });
 
 test('resolveShareBaseUrl and readCurrentDeepLink handle Node (no window) gracefully', () => {
-  assert.equal(resolveShareBaseUrl(), 'http://localhost:6006/');
+  assert.equal(resolveShareBaseUrl(), '/');
   assert.equal(readCurrentDeepLink(), null);
+  assert.equal(
+    buildCanvasDeepLink('/?path=/story/demo--board', { pageId: 'page:start-here' }),
+    '/?path=%2Fstory%2Fdemo--board&canvasPage=page%3Astart-here',
+  );
 });

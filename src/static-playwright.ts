@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
+import { loadBoardFromDisk } from './board-storage.ts';
 import { boardFileToStaticData } from './static-svg.ts';
 import type { StaticBoardData, StaticBounds, StaticExportMode } from './static-types.ts';
 
@@ -215,14 +215,14 @@ export async function renderBoardSvgsWithPlaywright(
   data: StaticBoardData,
 ): Promise<Record<string, RenderedPageSvg>> {
   const pw = await loadPlaywright();
-  const raw = JSON.parse(readFileSync(boardPath, 'utf8')) as {
-    document?: { schema?: unknown; store?: Record<string, unknown> };
-  };
-  if (!raw?.document?.store) {
+  const loaded = loadBoardFromDisk(boardPath);
+  if (!loaded?.document?.store) {
     return {};
   }
 
-  const strippedRecords = Object.values(stripEmbedAndSpecRecords(raw.document.store));
+  const strippedRecords = Object.values(
+    stripEmbedAndSpecRecords(loaded.document.store as Record<string, unknown>),
+  );
 
   const { createServer } = await import('vite');
   const viteServer = await createServer({

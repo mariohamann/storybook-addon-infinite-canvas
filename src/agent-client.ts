@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createConnection } from 'node:net';
 import { resolve } from 'node:path';
 import { agentSocketPath } from './agent-server.ts';
+import { boardLockPath } from './board-storage.ts';
 
 export function resolveCanvasBoardPath() {
   return resolve(process.env.CANVAS_BOARD_PATH ?? 'boards/infinite-canvas.json');
@@ -11,7 +12,7 @@ export async function requestCanvas(command: Record<string, unknown>) {
   const boardPath = resolveCanvasBoardPath();
   let owner: string;
   try {
-    owner = await readFile(`${boardPath}.lock`, 'utf8');
+    owner = await readFile(boardLockPath(boardPath), 'utf8');
   } catch {
     throw new Error('Canvas is not running. Start Storybook and open Canvas.');
   }

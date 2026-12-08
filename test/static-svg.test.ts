@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -16,6 +16,7 @@ import {
   type TLRecord,
 } from '@tldraw/tlschema';
 import type { IndexKey } from '@tldraw/utils';
+import { validateBoardAtPath } from '../src/board-storage.ts';
 import { createCanvasTLSchema } from '../src/spec-shape.ts';
 import { boardFileToStaticData, boardStoreToStaticData } from '../src/static-svg.ts';
 
@@ -312,17 +313,15 @@ test('boardStoreToStaticData renders ellipse, diamond, text, arrow, point/region
   assert.deepEqual(missing.pages, []);
 });
 
-test('committed demo/board.json converts cleanly to multi-page static data with specs and comments', () => {
-  // Every record in demo/board.json must pass strict tldraw schema validation for live @tldraw/sync.
-  const rawBoard = JSON.parse(readFileSync('demo/board.json', 'utf8')) as {
-    document: { store: Record<string, TLRecord> };
-  };
-  const schema = createCanvasTLSchema();
-  for (const record of Object.values(rawBoard.document.store)) {
-    schema.validateRecord(null as never, record, 'initialize', null);
-  }
+test('committed demo/board converts cleanly to multi-page static data with specs and comments', () => {
+  // Every record across all per-page files in demo/board must pass strict tldraw schema validation.
+  const validation = validateBoardAtPath('demo/board');
+  assert.equal(validation.ok, true);
+  assert.equal(validation.formatVersion, 2);
+  assert.equal(validation.pageCount, 3);
+  assert.deepEqual(validation.errors, []);
 
-  const data = boardFileToStaticData('demo/board.json', 'demo/specs');
+  const data = boardFileToStaticData('demo/board', 'demo/specs');
   assert.equal(data.missingBoard, undefined);
   assert.equal(data.pages.length, 3);
 

@@ -3,6 +3,9 @@ dist/
 coverage/
 storybook-static/
 boards/
+*.json.lock
+*.recovery.json
+*.tmp
 *.tgz
 .DS_Store
 i18n/

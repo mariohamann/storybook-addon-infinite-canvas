@@ -1,0 +1,72 @@
+{
+  "formatVersion": 2,
+  "schema": {
+    "schemaVersion": 2,
+    "sequences": {
+      "com.tldraw.store": 5,
+      "com.tldraw.asset": 1,
+      "com.tldraw.camera": 1,
+      "com.tldraw.document": 2,
+      "com.tldraw.instance": 26,
+      "com.tldraw.instance_page_state": 5,
+      "com.tldraw.page": 1,
+      "com.tldraw.instance_presence": 6,
+      "com.tldraw.pointer": 1,
+      "com.tldraw.shape": 4,
+      "com.tldraw.user": 1,
+      "com.tldraw.asset.image": 6,
+      "com.tldraw.asset.video": 5,
+      "com.tldraw.asset.bookmark": 2,
+      "com.tldraw.shape.arrow": 8,
+      "com.tldraw.shape.bookmark": 4,
+      "com.tldraw.shape.draw": 5,
+      "com.tldraw.shape.embed": 4,
+      "com.tldraw.shape.frame": 1,
+      "com.tldraw.shape.geo": 14,
+      "com.tldraw.shape.group": 0,
+      "com.tldraw.shape.highlight": 4,
+      "com.tldraw.shape.image": 7,
+      "com.tldraw.shape.line": 5,
+      "com.tldraw.shape.note": 15,
+      "com.tldraw.shape.text": 4,
+      "com.tldraw.shape.video": 6,
+      "com.tldraw.shape.spec": 0,
+      "com.tldraw.binding.arrow": 1,
+      "com.tldraw.comment-thread": 3,
+      "com.tldraw.comment": 1,
+      "com.tldraw.comment-reaction": 1
+    }
+  },
+  "document": {
+    "gridSize": 10,
+    "name": "",
+    "meta": {},
+    "id": "document:document",
+    "typeName": "document"
+  },
+  "assets": {},
+  "globals": {
+    "user:pMTKVE68wWx5ag7wRBuzE": {
+      "name": "Mario",
+      "color": "#9D5BD2",
+      "imageUrl": "",
+      "meta": {},
+      "id": "user:pMTKVE68wWx5ag7wRBuzE",
+      "typeName": "user"
+    }
+  },
+  "pages": [
+    {
+      "id": "page:start-here",
+      "file": "start-here.json"
+    },
+    {
+      "id": "page:design-system",
+      "file": "design-system.json"
+    },
+    {
+      "id": "page:specs-review",
+      "file": "specs-review.json"
+    }
+  ]
+}

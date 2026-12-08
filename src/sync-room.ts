@@ -1,40 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { mkdir, open, readFile, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname } from 'node:path';
 import { InMemorySyncStorage, loadSnapshotIntoStorage, TLSocketRoom } from '@tldraw/sync-core';
-import {
-  createShapeId,
-  PageRecordType,
-  type TLRecord,
-  type TLStoreSnapshot,
-} from '@tldraw/tlschema';
+import { createShapeId, PageRecordType, type TLRecord } from '@tldraw/tlschema';
 import { getIndexAbove, type IndexKey } from '@tldraw/utils';
+import {
+  assertValidBoardStore,
+  boardLockPath,
+  LATEST_BOARD_FORMAT_VERSION,
+  loadBoardFromDisk,
+  resolveBoardLayout,
+  saveBoardV2Sync,
+} from './board-storage.ts';
 import { createCanvasTLSchema } from './spec-shape.ts';
+import { storyEmbedUrl } from './story-catalog.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
 
 const maxSnapshotBytes = 10 * 1024 * 1024;
-
-type BoardFile = { formatVersion: 1; document: TLStoreSnapshot };
-
-function parseBoard(content: string): BoardFile {
-  const value: unknown = JSON.parse(content);
-  if (
-    !value ||
-    typeof value !== 'object' ||
-    !('formatVersion' in value) ||
-    value.formatVersion !== 1 ||
-    !('document' in value) ||
-    !value.document ||
-    typeof value.document !== 'object' ||
-    !('store' in value.document) ||
-    !('schema' in value.document)
-  ) {
-    throw new Error('The saved Canvas board is invalid.');
-  }
-  return value as BoardFile;
-}
 
 async function readOptional(filePath: string): Promise<string | null> {
   try {
@@ -68,8 +52,9 @@ function isProcessRunning(owner: string) {
 }
 
 export async function openCanvasRoom(boardPath: string) {
-  await mkdir(dirname(boardPath), { recursive: true });
-  const lockPath = `${boardPath}.lock`;
+  const layout = resolveBoardLayout(boardPath);
+  await mkdir(dirname(layout.manifestPath), { recursive: true });
+  const lockPath = boardLockPath(boardPath);
   const owner = `${process.pid}:${randomUUID()}:${tmpdir()}`;
   let lock;
   try {
@@ -96,14 +81,15 @@ export async function openCanvasRoom(boardPath: string) {
   }
 
   try {
-    let savedContent = await readOptional(boardPath);
-    let needsSeed = savedContent === null;
+    const loaded = loadBoardFromDisk(boardPath);
+    let savedFiles: Map<string, string> = loaded ? loaded.fileContents : new Map();
+    let needsSeed = loaded === null;
     const schema = createCanvasTLSchema();
     const storage = new InMemorySyncStorage<TLRecord>();
-    if (savedContent !== null) {
-      const board = parseBoard(savedContent);
+    if (loaded !== null) {
+      assertValidBoardStore(loaded.document.store as Record<string, unknown>);
       storage.transaction((transaction) => {
-        loadSnapshotIntoStorage(transaction, schema, board.document);
+        loadSnapshotIntoStorage(transaction, schema, loaded.document);
         transaction.setSchema(schema.serialize());
       });
     } else {
@@ -115,44 +101,26 @@ export async function openCanvasRoom(boardPath: string) {
     let saveTimer: ReturnType<typeof setTimeout> | undefined;
     let closed = false;
 
-    function currentContent() {
-      const board: BoardFile = {
-        formatVersion: 1,
-        document: roomToStoreSnapshot(storage.getSnapshot()),
-      };
-      return `${JSON.stringify(board, null, 2)}\n`;
-    }
-
-    function saveSync() {
+    function saveSync(force = false) {
       if (saveTimer) clearTimeout(saveTimer);
       saveTimer = undefined;
       if (saveError) throw saveError;
       const currentClock = storage.getClock();
-      if (currentClock === savedClock) return;
-      const nextContent = currentContent();
+      if (!force && currentClock === savedClock) return;
+      const snapshot = roomToStoreSnapshot(storage.getSnapshot());
       try {
-        if (Buffer.byteLength(nextContent) > maxSnapshotBytes) {
-          throw new Error('The Canvas board exceeds 10 MB.');
-        }
-        if (readOptionalSync(boardPath) !== savedContent) {
-          throw new Error('The Canvas board changed outside the active room.');
-        }
-        const temporaryPath = `${boardPath}.${randomUUID()}.tmp`;
-        let created = false;
-        try {
-          writeFileSync(temporaryPath, nextContent, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-          created = true;
-          renameSync(temporaryPath, boardPath);
-          created = false;
-          savedContent = nextContent;
-          savedClock = currentClock;
-        } finally {
-          if (created) unlinkSync(temporaryPath);
-        }
+        savedFiles = saveBoardV2Sync(boardPath, snapshot, savedFiles, maxSnapshotBytes);
+        savedClock = currentClock;
       } catch (error) {
         saveError = error instanceof Error ? error : new Error('Could not save the Canvas board.');
         throw saveError;
       }
+    }
+
+    // Forward-only startup migration: if an older manifest version was loaded, persist immediately
+    // in the newest formatVersion so all subsequent loads run on the latest version.
+    if (loaded?.migrated) {
+      saveSync(true);
     }
 
     const unsubscribe = storage.onChange(() => {
@@ -174,8 +142,16 @@ export async function openCanvasRoom(boardPath: string) {
       try {
         saveSync();
       } catch (error) {
-        const recoveryPath = `${boardPath}.${randomUUID()}.recovery.json`;
-        writeFileSync(recoveryPath, currentContent(), {
+        const recoveryPath = `${layout.manifestPath}.${randomUUID()}.recovery.json`;
+        const recoveryPayload = `${JSON.stringify(
+          {
+            formatVersion: LATEST_BOARD_FORMAT_VERSION,
+            document: roomToStoreSnapshot(storage.getSnapshot()),
+          },
+          null,
+          2,
+        )}\n`;
+        writeFileSync(recoveryPath, recoveryPayload, {
           encoding: 'utf8',
           flag: 'wx',
           mode: 0o600,
@@ -215,9 +191,6 @@ export async function openCanvasRoom(boardPath: string) {
                 : !story.title.startsWith('Components/'),
             );
             pageStories.forEach((story, position) => {
-              const url = new URL('/iframe.html', 'http://127.0.0.1:6006');
-              url.searchParams.set('id', story.id);
-              url.searchParams.set('viewMode', 'story');
               const shape = schema.types.shape.create({
                 id: createShapeId(),
                 type: 'embed',
@@ -225,7 +198,7 @@ export async function openCanvasRoom(boardPath: string) {
                 index,
                 x: (position % 3) * 1180,
                 y: Math.floor(position / 3) * (pageIndex === 0 ? 880 : 1320),
-                props: { url: url.href, w: 1100, h: pageIndex === 0 ? 320 : 760 },
+                props: { url: storyEmbedUrl(story.id), w: 1100, h: pageIndex === 0 ? 320 : 760 },
               });
               transaction.set(shape.id, shape);
               index = getIndexAbove(index);

@@ -17,6 +17,7 @@ import {
   type TLRecord,
 } from '@tldraw/tlschema';
 import type { IndexKey } from '@tldraw/utils';
+import { boardLockPath, loadBoardFromDisk } from '../src/board-storage.ts';
 import { openCanvasRoom } from '../src/sync-room.ts';
 
 test('one owner saves comments and flushes changes on close', async () => {
@@ -43,9 +44,14 @@ test('one owner saves comments and flushes changes on close', async () => {
       transaction.set(comment.id, comment as unknown as TLRecord);
     });
     await active.close();
-    const board = JSON.parse(await readFile(boardPath, 'utf8'));
-    assert.deepEqual(board.document.store[thread.id], thread);
-    assert.deepEqual(board.document.store[comment.id], comment);
+    const manifest = JSON.parse(await readFile(boardPath, 'utf8'));
+    assert.equal(manifest.formatVersion, 2);
+    assert.equal(manifest.pages.length, 1);
+    const pageFile = JSON.parse(
+      await readFile(join(directory, 'pages', manifest.pages[0].file), 'utf8'),
+    );
+    assert.deepEqual(pageFile.records[thread.id], thread);
+    assert.deepEqual(pageFile.records[comment.id], comment);
     const reopened = await openCanvasRoom(boardPath);
     assert.deepEqual(
       reopened.storage.getSnapshot().documents.find(({ state }) => state.id === comment.id)?.state,
@@ -61,7 +67,7 @@ test('a stale lock is reclaimed after the owner exits', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'canvas-stale-lock-'));
   const boardPath = join(directory, 'board.json');
   try {
-    await writeFile(`${boardPath}.lock`, '99999999:old-owner', 'utf8');
+    await writeFile(boardLockPath(boardPath), '99999999:old-owner', 'utf8');
     const active = await openCanvasRoom(boardPath);
     await active.close();
   } finally {
@@ -103,8 +109,9 @@ test('a missing board is seeded once with catalog stories', async () => {
     assert.equal(active.seed(stories), true);
     assert.equal(active.seed(stories), false);
     await active.close();
-    const board = JSON.parse(await readFile(boardPath, 'utf8'));
-    const records = Object.values(board.document.store) as { typeName: string; type?: string }[];
+    const loaded = loadBoardFromDisk(boardPath);
+    assert.ok(loaded);
+    const records = Object.values(loaded.document.store) as { typeName: string; type?: string }[];
     assert.equal(records.filter((record) => record.typeName === 'page').length, 4);
     assert.equal(
       records.filter((record) => record.typeName === 'shape' && record.type === 'embed').length,
@@ -166,10 +173,13 @@ test('older boards without spec schema are upgraded on open so spec shapes persi
     });
     await active.flush();
     await active.close();
-
-    const saved = JSON.parse(await readFile(boardPath, 'utf8'));
+    const saved = loadBoardFromDisk(boardPath);
+    assert.ok(saved);
     assert.equal(saved.document.schema.sequences['com.tldraw.shape.spec'], 0);
-    assert.equal(saved.document.store[specId].props.title, 'Upgraded Spec');
+    assert.equal(
+      (saved.document.store[specId] as unknown as { props: { title: string } }).props.title,
+      'Upgraded Spec',
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

@@ -52,7 +52,7 @@ import {
   type IframeMountState,
 } from './iframe-pool.ts';
 import { preventBrowserPinch } from './pinch.ts';
-import { isEmbeddableStory } from './story-catalog.ts';
+import { isEmbeddableStory, parseStoryIdFromUrl, storyEmbedUrl } from './story-catalog.ts';
 import { themeTokensToStyle, useCanvasTheme, type CanvasColorMode } from './theme-bridge.ts';
 import { useViewportPresets } from './viewport-presets.ts';
 export { canvasStoryParameters, canvasStoryTags } from './story-config.ts';
@@ -244,7 +244,7 @@ function StoryEmbedFrame({ shape }: { shape: TLEmbedShape }) {
   const editor = useEditor();
 
   const embedUrl = storybookEmbed.toEmbedUrl(shape.props.url);
-  const storyId = embedUrl ? new URL(shape.props.url).searchParams.get('id') : null;
+  const storyId = embedUrl ? parseStoryIdFromUrl(shape.props.url) : null;
   const story = storyId ? stories.find((entry) => entry.id === storyId) : undefined;
   const name = story ? storyDisplayName(story) : (storyId ?? 'Story');
 
@@ -471,7 +471,7 @@ function CanvasContextMenu() {
                 id="story-open-storybook"
                 label={t`Open in Storybook`}
                 onSelect={() => {
-                  const id = new URL(storyToEdit.props.url).searchParams.get('id');
+                  const id = parseStoryIdFromUrl(storyToEdit.props.url);
                   if (!id) return;
                   window.open(storyManagerHref(id), '_top', 'noopener,noreferrer');
                 }}
@@ -480,7 +480,7 @@ function CanvasContextMenu() {
                 id="story-open-isolation"
                 label={t`Open in isolation mode`}
                 onSelect={() => {
-                  const id = new URL(storyToEdit.props.url).searchParams.get('id');
+                  const id = parseStoryIdFromUrl(storyToEdit.props.url);
                   if (!id) return;
                   window.open(storyUrl(id), '_blank', 'noopener,noreferrer');
                 }}
@@ -614,10 +614,11 @@ const storybookEmbed: TLEmbedDefinition = {
   embedOnPaste: false,
   toEmbedUrl(url) {
     try {
-      const parsed = new URL(url);
+      const isRelative = url.startsWith('/');
+      const parsed = new URL(url, storybookOrigin);
       const storyId = parsed.searchParams.get('id');
       if (
-        localStorybookOrigins.has(parsed.origin) &&
+        (isRelative || localStorybookOrigins.has(parsed.origin)) &&
         parsed.pathname === '/iframe.html' &&
         storyId &&
         /^[a-z0-9-]+$/.test(storyId)
@@ -652,10 +653,7 @@ const syncShapeUtils = [
 ];
 
 function storyUrl(storyId: string) {
-  const url = new URL('/iframe.html', storybookOrigin);
-  url.searchParams.set('id', storyId);
-  url.searchParams.set('viewMode', 'story');
-  return url.href;
+  return storyEmbedUrl(storyId);
 }
 
 function storyDisplayName(story: StoryEntry) {

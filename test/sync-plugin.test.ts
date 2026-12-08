@@ -13,6 +13,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import type { ViteDevServer } from 'vite';
 import { canvasCollaboration } from '../src/sync-plugin.ts';
 import { agentSocketPath } from '../src/agent-server.ts';
+import { boardLockPath } from '../src/board-storage.ts';
 
 test('only one Storybook server owns a board and snapshots are read-only', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'canvas-plugin-'));
@@ -105,7 +106,7 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       400,
     );
     assert.equal((await fetch(`${owner}/__canvas/status`, { method: 'POST' })).status, 405);
-    const lockOwner = await readFile(`${boardPath}.lock`, 'utf8');
+    const lockOwner = await readFile(boardLockPath(boardPath), 'utf8');
     const agent = createConnection(agentSocketPath(boardPath, lockOwner));
     const response = await new Promise<string>((resolve, reject) => {
       let data = '';
@@ -182,15 +183,24 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       await client.connect(transport);
       const { tools } = await client.listTools();
       assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+        'canvas_annotate',
         'canvas_comment',
         'canvas_frame',
+        'canvas_link',
         'canvas_list',
+        'canvas_page',
+        'canvas_validate',
       ]);
       const result = await client.callTool({
         name: 'canvas_list',
         arguments: { view: 'comments' },
       });
       assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify(contexts) }]);
+      const pageView = await client.callTool({
+        name: 'canvas_list',
+        arguments: { view: 'page', pageId: frame.parentId },
+      });
+      assert.notEqual(pageView.isError, true);
       const reply = await client.callTool({
         name: 'canvas_comment',
         arguments: {
@@ -198,11 +208,45 @@ test('only one Storybook server owns a board and snapshots are read-only', async
         },
       });
       assert.notEqual(reply.isError, true);
+      const annotated = await client.callTool({
+        name: 'canvas_annotate',
+        arguments: { kind: 'note', pageId: frame.parentId, x: 50, y: 50, text: 'MCP note' },
+      });
+      assert.notEqual(annotated.isError, true);
+      const linked = await client.callTool({
+        name: 'canvas_link',
+        arguments: { pageId: frame.parentId, shapeIds: [frame.id] },
+      });
+      assert.notEqual(linked.isError, true);
+      const validated = await client.callTool({
+        name: 'canvas_validate',
+        arguments: { boardPath },
+      });
+      assert.notEqual(validated.isError, true);
     } finally {
       await transport.close();
     }
+    const validatedCli = JSON.parse(
+      (await run(process.execPath, [cli, 'validate', boardPath], { env })).stdout,
+    );
+    assert.equal(validatedCli.ok, true);
     const pages = await run(process.execPath, [cli, 'pages'], { env });
     assert.ok(JSON.parse(pages.stdout).some((page: { id: string }) => page.id === frame.parentId));
+    const createdPage = JSON.parse(
+      (await run(process.execPath, [cli, 'page', 'create', 'CLI Page'], { env })).stdout,
+    );
+    await run(process.execPath, [cli, 'page', 'rename', createdPage.pageId, 'CLI Renamed'], {
+      env,
+    });
+    const inspectedPage = JSON.parse(
+      (await run(process.execPath, [cli, 'page', 'get', createdPage.pageId], { env })).stdout,
+    );
+    assert.equal(inspectedPage.page.name, 'CLI Renamed');
+    await run(process.execPath, [cli, 'note', createdPage.pageId, '10', '20', 'CLI Note'], { env });
+    const builtLink = JSON.parse(
+      (await run(process.execPath, [cli, 'link', createdPage.pageId], { env })).stdout,
+    );
+    assert.match(builtLink.url, /canvasPage=/);
     await run(process.execPath, [cli, 'resolve', contexts[0].id], { env });
     const updated = JSON.parse((await run(process.execPath, [cli, 'comments'], { env })).stdout);
     assert.equal(updated[0].comments.length, 2);
@@ -210,7 +254,7 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     await run(process.execPath, [cli, 'reopen', contexts[0].id], { env });
     await run(
       process.execPath,
-      [cli, 'insert', frame.parentId, 'pages-example--default', '1200', '0'],
+      [cli, 'insert', createdPage.pageId, 'pages-example--default', '1200', '0'],
       { env },
     );
     const frames = JSON.parse((await run(process.execPath, [cli, 'frames'], { env })).stdout);
@@ -220,6 +264,8 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     });
     const resized = JSON.parse((await run(process.execPath, [cli, 'frames'], { env })).stdout);
     assert.equal(resized.find((item: { id: string }) => item.id === frames[1].id).width, 390);
+    await run(process.execPath, [cli, 'delete-thread', contexts[0].id], { env });
+    await run(process.execPath, [cli, 'page', 'delete', createdPage.pageId], { env });
     assert.equal((await fetch(`${owner}/__canvas/board`, { method: 'PUT' })).status, 405);
     const second = await start();
     const denied = await fetch(`${second}/__canvas/status`);

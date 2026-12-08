@@ -1,0 +1,274 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:specs-review",
+    "name": "Specs & Review",
+    "index": "a3",
+    "typeName": "page"
+  },
+  "records": {
+    "comment-thread:demo-4": {
+      "id": "comment-thread:demo-4",
+      "typeName": "comment-thread",
+      "pageId": "page:specs-review",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:spec-review",
+        "x": 0.94,
+        "y": 0.25,
+        "isPrecise": true
+      },
+      "createdBy": "Maria",
+      "createdAt": 1796691035216,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:demo-4a": {
+      "id": "comment:demo-4a",
+      "typeName": "comment",
+      "threadId": "comment-thread:demo-4",
+      "pageId": "page:specs-review",
+      "authorId": "Maria",
+      "createdAt": 1796689595215,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "> \"highlight text inside a Spec\""
+              }
+            ]
+          },
+          {
+            "type": "paragraph"
+          },
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Clicking a highlighted passage scrolls straight to this card in the right rail."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:demo-4b": {
+      "id": "comment:demo-4b",
+      "typeName": "comment",
+      "threadId": "comment-thread:demo-4",
+      "pageId": "page:specs-review",
+      "authorId": "canvas-agent",
+      "createdAt": 1796690735215,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Confirmed — works both ways between inline highlights and right-rail comment cards."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:arrow-review-flow": {
+      "x": 910,
+      "y": 320,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-review-flow",
+      "type": "arrow",
+      "parentId": "page:specs-review",
+      "index": "a4",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "dash": "draw",
+        "size": "m",
+        "fill": "none",
+        "color": "green",
+        "labelColor": "green",
+        "bend": -14,
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 80,
+          "y": 0
+        },
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "font": "draw",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Linked comments"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:note-expand-tip": {
+      "x": 580,
+      "y": 780,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-expand-tip",
+      "type": "note",
+      "parentId": "page:specs-review",
+      "index": "a5",
+      "props": {
+        "color": "light-green",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "fontSizeAdjustment": 1,
+        "align": "middle",
+        "verticalAlign": "middle",
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "textLastEditedBy": "",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tip: Click the expand icon on any Spec or Story header to open the full focus view with docked comments."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:sec-review": {
+      "x": 40,
+      "y": 40,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:sec-review",
+      "type": "frame",
+      "parentId": "page:specs-review",
+      "index": "a1",
+      "props": {
+        "w": 860,
+        "h": 620,
+        "name": "Threaded Review UI",
+        "color": "black"
+      },
+      "typeName": "shape"
+    },
+    "shape:spec-review": {
+      "x": 1000,
+      "y": 80,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:spec-review",
+      "type": "spec",
+      "parentId": "page:specs-review",
+      "index": "a3",
+      "props": {
+        "w": 540,
+        "h": 560,
+        "title": "Review Workflow",
+        "markdown": "## Collaborative Review Workflow\n\nDesigners, engineers, and AI agents review real rendered components instead of stale screenshots.\n\n## How Teams & Agents Work Together\n\n1. **Arrange live stories** — insert single stories or multi-viewport responsive rows directly from Storybook's catalog.\n2. **Write linked specs** — open any Spec card into a collaborative TipTap + Yjs Markdown editor backed by `.md` files in Git.\n3. **Comment in context** — pin comments directly on story frames, or highlight text inside a Spec to link a thread on the right rail.\n4. **Automate with CLI & MCP** — AI agents read comments with component context, reply, resolve threads, and arrange layouts via `infinite-canvas` CLI or `infinite-canvas-mcp`.\n\n## Checklist\n\n- [x] Threaded comments with Resolve / Reopen and confirmed Delete\n- [x] Highlighted quoted passages linked to right-rail comment cards\n- [x] Agent badge and MCP/CLI integration for automated review loops\n",
+        "docId": "spec-review-workflow",
+        "file": "review-workflow.md"
+      },
+      "typeName": "shape"
+    },
+    "shape:story-comment-card": {
+      "x": 32,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-comment-card",
+      "type": "embed",
+      "parentId": "shape:sec-review",
+      "index": "a1",
+      "props": {
+        "url": "/iframe.html?id=components-comments--comment-card&viewMode=story",
+        "w": 380,
+        "h": 520
+      },
+      "typeName": "shape"
+    },
+    "shape:story-comments-drawer": {
+      "x": 448,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-comments-drawer",
+      "type": "embed",
+      "parentId": "shape:sec-review",
+      "index": "a2",
+      "props": {
+        "url": "/iframe.html?id=components-comments--comments-drawer&viewMode=story",
+        "w": 380,
+        "h": 520
+      },
+      "typeName": "shape"
+    },
+    "shape:story-spec-card": {
+      "x": 40,
+      "y": 720,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-spec-card",
+      "type": "embed",
+      "parentId": "page:specs-review",
+      "index": "a2",
+      "props": {
+        "url": "/iframe.html?id=components-spec-card--default&viewMode=story",
+        "w": 480,
+        "h": 460
+      },
+      "typeName": "shape"
+    }
+  }
+}

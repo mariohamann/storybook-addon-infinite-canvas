@@ -51,7 +51,8 @@ export function parseCanvasDeepLink(urlOrSearch: string): CanvasDeepLink | null 
  * existing Storybook query parameters (such as `?path=/story/overview--canvas`).
  */
 export function buildCanvasDeepLink(baseUrl: string, target: CanvasDeepLink): string {
-  const url = new URL(baseUrl);
+  const isRelative = !baseUrl.includes('://');
+  const url = new URL(baseUrl, 'http://storybook.local');
   url.searchParams.delete(DEEP_LINK_PAGE_PARAM);
   url.searchParams.delete(DEEP_LINK_NODE_PARAM);
   url.searchParams.delete(DEEP_LINK_THREAD_PARAM);
@@ -65,7 +66,7 @@ export function buildCanvasDeepLink(baseUrl: string, target: CanvasDeepLink): st
   if (target.threadId) {
     url.searchParams.set(DEEP_LINK_THREAD_PARAM, target.threadId);
   }
-  return url.href;
+  return isRelative ? `${url.pathname}${url.search}${url.hash}` : url.href;
 }
 
 /**
@@ -73,7 +74,7 @@ export function buildCanvasDeepLink(baseUrl: string, target: CanvasDeepLink): st
  * falling back to the current iframe/standalone URL).
  */
 export function resolveShareBaseUrl(): string {
-  if (typeof window === 'undefined') return 'http://localhost:6006/';
+  if (typeof window === 'undefined') return '/';
   try {
     if (window.top && window.top.location.origin === window.location.origin) {
       return window.top.location.href;

@@ -69,7 +69,7 @@ test('stripEmbedAndSpecRecords removes story embeds, spec cards, comments, and d
 test('exportStaticBoardData handles skip, fallback, playwright success, and actionable playwright error', async () => {
   // skip mode returns skipped placeholder without touching board or Playwright
   let called = 0;
-  const skippedRes = await exportStaticBoardData('demo/board.json', 'demo/specs', 'skip', {
+  const skippedRes = await exportStaticBoardData('demo/board', 'demo/specs', 'skip', {
     renderPages: async () => {
       called += 1;
       return {};
@@ -80,7 +80,7 @@ test('exportStaticBoardData handles skip, fallback, playwright success, and acti
   assert.deepEqual(skippedRes.pages, []);
 
   // fallback mode skips Playwright renderer
-  const fallbackRes = await exportStaticBoardData('demo/board.json', 'demo/specs', 'fallback', {
+  const fallbackRes = await exportStaticBoardData('demo/board', 'demo/specs', 'fallback', {
     renderPages: async () => {
       called += 1;
       return {};
@@ -90,7 +90,7 @@ test('exportStaticBoardData handles skip, fallback, playwright success, and acti
   assert.equal(fallbackRes.pages.length, 3);
 
   // default playwright mode merges light + dark SVGs
-  const merged = await exportStaticBoardData('demo/board.json', 'demo/specs', undefined, {
+  const merged = await exportStaticBoardData('demo/board', 'demo/specs', undefined, {
     renderPages: async () => ({
       'page:start-here': { svg: '<svg data-light="1"/>', svgDark: '<svg data-dark="1"/>' },
     }),
@@ -102,7 +102,7 @@ test('exportStaticBoardData handles skip, fallback, playwright success, and acti
   // default playwright mode throws actionable error listing install, fallback, and skip options
   await assert.rejects(
     () =>
-      exportStaticBoardData('demo/board.json', 'demo/specs', undefined, {
+      exportStaticBoardData('demo/board', 'demo/specs', undefined, {
         renderPages: async () => {
           throw new Error('Chromium missing');
         },
@@ -121,9 +121,9 @@ test('exportStaticBoardData handles skip, fallback, playwright success, and acti
   assert.equal(unchanged.pages.length, 3);
 });
 
-test('renderBoardSvgsWithPlaywright exports real light and dark tldraw SVGs for demo/board.json', async () => {
-  const data = boardFileToStaticData('demo/board.json', 'demo/specs');
-  const rendered = await renderBoardSvgsWithPlaywright('demo/board.json', data);
+test('renderBoardSvgsWithPlaywright exports real light and dark tldraw SVGs for demo/board', async () => {
+  const data = boardFileToStaticData('demo/board', 'demo/specs');
+  const rendered = await renderBoardSvgsWithPlaywright('demo/board', data);
   assert.ok(rendered['page:start-here']?.svg?.startsWith('<svg '));
   assert.ok(rendered['page:start-here']?.svgDark?.startsWith('<svg '));
   assert.ok(rendered['page:design-system']?.svg?.startsWith('<svg '));

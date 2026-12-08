@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
 import { b64Vecs } from '@tldraw/tlschema';
+import { loadBoardFromDisk, resolveBoardLayout } from './board-storage.ts';
+import { parseStoryIdFromUrl } from './story-catalog.ts';
 import { readSpecMarkdownFile } from './doc-sync.ts';
 import type {
   StaticBoardData,
@@ -547,26 +547,21 @@ export function boardStoreToStaticData(
           shape.props && typeof shape.props === 'object' ? shape.props : {}
         ) as AnyRecord;
         const urlText = typeof props.url === 'string' ? props.url : '';
-        try {
-          const parsed = new URL(urlText);
-          const storyId = parsed.searchParams.get('id');
-          if (parsed.pathname === '/iframe.html' && storyId && /^[a-z0-9-]+$/.test(storyId)) {
-            const w = typeof props.w === 'number' ? props.w : 1100;
-            const h = typeof props.h === 'number' ? props.h : 760;
-            frames.push({
-              id: String(shape.id),
-              storyId,
-              x: world.x,
-              y: world.y,
-              w,
-              h,
-              rotation: world.rotation,
-            });
-            includeBounds(world.x, world.y - 28, world.x + w, world.y + h);
-            continue;
-          }
-        } catch {
-          // Non-Storybook embed: skip in static build.
+        const storyId = parseStoryIdFromUrl(urlText);
+        if (storyId) {
+          const w = typeof props.w === 'number' ? props.w : 1100;
+          const h = typeof props.h === 'number' ? props.h : 760;
+          frames.push({
+            id: String(shape.id),
+            storyId,
+            x: world.x,
+            y: world.y,
+            w,
+            h,
+            rotation: world.rotation,
+          });
+          includeBounds(world.x, world.y - 28, world.x + w, world.y + h);
+          continue;
         }
         continue;
       }
@@ -655,25 +650,20 @@ export function boardStoreToStaticData(
           });
         } else if (shape.type === 'embed') {
           const urlText = typeof props.url === 'string' ? props.url : '';
-          try {
-            const parsed = new URL(urlText);
-            const storyId = parsed.searchParams.get('id');
-            if (parsed.pathname === '/iframe.html' && storyId && /^[a-z0-9-]+$/.test(storyId)) {
-              const w = typeof props.w === 'number' ? props.w : 1100;
-              const h = typeof props.h === 'number' ? props.h : 760;
-              items.push({
-                id,
-                kind: 'story',
-                label: storyId,
-                storyId,
-                x: world.x,
-                y: world.y,
-                w,
-                h,
-              });
-            }
-          } catch {
-            // Skip non-Storybook embeds.
+          const storyId = parseStoryIdFromUrl(urlText);
+          if (storyId) {
+            const w = typeof props.w === 'number' ? props.w : 1100;
+            const h = typeof props.h === 'number' ? props.h : 760;
+            items.push({
+              id,
+              kind: 'story',
+              label: storyId,
+              storyId,
+              x: world.x,
+              y: world.y,
+              w,
+              h,
+            });
           }
         } else if (shape.type === 'spec') {
           const w = typeof props.w === 'number' ? props.w : 560;
@@ -752,14 +742,13 @@ export function boardStoreToStaticData(
 
 export function boardFileToStaticData(boardPath: string, specsDir?: string): StaticBoardData {
   try {
-    const raw = readFileSync(boardPath, 'utf8');
-    const parsed = JSON.parse(raw) as {
-      formatVersion?: number;
-      document?: { store?: Record<string, unknown> };
-    };
-    if (parsed?.formatVersion === 1 && parsed.document?.store) {
-      const resolvedSpecsDir = specsDir ?? resolve(dirname(boardPath), 'specs');
-      return boardStoreToStaticData(parsed.document.store, resolvedSpecsDir);
+    const loaded = loadBoardFromDisk(boardPath);
+    if (loaded?.document?.store) {
+      const layout = resolveBoardLayout(boardPath, specsDir);
+      return boardStoreToStaticData(
+        loaded.document.store as Record<string, unknown>,
+        layout.specsDir,
+      );
     }
   } catch {
     // Missing or unreadable board file at build time: return empty static data.

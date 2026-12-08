@@ -11,7 +11,7 @@ const config: StorybookConfig = {
     {
       name: '../preset.js',
       options: {
-        boardPath: 'demo/board.json',
+        boardPath: 'demo/board',
         specsDir: 'demo/specs',
         defaultStory: false,
       },

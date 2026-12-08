@@ -2,8 +2,7 @@ import {
   createComment,
   createCommentThread,
   createShapeId,
-  createTLSchema,
-  commentSchemaRecords,
+  PageRecordType,
   toRichText,
   type TLCommentThread,
   type TLPageId,
@@ -12,7 +11,13 @@ import {
   type TLShapeId,
 } from '@tldraw/tlschema';
 import { getIndexAbove, type IndexKey } from '@tldraw/utils';
+import { collectStoreValidationErrors } from './board-storage.ts';
 import { listCommentContexts } from './comment-context.ts';
+import { buildCanvasDeepLink } from './deep-link.ts';
+import { formatCommentWithQuote, slugifySpecFile } from './markdown.ts';
+import { createCanvasTLSchema } from './spec-shape.ts';
+import { parseStoryIdFromUrl, storyEmbedUrl } from './story-catalog.ts';
+import { roomToStoreSnapshot } from './sync-snapshot.ts';
 import type { openCanvasRoom } from './sync-room.ts';
 
 type CanvasRoom = Awaited<ReturnType<typeof openCanvasRoom>>;
@@ -20,6 +25,49 @@ type StoryEntry = { id: string; title: string; name: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteCoord(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1_000_000;
+}
+
+function extractPlainText(props: Record<string, unknown>): string {
+  if (typeof props.text === 'string') return props.text;
+  const rt = props.richText as { content?: unknown[] } | undefined;
+  if (!rt || !Array.isArray(rt.content)) return '';
+  const walk = (nodes: unknown[]): string =>
+    nodes
+      .map((node) => {
+        if (!node || typeof node !== 'object') return '';
+        const n = node as { text?: string; content?: unknown[] };
+        if (typeof n.text === 'string') return n.text;
+        return Array.isArray(n.content) ? walk(n.content) : '';
+      })
+      .join('');
+  return rt.content
+    .map((block) =>
+      block &&
+      typeof block === 'object' &&
+      Array.isArray((block as { content?: unknown[] }).content)
+        ? walk((block as { content: unknown[] }).content)
+        : '',
+    )
+    .filter(Boolean)
+    .join('\n');
+}
+
+function shapeBelongsToPage(
+  shapeId: string,
+  pageId: string,
+  shapesById: Map<string, TLShape>,
+): boolean {
+  let current = shapesById.get(shapeId);
+  const seen = new Set<string>();
+  while (current && current.parentId !== pageId && !seen.has(current.id)) {
+    seen.add(current.id);
+    current = shapesById.get(current.parentId);
+  }
+  return Boolean(current && current.parentId === pageId);
 }
 
 export async function executeCanvasCommand(
@@ -30,47 +78,172 @@ export async function executeCanvasCommand(
   if (!isRecord(input) || typeof input.operation !== 'string') {
     throw new Error('A Canvas operation is required.');
   }
+  const snapshot = room.storage.getSnapshot();
   if (input.operation === 'comments.list') {
-    return listCommentContexts(room.storage.getSnapshot(), stories);
+    return listCommentContexts(snapshot, stories);
   }
-  const records = room.storage.getSnapshot().documents.map(({ state }) => state);
+  if (input.operation === 'board.validate') {
+    const store = roomToStoreSnapshot(snapshot).store as Record<string, unknown>;
+    const errors = collectStoreValidationErrors(store);
+    return { ok: errors.length === 0, recordCount: Object.keys(store).length, errors };
+  }
+  if (input.operation === 'link.build') {
+    const baseUrl =
+      typeof input.baseUrl === 'string' && input.baseUrl.trim()
+        ? input.baseUrl.trim()
+        : '/?path=/story/workspace-canvas--board';
+    const shapeIds = Array.isArray(input.shapeIds)
+      ? input.shapeIds.filter((id): id is string => typeof id === 'string' && Boolean(id.trim()))
+      : typeof input.shapeId === 'string' && input.shapeId.trim()
+        ? [input.shapeId.trim()]
+        : undefined;
+    const url = buildCanvasDeepLink(baseUrl, {
+      pageId: typeof input.pageId === 'string' ? input.pageId : undefined,
+      shapeIds,
+      threadId: typeof input.threadId === 'string' ? input.threadId : undefined,
+    });
+    return { url };
+  }
+
+  const records = snapshot.documents.map(({ state }) => state);
   const shapeRecords = records.filter((record): record is TLShape => record.typeName === 'shape');
+  const shapesById = new Map<string, TLShape>(shapeRecords.map((shape) => [shape.id, shape]));
+
   if (input.operation === 'pages.list') {
     return records.filter((record) => record.typeName === 'page');
+  }
+  if (input.operation === 'page.get') {
+    const page = records.find((record) => record.id === input.pageId && record.typeName === 'page');
+    if (!page) throw new Error('The requested page does not exist.');
+    const pageShapes = shapeRecords
+      .filter((shape) => shapeBelongsToPage(shape.id, page.id, shapesById))
+      .map((shape) => {
+        const props = shape.props as Record<string, unknown>;
+        const storyId =
+          shape.type === 'embed' && typeof props.url === 'string'
+            ? (parseStoryIdFromUrl(props.url) ?? undefined)
+            : undefined;
+        return {
+          id: shape.id,
+          type: shape.type,
+          parentId: shape.parentId,
+          x: shape.x,
+          y: shape.y,
+          ...(typeof props.w === 'number' ? { width: props.w } : {}),
+          ...(typeof props.h === 'number' ? { height: props.h } : {}),
+          ...(typeof props.name === 'string' && props.name ? { name: props.name } : {}),
+          ...(typeof props.title === 'string' && props.title ? { title: props.title } : {}),
+          ...(typeof props.file === 'string' && props.file ? { file: props.file } : {}),
+          ...(storyId ? { storyId } : {}),
+          ...(extractPlainText(props) ? { text: extractPlainText(props) } : {}),
+        };
+      });
+    const pageComments = listCommentContexts(snapshot, stories).filter(
+      (thread) => thread.pageId === page.id,
+    );
+    return { page, shapes: pageShapes, comments: pageComments };
   }
   if (input.operation === 'frames.list') {
     return shapeRecords.flatMap((record) => {
       if (record.type !== 'embed') return [];
-      try {
-        const url = new URL(record.props.url);
-        const story = stories.find((entry) => entry.id === url.searchParams.get('id'));
-        if (url.pathname !== '/iframe.html' || !story) return [];
-        return [
-          {
-            id: record.id,
-            parentId: record.parentId,
-            x: record.x,
-            y: record.y,
-            width: record.props.w,
-            height: record.props.h,
-            story,
-          },
-        ];
-      } catch {
-        return [];
-      }
+      const storyId = parseStoryIdFromUrl(record.props.url);
+      const story = storyId ? stories.find((entry) => entry.id === storyId) : undefined;
+      if (!story) return [];
+      return [
+        {
+          id: record.id,
+          parentId: record.parentId,
+          x: record.x,
+          y: record.y,
+          width: record.props.w,
+          height: record.props.h,
+          story,
+        },
+      ];
     });
   }
+
   if (room.getSaveError()) throw new Error('The Canvas room cannot save changes.');
+  const schema = createCanvasTLSchema();
+
+  if (input.operation === 'page.create') {
+    if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) {
+      throw new Error('Provide a page name of at most 120 characters.');
+    }
+    const pages = records.filter((record) => record.typeName === 'page');
+    const lastIndex = pages
+      .map((p) => (p as unknown as { index: IndexKey }).index)
+      .sort()
+      .at(-1);
+    const page = PageRecordType.create({
+      name: input.name.trim(),
+      index: lastIndex ? getIndexAbove(lastIndex) : ('a1' as IndexKey),
+    });
+    schema.validateRecord(null as never, page, 'initialize', null);
+    room.storage.transaction((transaction) => transaction.set(page.id, page));
+    await room.flush();
+    return { pageId: page.id, name: page.name };
+  }
+
+  if (input.operation === 'page.rename') {
+    const page = records.find((record) => record.id === input.pageId && record.typeName === 'page');
+    if (!page) throw new Error('The requested page does not exist.');
+    if (typeof input.name !== 'string' || !input.name.trim() || input.name.length > 120) {
+      throw new Error('Provide a page name of at most 120 characters.');
+    }
+    const updated = { ...page, name: input.name.trim() } as TLRecord;
+    schema.validateRecord(null as never, updated, 'initialize', null);
+    room.storage.transaction((transaction) => transaction.set(page.id, updated));
+    await room.flush();
+    return { pageId: page.id, name: input.name.trim() };
+  }
+
+  if (input.operation === 'page.delete') {
+    const pages = records.filter((record) => record.typeName === 'page');
+    const page = pages.find((record) => record.id === input.pageId);
+    if (!page) throw new Error('The requested page does not exist.');
+    if (pages.length <= 1) throw new Error('Cannot delete the only page on the Canvas.');
+    const toDelete = new Set<string>([page.id]);
+    for (const shape of shapeRecords) {
+      if (shapeBelongsToPage(shape.id, page.id, shapesById)) toDelete.add(shape.id);
+    }
+    for (const record of records) {
+      if (
+        (record.typeName === 'comment-thread' || record.typeName === 'comment') &&
+        (record as { pageId?: string }).pageId === page.id
+      ) {
+        toDelete.add(record.id);
+      } else if (record.typeName === 'binding') {
+        const b = record as { fromId?: string; toId?: string };
+        if ((b.fromId && toDelete.has(b.fromId)) || (b.toId && toDelete.has(b.toId))) {
+          toDelete.add(record.id);
+        }
+      }
+    }
+    room.storage.transaction((transaction) => {
+      for (const id of toDelete) transaction.delete(id);
+    });
+    await room.flush();
+    return { deletedPageId: page.id, deletedRecords: toDelete.size };
+  }
+
   if (
     input.operation === 'comment.reply' ||
     input.operation === 'comment.resolve' ||
-    input.operation === 'comment.reopen'
+    input.operation === 'comment.reopen' ||
+    input.operation === 'comment.delete'
   ) {
     const thread = records.find(
       (record) => record.id === input.threadId && record.typeName === 'comment-thread',
     ) as unknown as TLCommentThread | undefined;
     if (!thread || thread.isDeleted) throw new Error('The comment thread does not exist.');
+    if (input.operation === 'comment.delete') {
+      const updated = { ...thread, isDeleted: true } as unknown as TLRecord;
+      schema.validateRecord(null as never, updated, 'initialize', null);
+      room.storage.transaction((transaction) => transaction.set(thread.id, updated));
+      await room.flush();
+      return { threadId: thread.id, deleted: true };
+    }
     if (input.operation === 'comment.reply') {
       if (typeof input.text !== 'string' || !input.text.trim() || input.text.length > 10_000) {
         throw new Error('Provide a reply of at most 10,000 characters.');
@@ -81,6 +254,7 @@ export async function executeCanvasCommand(
         authorId: 'canvas-agent',
         body: toRichText(input.text.trim()),
       });
+      schema.validateRecord(null as never, comment as unknown as TLRecord, 'initialize', null);
       room.storage.transaction((transaction) =>
         transaction.set(comment.id, comment as unknown as TLRecord),
       );
@@ -89,24 +263,167 @@ export async function executeCanvasCommand(
     }
     const resolved =
       input.operation === 'comment.resolve' ? { at: Date.now(), by: 'canvas-agent' } : null;
-    room.storage.transaction((transaction) =>
-      transaction.set(thread.id, { ...thread, resolved } as unknown as TLRecord),
-    );
+    const updated = { ...thread, resolved } as unknown as TLRecord;
+    schema.validateRecord(null as never, updated, 'initialize', null);
+    room.storage.transaction((transaction) => transaction.set(thread.id, updated));
     await room.flush();
     return { threadId: thread.id, resolved };
   }
+
+  if (input.operation === 'shape.add') {
+    const page = records.find((record) => record.id === input.pageId && record.typeName === 'page');
+    if (!page || !isFiniteCoord(input.x) || !isFiniteCoord(input.y)) {
+      throw new Error('Provide an existing page and valid coordinates.');
+    }
+    const siblings = shapeRecords.filter((record) => record.parentId === page.id);
+    const lastIndex = siblings
+      .map((shape) => shape.index)
+      .sort()
+      .at(-1);
+    const index = lastIndex ? getIndexAbove(lastIndex) : ('a1' as IndexKey);
+    const kind = input.kind;
+    let created: TLRecord;
+
+    if (kind === 'section') {
+      const w = typeof input.width === 'number' && input.width >= 100 ? input.width : 800;
+      const h = typeof input.height === 'number' && input.height >= 100 ? input.height : 600;
+      created = schema.types.shape.create({
+        id: createShapeId(),
+        type: 'frame',
+        parentId: page.id as TLPageId,
+        index,
+        x: input.x,
+        y: input.y,
+        props: {
+          w,
+          h,
+          name: typeof input.name === 'string' ? input.name.trim() : 'Section',
+          color: typeof input.color === 'string' ? input.color : 'black',
+        },
+      });
+    } else if (kind === 'note') {
+      if (typeof input.text !== 'string' || !input.text.trim()) {
+        throw new Error('Provide note text.');
+      }
+      created = schema.types.shape.create({
+        id: createShapeId(),
+        type: 'note',
+        parentId: page.id as TLPageId,
+        index,
+        x: input.x,
+        y: input.y,
+        props: {
+          color: typeof input.color === 'string' ? input.color : 'yellow',
+          labelColor: 'black',
+          size: 's',
+          font: 'draw',
+          fontSizeAdjustment: 1,
+          align: 'middle',
+          verticalAlign: 'middle',
+          growY: 0,
+          url: '',
+          scale: 1,
+          textLastEditedBy: '',
+          richText: toRichText(input.text.trim()),
+        },
+      });
+    } else if (kind === 'arrow') {
+      const dx = isFiniteCoord(input.dx) ? input.dx : 160;
+      const dy = isFiniteCoord(input.dy) ? input.dy : 0;
+      const color = typeof input.color === 'string' ? input.color : 'blue';
+      created = schema.types.shape.create({
+        id: createShapeId(),
+        type: 'arrow',
+        parentId: page.id as TLPageId,
+        index,
+        x: input.x,
+        y: input.y,
+        props: {
+          kind: 'arc',
+          elbowMidPoint: 0.5,
+          dash: 'draw',
+          size: 'm',
+          fill: 'none',
+          color,
+          labelColor: color,
+          bend: typeof input.bend === 'number' && Number.isFinite(input.bend) ? input.bend : 0,
+          start: { x: 0, y: 0 },
+          end: { x: dx, y: dy },
+          arrowheadStart: 'none',
+          arrowheadEnd: 'arrow',
+          labelPosition: 0.5,
+          font: 'draw',
+          scale: 1,
+          richText: toRichText(typeof input.text === 'string' ? input.text.trim() : ''),
+        },
+      });
+    } else if (kind === 'text') {
+      if (typeof input.text !== 'string' || !input.text.trim()) {
+        throw new Error('Provide text content.');
+      }
+      created = schema.types.shape.create({
+        id: createShapeId(),
+        type: 'text',
+        parentId: page.id as TLPageId,
+        index,
+        x: input.x,
+        y: input.y,
+        props: {
+          color: typeof input.color === 'string' ? input.color : 'black',
+          size: typeof input.size === 'string' ? input.size : 'm',
+          font: 'sans',
+          textAlign: 'start',
+          w: typeof input.width === 'number' && input.width >= 60 ? input.width : 400,
+          scale: 1,
+          autoSize: typeof input.width !== 'number',
+          richText: toRichText(input.text.trim()),
+        },
+      });
+    } else if (kind === 'spec') {
+      const title =
+        typeof input.title === 'string' && input.title.trim()
+          ? input.title.trim()
+          : 'Untitled Spec';
+      const shapeId = createShapeId();
+      const file =
+        typeof input.file === 'string' && input.file.trim()
+          ? input.file.trim()
+          : slugifySpecFile(title, shapeId);
+      const docId = `spec-${shapeId.replace(/^shape:/, '')}`;
+      created = schema.types.shape.create({
+        id: shapeId,
+        type: 'spec' as 'embed',
+        parentId: page.id as TLPageId,
+        index,
+        x: input.x,
+        y: input.y,
+        props: {
+          w: typeof input.width === 'number' && input.width >= 240 ? input.width : 520,
+          h: typeof input.height === 'number' && input.height >= 200 ? input.height : 560,
+          title,
+          markdown: typeof input.markdown === 'string' ? input.markdown : '',
+          docId,
+          file,
+        } as never,
+      });
+    } else {
+      throw new Error('Unsupported shape kind. Use section, note, arrow, text, or spec.');
+    }
+
+    schema.validateRecord(null as never, created, 'initialize', null);
+    room.storage.transaction((transaction) => transaction.set(created.id, created));
+    await room.flush();
+    return { shapeId: created.id, kind };
+  }
+
   if (input.operation === 'frame.add') {
     const page = records.find((record) => record.id === input.pageId && record.typeName === 'page');
     const story = stories.find((entry) => entry.id === input.storyId);
     if (
       !page ||
       !story ||
-      typeof input.x !== 'number' ||
-      typeof input.y !== 'number' ||
-      !Number.isFinite(input.x) ||
-      !Number.isFinite(input.y) ||
-      Math.abs(input.x) > 1_000_000 ||
-      Math.abs(input.y) > 1_000_000 ||
+      !isFiniteCoord(input.x) ||
+      !isFiniteCoord(input.y) ||
       typeof input.width !== 'number' ||
       typeof input.height !== 'number' ||
       !Number.isFinite(input.width) ||
@@ -119,15 +436,24 @@ export async function executeCanvasCommand(
       throw new Error(
         'Provide an existing page and story, valid coordinates and frame dimensions.',
       );
+    if (input.allowDuplicate !== true) {
+      const duplicate = shapeRecords.find(
+        (record) =>
+          record.type === 'embed' &&
+          shapeBelongsToPage(record.id, page.id, shapesById) &&
+          parseStoryIdFromUrl(record.props.url) === story.id,
+      );
+      if (duplicate) {
+        throw new Error(
+          `Story "${story.id}" already exists on this page (${duplicate.id}). Pass allowDuplicate: true to insert another frame.`,
+        );
+      }
+    }
     const siblings = shapeRecords.filter((record) => record.parentId === page.id);
     const lastIndex = siblings
       .map((shape) => shape.index)
       .sort()
       .at(-1);
-    const url = new URL('/iframe.html', 'http://127.0.0.1:6006');
-    url.searchParams.set('id', story.id);
-    url.searchParams.set('viewMode', 'story');
-    const schema = createTLSchema({ records: commentSchemaRecords });
     const frame = schema.types.shape.create({
       id: createShapeId(),
       type: 'embed',
@@ -135,8 +461,9 @@ export async function executeCanvasCommand(
       index: lastIndex ? getIndexAbove(lastIndex) : ('a1' as IndexKey),
       x: input.x,
       y: input.y,
-      props: { url: url.href, w: input.width, h: input.height },
+      props: { url: storyEmbedUrl(story.id), w: input.width, h: input.height },
     });
+    schema.validateRecord(null as never, frame, 'initialize', null);
     room.storage.transaction((transaction) => transaction.set(frame.id, frame));
     await room.flush();
     return { shapeId: frame.id, storyId: story.id };
@@ -144,22 +471,12 @@ export async function executeCanvasCommand(
   if (input.operation === 'frame.update') {
     const frame = shapeRecords.find((record) => record.id === input.shapeId);
     if (!frame || frame.type !== 'embed') throw new Error('The story frame does not exist.');
-    let storyId: string | null = null;
-    try {
-      const url = new URL(frame.props.url);
-      if (url.pathname === '/iframe.html') storyId = url.searchParams.get('id');
-    } catch {
-      throw new Error('The shape is not a Storybook frame.');
-    }
-    if (!stories.some((story) => story.id === storyId))
+    const storyId = parseStoryIdFromUrl(frame.props.url);
+    if (!storyId || !stories.some((story) => story.id === storyId))
       throw new Error('The shape is not a registered Storybook frame.');
     if (
-      typeof input.x !== 'number' ||
-      typeof input.y !== 'number' ||
-      !Number.isFinite(input.x) ||
-      !Number.isFinite(input.y) ||
-      Math.abs(input.x) > 1_000_000 ||
-      Math.abs(input.y) > 1_000_000 ||
+      !isFiniteCoord(input.x) ||
+      !isFiniteCoord(input.y) ||
       typeof input.width !== 'number' ||
       typeof input.height !== 'number' ||
       !Number.isFinite(input.width) ||
@@ -170,14 +487,14 @@ export async function executeCanvasCommand(
       input.height > 10_000
     )
       throw new Error('Provide valid coordinates and frame dimensions.');
-    room.storage.transaction((transaction) =>
-      transaction.set(frame.id, {
-        ...frame,
-        x: input.x as number,
-        y: input.y as number,
-        props: { ...frame.props, w: input.width as number, h: input.height as number },
-      }),
-    );
+    const updated = {
+      ...frame,
+      x: input.x,
+      y: input.y,
+      props: { ...frame.props, w: input.width, h: input.height },
+    };
+    schema.validateRecord(null as never, updated, 'initialize', null);
+    room.storage.transaction((transaction) => transaction.set(frame.id, updated));
     await room.flush();
     return { shapeId: frame.id, storyId };
   }
@@ -200,17 +517,14 @@ export async function executeCanvasCommand(
     throw new Error('Provide a page, shape, comment and normalized position.');
   }
   const page = records.find((record) => record.id === input.pageId && record.typeName === 'page');
-  const shapes = new Map(shapeRecords.map((shape) => [shape.id, shape]));
-  let shape = shapes.get(input.shapeId as TLShapeId);
-  const seen = new Set<string>();
-  while (shape && shape.parentId !== input.pageId && !seen.has(shape.id)) {
-    seen.add(shape.id);
-    shape = shapes.get(shape.parentId as TLShapeId);
-  }
-  if (!page || !shape || shape.parentId !== input.pageId) {
+  if (!page || !shapeBelongsToPage(input.shapeId, input.pageId, shapesById)) {
     throw new Error('The shape must exist on the requested page.');
   }
   const pageId = input.pageId as TLPageId;
+  const bodyText = formatCommentWithQuote(
+    typeof input.quote === 'string' ? input.quote : null,
+    input.text.trim(),
+  );
   const thread = createCommentThread({
     pageId,
     anchor: {
@@ -226,8 +540,10 @@ export async function executeCanvasCommand(
     pageId,
     threadId: thread.id,
     authorId: 'canvas-agent',
-    body: toRichText(input.text.trim()),
+    body: toRichText(bodyText),
   });
+  schema.validateRecord(null as never, thread as unknown as TLRecord, 'initialize', null);
+  schema.validateRecord(null as never, comment as unknown as TLRecord, 'initialize', null);
   room.storage.transaction((transaction) => {
     transaction.set(thread.id, thread as unknown as TLRecord);
     transaction.set(comment.id, comment as unknown as TLRecord);

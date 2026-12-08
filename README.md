@@ -109,7 +109,7 @@ Canvas UI and story labels inherit the font from your Storybook preview styleshe
 
 ## MCP Server
 
-With Storybook running, the included stdio MCP server (`infinite-canvas-mcp`) exposes `canvas_list`, `canvas_comment`, and `canvas_frame`.
+With Storybook running, the included stdio MCP server (`infinite-canvas-mcp`) exposes `canvas_list` (including full-page `view: 'page'`), `canvas_page`, `canvas_frame`, `canvas_annotate` (sections, notes, arrows, text, specs), `canvas_comment` (add with optional `quote`, reply, resolve, reopen, delete), `canvas_link`, and `canvas_validate` (works offline).
 
 The MCP server is a separate process and does not read Storybook addon options. Set `CANVAS_BOARD_PATH` to the **absolute** path of the board used by Storybook, including when `boardPath` is configured there. Example `.vscode/mcp.json`:
 
@@ -146,10 +146,14 @@ pnpm dlx skills add ./node_modules/storybook-addon-infinite-canvas
 
 ```sh
 pnpm exec infinite-canvas help
+pnpm exec infinite-canvas validate [board-path]
 pnpm exec infinite-canvas pages
+pnpm exec infinite-canvas page get <page-id>
 pnpm exec infinite-canvas frames
 pnpm exec infinite-canvas comments
 ```
+
+Boards are stored as a manifest (`board.json`) plus one deterministic JSON file per page (`pages/*.json`) and Markdown specs (`specs/*.md`). Legacy single-file v1 boards are migrated forward automatically on first dev-server start. Runtime `.lock` files are stored in `~/.cache/storybook-addon-infinite-canvas` and never pollute Git.
 
 For a custom board, set `CANVAS_BOARD_PATH` to the same path used by Storybook. The CLI provides commands to insert or resize frames and add, reply to, resolve, or reopen comments; run `help` for arguments. MCP and CLI edits go through the running room and are attributed to `Agent`.
 

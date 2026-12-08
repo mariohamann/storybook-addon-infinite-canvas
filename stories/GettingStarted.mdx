@@ -1,4 +1,5 @@
-import { Markdown, Meta } from '@storybook/addon-docs/blocks';
+import { isValidElement } from 'react';
+import { Markdown, Meta, Source } from '@storybook/addon-docs/blocks';
 import Readme from '../README.md?raw';
 
 <Meta title="Getting Started" />
@@ -27,6 +28,24 @@ import Readme from '../README.md?raw';
               {children}
             </a>
           );
+        },
+      },
+      pre: {
+        component: ({ children }) => {
+          if (isValidElement(children)) {
+            const { className = '', children: codeChildren } = children.props ?? {};
+            const rawLang =
+              typeof className === 'string'
+                ? className.replace(/^(lang|language)-/, '').trim()
+                : '';
+            const langMap = { sh: 'bash', shell: 'bash', ts: 'typescript', js: 'javascript' };
+            const language = langMap[rawLang] ?? (rawLang || 'text');
+            const code = Array.isArray(codeChildren)
+              ? codeChildren.join('')
+              : String(codeChildren ?? '');
+            return <Source code={code.replace(/\n$/, '')} language={language} />;
+          }
+          return <pre>{children}</pre>;
         },
       },
     },

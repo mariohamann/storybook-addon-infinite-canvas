@@ -11,12 +11,11 @@ The canvas opens with floating navigation and collaboration controls (press `⌘
 - Node 22.20+
 - React 19.2+
 - Storybook 11 with `@storybook/react-vite` (Vite 8)
-- `tldraw` 5.7.0
 
 ## Install
 
 ```sh
-pnpm add -D storybook-addon-stories-canvas tldraw@5.7.0
+pnpm add -D storybook-addon-stories-canvas
 ```
 
 ## Configure Storybook

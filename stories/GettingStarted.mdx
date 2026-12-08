@@ -1,0 +1,46 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks';
+
+<Meta title="Getting Started" />
+
+# Stories Canvas
+
+Arrange, annotate, spec, and review live Storybook stories on a collaborative infinite canvas — with Git-backed Markdown specs, threaded comments, CLI, MCP server, and zero-tldraw static builds.
+
+> **Start on the board:** Open **[Demo / Board](./?path=/story/demo--board)** (or jump directly to [Design System](./?path=/story/demo--board&canvasPage=page:design-system) or [Specs & Review](./?path=/story/demo--board&canvasPage=page:specs-review)).
+
+## Install
+
+<Source language="bash" code={`pnpm add -D storybook-addon-stories-canvas tldraw@5.7.0`} />
+
+## Configure Storybook
+
+Add the addon to `.storybook/main.ts`:
+
+<Source
+  language="ts"
+  code={`import type { StorybookConfig } from '@storybook/react-vite';
+
+const config: StorybookConfig = {
+framework: '@storybook/react-vite',
+stories: ['../src/**/*.stories.@(ts|tsx)'],
+addons: ['storybook-addon-stories-canvas'],
+};
+
+export default config;`}
+/>
+
+## Static Builds (`storybook build`)
+
+`storybook build` replaces the tldraw editor with a lightweight read-only viewer (**zero tldraw runtime bundled**):
+
+- **Playwright (default):** Exports exact light & dark tldraw SVGs at build time (no story iframes loaded during export). Requires `playwright` + Chromium.
+- **Fallback (`staticExport: 'fallback'`):** Pure-Node SVG renderer without a browser (approximate fonts, strokes, and wrapping).
+- **Skip (`staticExport: 'skip'`):** Displays a clean read-only placeholder without exporting the board.
+
+## Dogfooded Component Stories
+
+Every story embedded on the Demo canvas is rendered live from the **Components** section in the sidebar:
+
+- **Primitives:** [Buttons](./?path=/story/components-primitives--buttons), [Controls](./?path=/story/components-primitives--controls), [Icons](./?path=/story/components-primitives--icons)
+- **Comments:** [Comment Card](./?path=/story/components-comments--comment-card), [Comments Drawer](./?path=/story/components-comments--comments-drawer)
+- **Collaboration:** [Presence & Spotlight](./?path=/story/components-presence-spotlight--collaborators), [Spec Card](./?path=/story/components-spec-card--default), [Story Picker](./?path=/story/components-story-picker--interactive)

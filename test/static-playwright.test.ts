@@ -87,12 +87,12 @@ test('exportStaticBoardData handles skip, fallback, playwright success, and acti
     },
   });
   assert.equal(called, 0);
-  assert.equal(fallbackRes.pages.length, 2);
+  assert.equal(fallbackRes.pages.length, 3);
 
   // default playwright mode merges light + dark SVGs
   const merged = await exportStaticBoardData('demo/board.json', 'demo/specs', undefined, {
     renderPages: async () => ({
-      'page:design-system': { svg: '<svg data-light="1"/>', svgDark: '<svg data-dark="1"/>' },
+      'page:start-here': { svg: '<svg data-light="1"/>', svgDark: '<svg data-dark="1"/>' },
     }),
   });
   assert.equal(merged.pages[0].svg, '<svg data-light="1"/>');
@@ -118,12 +118,14 @@ test('exportStaticBoardData handles skip, fallback, playwright success, and acti
 
   // applyPlaywrightSvgs leaves unmatched pages untouched
   const unchanged = applyPlaywrightSvgs(fallbackRes, {});
-  assert.equal(unchanged.pages.length, 2);
+  assert.equal(unchanged.pages.length, 3);
 });
 
 test('renderBoardSvgsWithPlaywright exports real light and dark tldraw SVGs for demo/board.json', async () => {
   const data = boardFileToStaticData('demo/board.json', 'demo/specs');
   const rendered = await renderBoardSvgsWithPlaywright('demo/board.json', data);
+  assert.ok(rendered['page:start-here']?.svg?.startsWith('<svg '));
+  assert.ok(rendered['page:start-here']?.svgDark?.startsWith('<svg '));
   assert.ok(rendered['page:design-system']?.svg?.startsWith('<svg '));
   assert.ok(rendered['page:design-system']?.svgDark?.startsWith('<svg '));
   assert.ok(rendered['page:specs-review']?.svg?.startsWith('<svg '));

@@ -315,33 +315,113 @@ export function CanvasRoute() {
     };
   }, [activePage, selectedFrameId, shellComments, stories]);
 
-  function onWheel(event: React.WheelEvent<HTMLDivElement>) {
-    if (event.ctrlKey || event.metaKey) {
+  const zoomAroundClientPoint = useCallback((clientX: number, clientY: number, factor: number) => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const rect = viewport.getBoundingClientRect();
+    const cursorX = clientX - rect.left;
+    const cursorY = clientY - rect.top;
+    setCamera((prev) => {
+      const nextZoom = Math.min(3, Math.max(0.1, prev.zoom * factor));
+      const worldX = (cursorX - prev.x) / prev.zoom;
+      const worldY = (cursorY - prev.y) / prev.zoom;
+      return {
+        zoom: nextZoom,
+        x: cursorX - worldX * nextZoom,
+        y: cursorY - worldY * nextZoom,
+      };
+    });
+  }, []);
+
+  // Native non-passive wheel, Safari trackpad gesture, and 2-finger touch pinch-to-zoom.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return undefined;
+
+    const handleWheel = (event: WheelEvent) => {
       event.preventDefault();
-      const viewport = viewportRef.current;
-      if (!viewport) return;
+      if (event.ctrlKey || event.metaKey) {
+        const modeScale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+        const dy = Math.max(-120, Math.min(120, event.deltaY * modeScale));
+        const sensitivity = event.ctrlKey ? 0.01 : 0.004;
+        zoomAroundClientPoint(event.clientX, event.clientY, Math.exp(-dy * sensitivity));
+      } else {
+        setCamera((prev) => ({
+          ...prev,
+          x: prev.x - event.deltaX,
+          y: prev.y - event.deltaY,
+        }));
+      }
+    };
+
+    let lastGestureScale = 1;
+    const handleGestureStart = (event: Event) => {
+      event.preventDefault();
+      const ge = event as Event & { scale?: number };
+      lastGestureScale = typeof ge.scale === 'number' && ge.scale > 0 ? ge.scale : 1;
+    };
+    const handleGestureChange = (event: Event) => {
+      event.preventDefault();
+      const ge = event as Event & { scale?: number; clientX?: number; clientY?: number };
+      if (typeof ge.scale !== 'number' || ge.scale <= 0) return;
+      const factor = ge.scale / lastGestureScale;
+      lastGestureScale = ge.scale;
       const rect = viewport.getBoundingClientRect();
-      const cursorX = event.clientX - rect.left;
-      const cursorY = event.clientY - rect.top;
-      setCamera((prev) => {
-        const factor = Math.exp(-event.deltaY * 0.0025);
-        const nextZoom = Math.min(2, Math.max(0.1, prev.zoom * factor));
-        const worldX = (cursorX - prev.x) / prev.zoom;
-        const worldY = (cursorY - prev.y) / prev.zoom;
-        return {
-          zoom: nextZoom,
-          x: cursorX - worldX * nextZoom,
-          y: cursorY - worldY * nextZoom,
-        };
-      });
-    } else {
-      setCamera((prev) => ({
-        ...prev,
-        x: prev.x - event.deltaX,
-        y: prev.y - event.deltaY,
-      }));
-    }
-  }
+      const cx = typeof ge.clientX === 'number' ? ge.clientX : rect.left + rect.width / 2;
+      const cy = typeof ge.clientY === 'number' ? ge.clientY : rect.top + rect.height / 2;
+      zoomAroundClientPoint(cx, cy, factor);
+    };
+    const handleGestureEnd = (event: Event) => {
+      event.preventDefault();
+      lastGestureScale = 1;
+    };
+
+    let lastTouchDist = 0;
+    const touchDistance = (touches: TouchList) => {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    };
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 2) {
+        lastTouchDist = touchDistance(event.touches);
+      }
+    };
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length === 2) {
+        event.preventDefault();
+        const dist = touchDistance(event.touches);
+        if (lastTouchDist > 0 && dist > 0) {
+          const cx = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+          const cy = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+          zoomAroundClientPoint(cx, cy, dist / lastTouchDist);
+        }
+        lastTouchDist = dist;
+      }
+    };
+    const handleTouchEnd = () => {
+      lastTouchDist = 0;
+    };
+
+    viewport.addEventListener('wheel', handleWheel, { passive: false });
+    viewport.addEventListener('gesturestart', handleGestureStart, { passive: false });
+    viewport.addEventListener('gesturechange', handleGestureChange, { passive: false });
+    viewport.addEventListener('gestureend', handleGestureEnd, { passive: false });
+    viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
+    viewport.addEventListener('touchmove', handleTouchMove, { passive: false });
+    viewport.addEventListener('touchend', handleTouchEnd, { passive: true });
+    viewport.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    return () => {
+      viewport.removeEventListener('wheel', handleWheel);
+      viewport.removeEventListener('gesturestart', handleGestureStart);
+      viewport.removeEventListener('gesturechange', handleGestureChange);
+      viewport.removeEventListener('gestureend', handleGestureEnd);
+      viewport.removeEventListener('touchstart', handleTouchStart);
+      viewport.removeEventListener('touchmove', handleTouchMove);
+      viewport.removeEventListener('touchend', handleTouchEnd);
+      viewport.removeEventListener('touchcancel', handleTouchEnd);
+    };
+  }, [zoomAroundClientPoint]);
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
@@ -504,7 +584,6 @@ export function CanvasRoute() {
       <div
         ref={viewportRef}
         className="static-canvas-viewport"
-        onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

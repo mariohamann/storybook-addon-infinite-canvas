@@ -315,9 +315,15 @@ test('boardStoreToStaticData renders ellipse, diamond, text, arrow, point/region
 test('committed demo/board.json converts cleanly to multi-page static data with specs and comments', () => {
   const data = boardFileToStaticData('demo/board.json', 'demo/specs');
   assert.equal(data.missingBoard, undefined);
-  assert.equal(data.pages.length, 2);
+  assert.equal(data.pages.length, 3);
 
-  const [designSystem, specsReview] = data.pages;
+  const [startHere, designSystem, specsReview] = data.pages;
+  assert.equal(startHere.id, 'page:start-here');
+  assert.equal(startHere.frames.length, 2);
+  assert.equal(startHere.specs.length, 1);
+  assert.equal(startHere.comments.length, 1);
+  assert.ok(startHere.svg.includes('<svg '));
+
   assert.equal(designSystem.id, 'page:design-system');
   assert.equal(designSystem.frames.length, 5);
   assert.equal(designSystem.specs.length, 1);

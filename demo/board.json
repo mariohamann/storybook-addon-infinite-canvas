@@ -46,19 +46,674 @@
         "id": "document:document",
         "typeName": "document"
       },
+      "page:start-here": {
+        "meta": {},
+        "id": "page:start-here",
+        "name": "Start Here",
+        "index": "a1",
+        "typeName": "page"
+      },
       "page:design-system": {
         "meta": {},
         "id": "page:design-system",
         "name": "Design System",
-        "index": "a1",
+        "index": "a2",
         "typeName": "page"
       },
       "page:specs-review": {
         "meta": {},
         "id": "page:specs-review",
         "name": "Specs & Review",
-        "index": "a2",
+        "index": "a3",
         "typeName": "page"
+      },
+      "shape:hero-title": {
+        "x": 60,
+        "y": 40,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:hero-title",
+        "type": "text",
+        "parentId": "page:start-here",
+        "index": "a1",
+        "props": {
+          "color": "black",
+          "size": "xl",
+          "font": "sans",
+          "textAlign": "start",
+          "w": 500,
+          "scale": 1,
+          "autoSize": true,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Stories Canvas"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:hero-sub": {
+        "x": 60,
+        "y": 104,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:hero-sub",
+        "type": "text",
+        "parentId": "page:start-here",
+        "index": "a2",
+        "props": {
+          "color": "grey",
+          "size": "m",
+          "font": "sans",
+          "textAlign": "start",
+          "w": 860,
+          "scale": 1,
+          "autoSize": false,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Arrange live Storybook stories, write Git-backed Markdown specs, and review with threaded comments — all on one infinite canvas."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:cap-1": {
+        "x": 60,
+        "y": 196,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:cap-1",
+        "type": "geo",
+        "parentId": "page:start-here",
+        "index": "a3",
+        "props": {
+          "geo": "rectangle",
+          "dash": "draw",
+          "url": "",
+          "w": 290,
+          "h": 96,
+          "growY": 0,
+          "scale": 1,
+          "labelColor": "black",
+          "color": "blue",
+          "fill": "semi",
+          "size": "s",
+          "font": "sans",
+          "align": "start",
+          "verticalAlign": "middle",
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Live Story Iframes"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Real interactive components — never stale screenshots."
+                  }
+                ]
+              }
+            ]
+          },
+          "flipX": false,
+          "flipY": false
+        },
+        "typeName": "shape"
+      },
+      "shape:cap-2": {
+        "x": 380,
+        "y": 196,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:cap-2",
+        "type": "geo",
+        "parentId": "page:start-here",
+        "index": "a4",
+        "props": {
+          "geo": "rectangle",
+          "dash": "draw",
+          "url": "",
+          "w": 290,
+          "h": 96,
+          "growY": 0,
+          "scale": 1,
+          "labelColor": "black",
+          "color": "violet",
+          "fill": "semi",
+          "size": "s",
+          "font": "sans",
+          "align": "start",
+          "verticalAlign": "middle",
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Git-Backed Specs"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Collaborative TipTap + Yjs Markdown saved as .md files."
+                  }
+                ]
+              }
+            ]
+          },
+          "flipX": false,
+          "flipY": false
+        },
+        "typeName": "shape"
+      },
+      "shape:cap-3": {
+        "x": 700,
+        "y": 196,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:cap-3",
+        "type": "geo",
+        "parentId": "page:start-here",
+        "index": "a5",
+        "props": {
+          "geo": "rectangle",
+          "dash": "draw",
+          "url": "",
+          "w": 290,
+          "h": 96,
+          "growY": 0,
+          "scale": 1,
+          "labelColor": "black",
+          "color": "green",
+          "fill": "semi",
+          "size": "s",
+          "font": "sans",
+          "align": "start",
+          "verticalAlign": "middle",
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Multiplayer, CLI & MCP"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Comment threads, spotlighting, and AI agent tools."
+                  }
+                ]
+              }
+            ]
+          },
+          "flipX": false,
+          "flipY": false
+        },
+        "typeName": "shape"
+      },
+      "shape:start-buttons": {
+        "x": 240,
+        "y": 450,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:start-buttons",
+        "type": "embed",
+        "parentId": "page:start-here",
+        "index": "a6",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-primitives--buttons&viewMode=story",
+          "w": 420,
+          "h": 280
+        },
+        "typeName": "shape"
+      },
+      "shape:start-controls": {
+        "x": 730,
+        "y": 450,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:start-controls",
+        "type": "embed",
+        "parentId": "page:start-here",
+        "index": "a7",
+        "props": {
+          "url": "http://127.0.0.1:6006/iframe.html?id=components-primitives--controls&viewMode=story",
+          "w": 410,
+          "h": 280
+        },
+        "typeName": "shape"
+      },
+      "shape:start-spec": {
+        "x": 1230,
+        "y": 210,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:start-spec",
+        "type": "spec",
+        "parentId": "page:start-here",
+        "index": "a8",
+        "props": {
+          "w": 500,
+          "h": 560,
+          "title": "Canvas Architecture",
+          "markdown": "## Overview\n\n**Stories Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-stories-canvas'];\n```\n",
+          "docId": "spec-canvas-architecture",
+          "file": "canvas-architecture.md"
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-click-inside": {
+        "x": 80,
+        "y": 590,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-click-inside",
+        "type": "arrow",
+        "parentId": "page:start-here",
+        "index": "a9",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "orange",
+          "labelColor": "orange",
+          "bend": -32,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 145,
+            "y": -20
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Click & hover inside!"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-expand": {
+        "x": 560,
+        "y": 355,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-expand",
+        "type": "arrow",
+        "parentId": "page:start-here",
+        "index": "aA",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "violet",
+          "labelColor": "violet",
+          "bend": 24,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 88,
+            "y": 65
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Expand full-screen"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-try-controls": {
+        "x": 900,
+        "y": 810,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-try-controls",
+        "type": "arrow",
+        "parentId": "page:start-here",
+        "index": "aB",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "green",
+          "labelColor": "green",
+          "bend": 28,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 35,
+            "y": -68
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Try tabs & sliders!"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-spec": {
+        "x": 1040,
+        "y": 250,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-spec",
+        "type": "arrow",
+        "parentId": "page:start-here",
+        "index": "aC",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "blue",
+          "labelColor": "blue",
+          "bend": -18,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 175,
+            "y": 0
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Click header to expand"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:note-switch-pages": {
+        "x": 240,
+        "y": 790,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:note-switch-pages",
+        "type": "note",
+        "parentId": "page:start-here",
+        "index": "aD",
+        "props": {
+          "color": "yellow",
+          "labelColor": "black",
+          "size": "m",
+          "font": "draw",
+          "fontSizeAdjustment": 0,
+          "align": "middle",
+          "verticalAlign": "middle",
+          "growY": 0,
+          "url": "",
+          "scale": 1,
+          "textLastEditedBy": "",
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Switch pages in the top-left menu to explore the full Design System & Specs pages!"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-pages": {
+        "x": 220,
+        "y": 840,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-pages",
+        "type": "arrow",
+        "parentId": "page:start-here",
+        "index": "aE",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "red",
+          "labelColor": "red",
+          "bend": 30,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": -110,
+            "y": -70
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "More pages ↑"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "comment_thread:start-1": {
+        "id": "comment_thread:start-1",
+        "typeName": "comment-thread",
+        "pageId": "page:start-here",
+        "anchor": {
+          "type": "shape",
+          "shapeId": "shape:start-buttons",
+          "x": 0.92,
+          "y": 0.16,
+          "isPrecise": true
+        },
+        "createdBy": "Maria",
+        "createdAt": 1796691035216,
+        "resolved": null,
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:start-1a": {
+        "id": "comment:start-1a",
+        "typeName": "comment",
+        "threadId": "comment_thread:start-1",
+        "pageId": "page:start-here",
+        "authorId": "Maria",
+        "createdAt": 1796690195215,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Click any numbered pin to read anchored threads — in dev mode you can reply, resolve, or ask the Canvas Agent!"
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
+      },
+      "comment:start-1b": {
+        "id": "comment:start-1b",
+        "typeName": "comment",
+        "threadId": "comment_thread:start-1",
+        "pageId": "page:start-here",
+        "authorId": "canvas-agent",
+        "createdAt": 1796690855215,
+        "editedAt": null,
+        "body": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Hi from Canvas Agent! Try zooming with trackpad pinch or expanding this story frame."
+                }
+              ]
+            }
+          ]
+        },
+        "isDeleted": false,
+        "meta": {}
       },
       "shape:sec-primitives": {
         "x": 40,
@@ -75,7 +730,7 @@
           "w": 940,
           "h": 680,
           "name": "UI Kit Primitives",
-          "color": "light-blue"
+          "color": "black"
         },
         "typeName": "shape"
       },
@@ -134,7 +789,7 @@
         "typeName": "shape"
       },
       "shape:note-dogfood": {
-        "x": 520,
+        "x": 540,
         "y": 410,
         "rotation": 0,
         "isLocked": false,
@@ -155,6 +810,7 @@
           "growY": 0,
           "url": "",
           "scale": 1,
+          "textLastEditedBy": "",
           "richText": {
             "type": "doc",
             "content": [
@@ -163,13 +819,12 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Every card here is a live Storybook iframe of our own addon UI kit!"
+                    "text": "Every frame on this board is a live Storybook iframe of our own addon UI kit!"
                   }
                 ]
               }
             ]
-          },
-          "textLastEditedBy": ""
+          }
         },
         "typeName": "shape"
       },
@@ -188,7 +843,7 @@
           "w": 940,
           "h": 360,
           "name": "Collaboration Chrome",
-          "color": "violet"
+          "color": "black"
         },
         "typeName": "shape"
       },
@@ -229,7 +884,7 @@
         "typeName": "shape"
       },
       "shape:spec-arch": {
-        "x": 1080,
+        "x": 1100,
         "y": 80,
         "rotation": 0,
         "isLocked": false,
@@ -243,15 +898,15 @@
           "w": 540,
           "h": 620,
           "title": "Canvas Architecture",
-          "markdown": "## Overview\n\n**Stories Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-stories-canvas']\n```\n",
+          "markdown": "## Overview\n\n**Stories Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-stories-canvas'];\n```\n",
           "docId": "spec-canvas-architecture",
           "file": "canvas-architecture.md"
         },
         "typeName": "shape"
       },
       "shape:arrow-to-spec": {
-        "x": 985,
-        "y": 240,
+        "x": 990,
+        "y": 250,
         "rotation": 0,
         "isLocked": false,
         "opacity": 1,
@@ -267,14 +922,64 @@
           "size": "m",
           "fill": "none",
           "color": "blue",
-          "labelColor": "black",
-          "bend": 0,
+          "labelColor": "blue",
+          "bend": -16,
           "start": {
             "x": 0,
             "y": 0
           },
           "end": {
-            "x": 85,
+            "x": 96,
+            "y": -10
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Architecture spec"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
+      "shape:arrow-picker-hint": {
+        "x": 1020,
+        "y": 960,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-picker-hint",
+        "type": "arrow",
+        "parentId": "page:design-system",
+        "index": "a5",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "violet",
+          "labelColor": "violet",
+          "bend": 20,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": -65,
             "y": 0
           },
           "arrowheadStart": "none",
@@ -290,7 +995,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Spec"
+                    "text": "Click Open Story Picker!"
                   }
                 ]
               }
@@ -311,7 +1016,7 @@
           "isPrecise": true
         },
         "createdBy": "Maria",
-        "createdAt": 1796648701304,
+        "createdAt": 1796691035216,
         "resolved": null,
         "isDeleted": false,
         "meta": {}
@@ -322,7 +1027,7 @@
         "threadId": "comment_thread:demo-1",
         "pageId": "page:design-system",
         "authorId": "Maria",
-        "createdAt": 1796646181304,
+        "createdAt": 1796688515215,
         "editedAt": null,
         "body": {
           "type": "doc",
@@ -347,7 +1052,7 @@
         "threadId": "comment_thread:demo-1",
         "pageId": "page:design-system",
         "authorId": "canvas-agent",
-        "createdAt": 1796647981304,
+        "createdAt": 1796690315215,
         "editedAt": null,
         "body": {
           "type": "doc",
@@ -378,7 +1083,7 @@
           "isPrecise": true
         },
         "createdBy": "Alex",
-        "createdAt": 1796648701305,
+        "createdAt": 1796691035216,
         "resolved": null,
         "isDeleted": false,
         "meta": {}
@@ -389,7 +1094,7 @@
         "threadId": "comment_thread:demo-2",
         "pageId": "page:design-system",
         "authorId": "Alex",
-        "createdAt": 1796643001304,
+        "createdAt": 1796685335215,
         "editedAt": null,
         "body": {
           "type": "doc",
@@ -432,11 +1137,11 @@
           "isPrecise": true
         },
         "createdBy": "Sam",
-        "createdAt": 1796648701305,
+        "createdAt": 1796691035216,
         "resolved": null,
         "isDeleted": false,
         "meta": {},
-        "resolvedAt": 1796646901304,
+        "resolvedAt": 1796689235215,
         "resolvedBy": "Sam"
       },
       "comment:demo-3a": {
@@ -445,7 +1150,7 @@
         "threadId": "comment_thread:demo-3",
         "pageId": "page:design-system",
         "authorId": "Sam",
-        "createdAt": 1796637901304,
+        "createdAt": 1796680235215,
         "editedAt": null,
         "body": {
           "type": "doc",
@@ -479,7 +1184,7 @@
           "w": 860,
           "h": 620,
           "name": "Threaded Review UI",
-          "color": "light-green"
+          "color": "black"
         },
         "typeName": "shape"
       },
@@ -538,7 +1243,7 @@
         "typeName": "shape"
       },
       "shape:spec-review": {
-        "x": 980,
+        "x": 1000,
         "y": 80,
         "rotation": 0,
         "isLocked": false,
@@ -558,6 +1263,56 @@
         },
         "typeName": "shape"
       },
+      "shape:arrow-review-flow": {
+        "x": 910,
+        "y": 320,
+        "rotation": 0,
+        "isLocked": false,
+        "opacity": 1,
+        "meta": {},
+        "id": "shape:arrow-review-flow",
+        "type": "arrow",
+        "parentId": "page:specs-review",
+        "index": "a4",
+        "props": {
+          "kind": "arc",
+          "elbowMidPoint": 0.5,
+          "dash": "draw",
+          "size": "m",
+          "fill": "none",
+          "color": "green",
+          "labelColor": "green",
+          "bend": -14,
+          "start": {
+            "x": 0,
+            "y": 0
+          },
+          "end": {
+            "x": 80,
+            "y": 0
+          },
+          "arrowheadStart": "none",
+          "arrowheadEnd": "arrow",
+          "labelPosition": 0.5,
+          "font": "draw",
+          "scale": 1,
+          "richText": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Linked comments"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "typeName": "shape"
+      },
       "shape:note-expand-tip": {
         "x": 580,
         "y": 780,
@@ -568,7 +1323,7 @@
         "id": "shape:note-expand-tip",
         "type": "note",
         "parentId": "page:specs-review",
-        "index": "a4",
+        "index": "a5",
         "props": {
           "color": "light-green",
           "labelColor": "black",
@@ -580,6 +1335,7 @@
           "growY": 0,
           "url": "",
           "scale": 1,
+          "textLastEditedBy": "",
           "richText": {
             "type": "doc",
             "content": [
@@ -593,8 +1349,7 @@
                 ]
               }
             ]
-          },
-          "textLastEditedBy": ""
+          }
         },
         "typeName": "shape"
       },
@@ -610,7 +1365,7 @@
           "isPrecise": true
         },
         "createdBy": "Maria",
-        "createdAt": 1796648701305,
+        "createdAt": 1796691035216,
         "resolved": null,
         "isDeleted": false,
         "meta": {}
@@ -621,7 +1376,7 @@
         "threadId": "comment_thread:demo-4",
         "pageId": "page:specs-review",
         "authorId": "Maria",
-        "createdAt": 1796647261304,
+        "createdAt": 1796689595215,
         "editedAt": null,
         "body": {
           "type": "doc",
@@ -658,7 +1413,7 @@
         "threadId": "comment_thread:demo-4",
         "pageId": "page:specs-review",
         "authorId": "canvas-agent",
-        "createdAt": 1796648401304,
+        "createdAt": 1796690735215,
         "editedAt": null,
         "body": {
           "type": "doc",

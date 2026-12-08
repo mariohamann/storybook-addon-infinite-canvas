@@ -98,6 +98,7 @@
     "test:coverage": "pnpm run test:coverage:node && pnpm run test:coverage:ui",
     "storybook": "pnpm run build && storybook dev --host 127.0.0.1 --port 6006 --ci",
     "build-storybook": "pnpm run build && storybook build --output-dir storybook-static",
+    "preview-storybook": "pnpm run build-storybook && vite preview --outDir storybook-static --host 127.0.0.1 --port 6006",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test:coverage"
   },
   "peerDependencies": {

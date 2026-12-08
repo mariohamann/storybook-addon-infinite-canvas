@@ -8,20 +8,11 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
-          'Welcome',
           'Demo',
           ['Board'],
+          'Getting Started',
           'Components',
-          [
-            'Buttons',
-            'Controls',
-            'Icons',
-            'Comment Card',
-            'Comments Drawer',
-            'Presence & Spotlight',
-            'Spec Card',
-            'Story Picker',
-          ],
+          ['Primitives', 'Comments', 'Presence & Spotlight', 'Spec Card', 'Story Picker'],
         ],
       },
     },

@@ -50,7 +50,7 @@ test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {
   const originalPath = process.env.CANVAS_BOARD_PATH;
   try {
     for (const useEnvironment of [false, true]) {
-      const optionPath = join(directory, 'option.json');
+      const optionPath = join(directory, 'option-board');
       const environmentPath = join(directory, 'environment.json');
       if (useEnvironment) process.env.CANVAS_BOARD_PATH = environmentPath;
       else delete process.env.CANVAS_BOARD_PATH;
@@ -89,11 +89,8 @@ test('boardPath and CANVAS_BOARD_PATH select the room board', async () => {
         assert.ok(address && typeof address !== 'string');
         const response = await fetch(`http://127.0.0.1:${address.port}/__canvas/status`);
         assert.equal(response.status, 200);
-        assert.equal(
-          JSON.parse(await readFile(useEnvironment ? environmentPath : optionPath, 'utf8'))
-            .formatVersion,
-          2,
-        );
+        const manifestFile = useEnvironment ? environmentPath : join(optionPath, 'board.json');
+        assert.equal(JSON.parse(await readFile(manifestFile, 'utf8')).formatVersion, 2);
       } finally {
         await new Promise<void>((resolve) => server.close(() => resolve()));
       }

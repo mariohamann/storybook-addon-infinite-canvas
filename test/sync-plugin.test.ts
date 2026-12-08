@@ -223,6 +223,15 @@ test('only one Storybook server owns a board and snapshots are read-only', async
         arguments: { boardPath },
       });
       assert.notEqual(validated.isError, true);
+      const { resources } = await client.listResources();
+      assert.ok(resources.some((r) => r.uri === 'canvas://reference'));
+      const refDoc = await client.readResource({ uri: 'canvas://reference' });
+      const firstContent = refDoc.contents[0];
+      assert.ok(
+        firstContent &&
+          'text' in firstContent &&
+          firstContent.text.includes('tldraw.dev/llms-docs.txt'),
+      );
     } finally {
       await transport.close();
     }

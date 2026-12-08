@@ -21,6 +21,7 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
+  staticDirs: [{ from: '../assets', to: '/assets' }],
   core: { disableTelemetry: true },
 };
 

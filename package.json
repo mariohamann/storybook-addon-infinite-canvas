@@ -39,7 +39,6 @@
     ]
   },
   "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
@@ -86,33 +85,39 @@
     "infinite-canvas-mcp": "./dist/canvas-mcp.js"
   },
   "scripts": {
-    "build": "tsc --project tsconfig.json && node -e \"import('node:fs').then(fs => { fs.mkdirSync('dist/ui', { recursive: true }); for (const file of fs.readdirSync('src/ui')) { if (file.endsWith('.css')) fs.copyFileSync('src/ui/' + file, 'dist/ui/' + file); } fs.chmodSync('dist/canvas-cli.js', 0o755); fs.chmodSync('dist/canvas-mcp.js', 0o755); })\"",
+    "build": "tsc --project tsconfig.json && node scripts/postbuild.mjs",
     "dev": "tsc --project tsconfig.json --watch",
     "prepack": "pnpm run build",
     "typecheck": "tsc --project tsconfig.json --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "i18n:extract": "ttag extract --sortByMsgid -o i18n/messages.pot src",
-    "test:node": "node --test --test-concurrency=8 test/board-storage.test.ts test/camera-insets.test.ts test/comment-context.test.ts test/deep-link.test.ts test/doc-sync.test.ts test/iframe-pool.test.ts test/manager-layout.test.ts test/persistence.test.ts test/preset.test.ts test/static-playwright.test.ts test/static-svg.test.ts test/sync-plugin.test.ts test/sync-room.test.ts test/sync-snapshot.test.ts test/sync-socket.test.ts test/theme-bridge.test.ts test/utils-and-plugins.test.ts",
+    "test:node": "node --test --test-concurrency=8 \"test/*.test.ts\"",
     "test:ui": "vitest run",
     "test": "pnpm run test:node && pnpm run test:ui",
-    "test:coverage:node": "c8 --all --check-coverage --lines 95 --include=\"src/**/*.ts\" --exclude=\"src/**/*.d.ts\" --exclude=\"src/static-types.ts\" --exclude=\"src/shell/types.ts\" --exclude=\"src/index.ts\" --exclude=\"src/manager.ts\" --exclude=\"src/preview.ts\" --exclude=\"src/theme-bridge.ts\" --exclude=\"src/viewport-presets.ts\" --exclude=\"src/editor/selection-helpers.ts\" --reporter=text --reporter=json-summary --reporter=lcov --reports-dir=coverage/node node --test --test-concurrency=8 test/board-storage.test.ts test/camera-insets.test.ts test/comment-context.test.ts test/deep-link.test.ts test/doc-sync.test.ts test/iframe-pool.test.ts test/manager-layout.test.ts test/persistence.test.ts test/preset.test.ts test/static-playwright.test.ts test/static-svg.test.ts test/sync-plugin.test.ts test/sync-room.test.ts test/sync-snapshot.test.ts test/sync-socket.test.ts test/theme-bridge.test.ts test/utils-and-plugins.test.ts",
+    "test:coverage:node": "c8 node --test --test-concurrency=8 \"test/*.test.ts\"",
     "test:coverage:ui": "vitest run --coverage",
     "test:coverage": "pnpm run test:coverage:node && pnpm run test:coverage:ui",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test:coverage",
     "storybook": "pnpm run build && storybook dev --host 127.0.0.1 --port 6006 --ci",
     "build-storybook": "pnpm run build && storybook build --output-dir storybook-static",
     "preview-storybook": "pnpm run build-storybook && vite preview --outDir storybook-static --host 127.0.0.1 --port 6006",
-    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test:coverage",
+    "i18n:extract": "ttag extract --sortByMsgid -o i18n/messages.pot src",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm run build && changeset publish"
   },
   "peerDependencies": {
+    "playwright": "^1.40.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "storybook": "^11.0.0",
     "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.30.0",

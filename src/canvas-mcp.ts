@@ -1,13 +1,101 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { requestCanvas, resolveCanvasBoardPath } from './agent-client.ts';
 import { validateBoardAtPath } from './board-storage.ts';
 
-const server = new McpServer({ name: 'infinite-canvas', version: '0.1.0' });
+const currentDir = dirname(fileURLToPath(import.meta.url));
+const referenceDocPath = resolve(
+  currentDir,
+  '../skills/infinite-canvas/references/tldraw-reference.md',
+);
+
+const tldrawColor = z.enum([
+  'black',
+  'grey',
+  'light-violet',
+  'violet',
+  'blue',
+  'light-blue',
+  'yellow',
+  'orange',
+  'green',
+  'light-green',
+  'light-red',
+  'red',
+  'white',
+]);
+const tldrawSize = z.enum(['s', 'm', 'l', 'xl']);
+const tldrawFont = z.enum(['draw', 'sans', 'serif', 'mono']);
+const tldrawFill = z.enum(['none', 'semi', 'solid', 'pattern', 'fill', 'lined-fill']);
+const tldrawDash = z.enum(['draw', 'solid', 'dashed', 'dotted', 'none']);
+const tldrawGeo = z.enum([
+  'rectangle',
+  'ellipse',
+  'triangle',
+  'diamond',
+  'pentagon',
+  'hexagon',
+  'octagon',
+  'star',
+  'rhombus',
+  'rhombus-2',
+  'oval',
+  'trapezoid',
+  'arrow-right',
+  'arrow-left',
+  'arrow-up',
+  'arrow-down',
+  'x-box',
+  'check-box',
+  'cloud',
+  'heart',
+]);
+const tldrawArrowhead = z.enum([
+  'none',
+  'arrow',
+  'triangle',
+  'square',
+  'dot',
+  'pipe',
+  'diamond',
+  'inverted',
+  'bar',
+]);
+
+const server = new McpServer(
+  { name: 'infinite-canvas', version: '0.1.0' },
+  {
+    instructions:
+      'Storybook Infinite Canvas MCP server. Read the canvas://reference resource for tldraw 5.7 shape types, style enums, arrow bindings, commenting schema, and layout tips (prefer unlabeled arrows bound with fromShapeId/toShapeId + autoSize text over labeled short arrows).',
+  },
+);
 const position = { x: z.number(), y: z.number() };
 const size = { width: z.number().positive(), height: z.number().positive() };
+
+server.registerResource(
+  'tldraw-reference',
+  'canvas://reference',
+  {
+    title: 'tldraw 5.7 & Infinite Canvas Reference',
+    description:
+      'Inventory of tldraw default shapes, Infinite Canvas story/spec shapes, style enums, arrow bindings, commenting schema, and official tldraw.dev/llms-docs.txt links.',
+    mimeType: 'text/markdown',
+  },
+  async (uri) => ({
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: 'text/markdown',
+        text: readFileSync(referenceDocPath, 'utf8'),
+      },
+    ],
+  }),
+);
 
 server.registerTool(
   'canvas_list',
@@ -107,9 +195,9 @@ server.registerTool(
   'canvas_annotate',
   {
     description:
-      'Create a schema-validated section, sticky note, arrow, text block, or Markdown spec card on a page.',
+      'Create a schema-validated section, geo shape, sticky note, arrow (optionally bound with fromShapeId/toShapeId), text block, or Markdown spec card on a page.',
     inputSchema: {
-      kind: z.enum(['section', 'note', 'arrow', 'text', 'spec']),
+      kind: z.enum(['section', 'geo', 'note', 'arrow', 'text', 'spec']),
       pageId: z.string(),
       ...position,
       width: z.number().positive().optional(),
@@ -119,8 +207,17 @@ server.registerTool(
       markdown: z.string().optional(),
       file: z.string().optional(),
       text: z.string().optional(),
-      color: z.string().optional(),
-      size: z.string().optional(),
+      color: tldrawColor.optional(),
+      size: tldrawSize.optional(),
+      font: tldrawFont.optional(),
+      fill: tldrawFill.optional(),
+      dash: tldrawDash.optional(),
+      geo: tldrawGeo.optional(),
+      arrowKind: z.enum(['arc', 'elbow']).optional(),
+      arrowheadStart: tldrawArrowhead.optional(),
+      arrowheadEnd: tldrawArrowhead.optional(),
+      fromShapeId: z.string().optional(),
+      toShapeId: z.string().optional(),
       dx: z.number().optional(),
       dy: z.number().optional(),
       bend: z.number().optional(),

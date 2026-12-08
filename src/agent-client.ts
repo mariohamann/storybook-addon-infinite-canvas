@@ -5,7 +5,7 @@ import { agentSocketPath } from './agent-server.ts';
 import { boardLockPath } from './board-storage.ts';
 
 export function resolveCanvasBoardPath() {
-  return resolve(process.env.CANVAS_BOARD_PATH ?? 'boards/infinite-canvas.json');
+  return resolve(process.env.CANVAS_BOARD_PATH ?? 'boards/infinite-canvas');
 }
 
 export async function requestCanvas(command: Record<string, unknown>) {

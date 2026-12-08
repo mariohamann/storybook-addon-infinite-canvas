@@ -1,6 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { InlineConfig, PluginOption } from 'vite';
+import { resolveBoardLayout } from './board-storage.ts';
 import { canvasStaticBuild } from './static-plugin.ts';
 import type { StaticExportMode } from './static-types.ts';
 import { canvasCollaboration } from './sync-plugin.ts';
@@ -128,12 +129,13 @@ export async function viteFinal(
   options: InfiniteCanvasAddonOptions = {},
 ): Promise<InlineConfig> {
   const configuredPath =
-    process.env.CANVAS_BOARD_PATH ?? options.boardPath ?? 'boards/infinite-canvas.json';
+    process.env.CANVAS_BOARD_PATH ?? options.boardPath ?? 'boards/infinite-canvas';
   const resolvedBoardPath = resolve(process.cwd(), configuredPath);
   const configuredSpecsDir = process.env.CANVAS_SPECS_DIR ?? options.specsDir;
-  const resolvedSpecsDir = configuredSpecsDir
-    ? resolve(process.cwd(), configuredSpecsDir)
-    : resolve(dirname(resolvedBoardPath), 'specs');
+  const resolvedSpecsDir = resolveBoardLayout(
+    resolvedBoardPath,
+    configuredSpecsDir ? resolve(process.cwd(), configuredSpecsDir) : undefined,
+  ).specsDir;
   const configuredAllowedOrigins = resolveConfiguredAllowedOrigins(options);
   const derivedAllowedHosts = originPatternsToAllowedHosts(configuredAllowedOrigins);
   const existingAllowedHosts = config.server?.allowedHosts;

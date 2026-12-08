@@ -7,6 +7,42 @@
     "typeName": "page"
   },
   "records": {
+    "binding:arrow-review-flow-end": {
+      "id": "binding:arrow-review-flow-end",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow-review-flow",
+      "toId": "shape:spec-review",
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.02,
+          "y": 0.44
+        },
+        "isExact": false,
+        "isPrecise": true,
+        "snap": "none"
+      },
+      "meta": {}
+    },
+    "binding:arrow-review-flow-start": {
+      "id": "binding:arrow-review-flow-start",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow-review-flow",
+      "toId": "shape:sec-review",
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.98,
+          "y": 0.46
+        },
+        "isExact": false,
+        "isPrecise": true,
+        "snap": "none"
+      },
+      "meta": {}
+    },
     "comment-thread:demo-4": {
       "id": "comment-thread:demo-4",
       "typeName": "comment-thread",
@@ -87,8 +123,8 @@
       "meta": {}
     },
     "shape:arrow-review-flow": {
-      "x": 910,
-      "y": 320,
+      "x": 908,
+      "y": 326,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
@@ -105,13 +141,13 @@
         "fill": "none",
         "color": "green",
         "labelColor": "green",
-        "bend": -14,
+        "bend": -12,
         "start": {
           "x": 0,
           "y": 0
         },
         "end": {
-          "x": 80,
+          "x": 84,
           "y": 0
         },
         "arrowheadStart": "none",
@@ -123,11 +159,50 @@
           "type": "doc",
           "content": [
             {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:label-review-flow": {
+      "x": 914,
+      "y": 266,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:label-review-flow",
+      "type": "text",
+      "parentId": "page:specs-review",
+      "index": "a6",
+      "props": {
+        "color": "green",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "middle",
+        "w": 90,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
               "type": "paragraph",
               "content": [
                 {
                   "type": "text",
-                  "text": "Linked comments"
+                  "text": "Linked"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "comments"
                 }
               ]
             }
@@ -208,7 +283,7 @@
       "index": "a3",
       "props": {
         "w": 540,
-        "h": 560,
+        "h": 700,
         "title": "Review Workflow",
         "markdown": "## Collaborative Review Workflow\n\nDesigners, engineers, and AI agents review real rendered components instead of stale screenshots.\n\n## How Teams & Agents Work Together\n\n1. **Arrange live stories** — insert single stories or multi-viewport responsive rows directly from Storybook's catalog.\n2. **Write linked specs** — open any Spec card into a collaborative TipTap + Yjs Markdown editor backed by `.md` files in Git.\n3. **Comment in context** — pin comments directly on story frames, or highlight text inside a Spec to link a thread on the right rail.\n4. **Automate with CLI & MCP** — AI agents read comments with component context, reply, resolve threads, and arrange layouts via `infinite-canvas` CLI or `infinite-canvas-mcp`.\n\n## Checklist\n\n- [x] Threaded comments with Resolve / Reopen and confirmed Delete\n- [x] Highlighted quoted passages linked to right-rail comment cards\n- [x] Agent badge and MCP/CLI integration for automated review loops\n",
         "docId": "spec-review-workflow",

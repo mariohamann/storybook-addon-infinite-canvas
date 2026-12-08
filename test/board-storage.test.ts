@@ -285,15 +285,28 @@ test('expanded agent commands support page CRUD, annotations, quote comments, du
       height: 800,
       name: 'Buttons',
     })) as { shapeId: string };
-    await executeCanvasCommand(room, stories, {
+    const note = (await executeCanvasCommand(room, stories, {
       operation: 'shape.add',
       kind: 'note',
       pageId: created.pageId,
       x: 40,
       y: 40,
       text: 'Check focus ring',
-    });
-    await executeCanvasCommand(room, stories, {
+    })) as { shapeId: string };
+    const geo = (await executeCanvasCommand(room, stories, {
+      operation: 'shape.add',
+      kind: 'geo',
+      geo: 'rectangle',
+      color: 'blue',
+      fill: 'semi',
+      pageId: created.pageId,
+      x: 260,
+      y: 40,
+      width: 220,
+      height: 120,
+      text: 'Callout box',
+    })) as { shapeId: string };
+    const boundArrow = (await executeCanvasCommand(room, stories, {
       operation: 'shape.add',
       kind: 'arrow',
       pageId: created.pageId,
@@ -301,8 +314,10 @@ test('expanded agent commands support page CRUD, annotations, quote comments, du
       y: 120,
       dx: 180,
       dy: 20,
-      text: 'flows to',
-    });
+      fromShapeId: note.shapeId,
+      toShapeId: geo.shapeId,
+    })) as { shapeId: string; bindingIds?: string[] };
+    assert.equal(boundArrow.bindingIds?.length, 2);
     await executeCanvasCommand(room, stories, {
       operation: 'shape.add',
       kind: 'text',
@@ -375,7 +390,7 @@ test('expanded agent commands support page CRUD, annotations, quote comments, du
       comments: Array<{ threadId: string }>;
     };
     assert.equal(fullPage.page.name, 'Design Review');
-    assert.equal(fullPage.shapes.length, 7);
+    assert.equal(fullPage.shapes.length, 8);
     assert.ok(
       fullPage.shapes.some(
         (s) => s.id === frame.shapeId && s.storyId === 'example-button--primary',

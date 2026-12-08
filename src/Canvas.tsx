@@ -772,24 +772,26 @@ function CanvasWorkspace({
   const applyDeepLinkIfPresent = (editor: Editor) => {
     if (deepLinkAppliedRef.current) return false;
     const link = readCurrentDeepLink();
-    if (!link) return false;
+    if (!link) {
+      // Support native tldraw `?d=` deep links when present.
+      const shareUrl = resolveShareBaseUrl();
+      if (new URL(shareUrl, window.location.origin).searchParams.has('d')) {
+        editor.navigateToDeepLink({ url: shareUrl });
+        deepLinkAppliedRef.current = true;
+        return true;
+      }
+      return false;
+    }
     let handled = false;
     if (link.pageId && editor.getPages().some((page) => page.id === link.pageId)) {
-      editor.setCurrentPage(link.pageId as TLPageId);
+      editor.navigateToDeepLink({ type: 'page', pageId: link.pageId as TLPageId });
       handled = true;
     }
     if (link.shapeIds && link.shapeIds.length > 0) {
       const existing = link.shapeIds.filter((id) => Boolean(editor.getShape(id as TLShapeId)));
       if (existing.length > 0) {
-        const firstShape = editor.getShape(existing[0] as TLShapeId);
-        if (firstShape) {
-          const ancestorPage = editor.getAncestorPageId(firstShape.id);
-          if (ancestorPage && ancestorPage !== editor.getCurrentPageId()) {
-            editor.setCurrentPage(ancestorPage);
-          }
-        }
+        editor.navigateToDeepLink({ type: 'shapes', shapeIds: existing as TLShapeId[] });
         editor.setSelectedShapes(existing as TLShapeId[]);
-        editor.zoomToSelection({ animation: { duration: 0 } });
         handled = true;
       }
     }

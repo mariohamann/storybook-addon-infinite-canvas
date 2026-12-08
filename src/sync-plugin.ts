@@ -1,8 +1,9 @@
 import { once } from 'node:events';
 import { Server as HttpServer } from 'node:http';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { startAgentServer } from './agent-server.ts';
+import { resolveBoardLayout } from './board-storage.ts';
 import {
   DocSyncServer,
   readSpecMarkdownFile,
@@ -32,15 +33,16 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
   const configuredPath =
     typeof options === 'string'
       ? options
-      : (process.env.CANVAS_BOARD_PATH ?? options?.boardPath ?? 'boards/infinite-canvas.json');
+      : (process.env.CANVAS_BOARD_PATH ?? options?.boardPath ?? 'boards/infinite-canvas');
   const boardPath = resolve(process.cwd(), configuredPath);
   const configuredSpecsDir =
     typeof options === 'object'
       ? (process.env.CANVAS_SPECS_DIR ?? options?.specsDir)
       : process.env.CANVAS_SPECS_DIR;
-  const specsDir = configuredSpecsDir
-    ? resolve(process.cwd(), configuredSpecsDir)
-    : resolve(dirname(boardPath), 'specs');
+  const specsDir = resolveBoardLayout(
+    boardPath,
+    configuredSpecsDir ? resolve(process.cwd(), configuredSpecsDir) : undefined,
+  ).specsDir;
   const excludeStoryIds =
     typeof options === 'object' && options?.excludeStoryIds?.length
       ? new Set(options.excludeStoryIds)

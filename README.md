@@ -1,10 +1,21 @@
 # Infinite Canvas
 
-Storybook addon for visually comparing variants of apps, components, and pages on a collaborative [tldraw](https://tldraw.dev/) whiteboard powered by **real, live code**—with a local JSON board, Git-backed Markdown specs, CLI, stdio MCP server, and installable agent skill.
+Bring your Storybook components onto a shared whiteboard — **powered by real, live code**, not stale screenshots.
 
-Place and resize interactive story frames, organize them in sections, sketch ideas, and collaborate live with teammates and AI agents in anchored comment threads.
+Infinite Canvas adds a collaborative [tldraw](https://tldraw.dev/) canvas right inside Storybook. Lay out interactive story variants side by side, sketch ideas, write Markdown specs that live in Git, and review everything together with teammates and AI agents.
 
-The canvas opens with floating navigation and collaboration controls (press `⌘\` / `Ctrl+\` to toggle the Pages sidebar and Comments drawer), and inherits Storybook's active theme tokens and typography automatically.
+**[Try the live demo →](https://mariohamann.github.io/storybook-addon-infinite-canvas/)**
+
+![Infinite Canvas running inside Storybook with live component stories, Markdown specs, sticky notes, and threaded comments](./assets/preview.png)
+
+## Why Infinite Canvas?
+
+- **Real, interactive code on the board** — click buttons, type into inputs, resize frames, and compare responsive states side by side.
+- **Whiteboard meets Git** — boards save as clean, per-page JSON (`board.json` + `pages/*.json`) and Markdown specs (`specs/*.md`), so diffs stay readable and versioned right next to your code.
+- **Built for humans and AI agents** — pin comments directly on stories or highlight text in a spec, then let agents read, reply, resolve, or arrange layouts through the built-in CLI, stdio MCP server, and installable skill.
+- **Fast static builds, zero tldraw bundle** — `storybook build` swaps the editor for a lightweight read-only viewer with crisp build-time SVGs, live story iframes, and working deep links.
+
+Press `⌘\` (`Ctrl+\`) anytime to toggle the Pages sidebar and Comments drawer. Everything automatically picks up your Storybook theme tokens and typography.
 
 ## Requirements
 
@@ -12,15 +23,15 @@ The canvas opens with floating navigation and collaboration controls (press `⌘
 - React 19.2+
 - Storybook 11 with `@storybook/react-vite` (Vite 8)
 
-## Install
+## Quick Start
+
+Install the addon:
 
 ```sh
 pnpm add -D storybook-addon-infinite-canvas
 ```
 
-## Configure Storybook
-
-Register the addon in `.storybook/main.ts`. The preset wires the local collaboration room in dev mode, a static SVG + live-iframe viewer in `storybook build`, embedded pinch-zoom handling, and a default **Workspace → Canvas → Board** story with Controls/Actions/Docs panels hidden:
+Add it to `.storybook/main.ts`:
 
 ```ts
 import type { StorybookConfig } from '@storybook/react-vite';
@@ -34,30 +45,32 @@ const config: StorybookConfig = {
 export default config;
 ```
 
+Start Storybook (`pnpm storybook`) and open **Workspace → Canvas → Board**. Your first board is seeded automatically from your story catalog, while your story files stay untouched.
+
 ### Addon Options
 
-Configure the board path, excluded story IDs, or disable the built-in story directly in `.storybook/main.ts`:
+Customize where boards and specs live, exclude specific stories, or pick your static export mode:
 
 ```ts
 addons: [
   {
     name: 'storybook-addon-infinite-canvas',
     options: {
-      boardPath: 'boards/infinite-canvas.json', // overridden by CANVAS_BOARD_PATH
-      specsDir: 'boards/specs', // Markdown spec files; defaults to <boardDir>/specs, overridden by CANVAS_SPECS_DIR
-      defaultStory: true, // set false when placing CanvasRoute in your own story
-      excludeStoryIds: [], // optional extra story IDs to omit from seeding
-      staticExport: 'playwright', // 'playwright' (default) | 'fallback' | 'skip'; overridden by CANVAS_STATIC_EXPORT
+      boardPath: 'boards/infinite-canvas', // folder with board.json + pages/*.json (env: CANVAS_BOARD_PATH)
+      specsDir: 'boards/infinite-canvas/specs', // Markdown specs folder (env: CANVAS_SPECS_DIR)
+      defaultStory: true, // set false if you render CanvasRoute in your own story
+      excludeStoryIds: [], // extra story IDs to skip when seeding
+      staticExport: 'playwright', // 'playwright' (default) | 'fallback' | 'skip' (env: CANVAS_STATIC_EXPORT)
     },
   },
 ],
 ```
 
-You can also pass `{ boardPath, excludeStoryIds }` when using `canvasCollaboration(...)` directly in `viteFinal`.
+Using `canvasCollaboration(...)` directly in `viteFinal`? You can pass `{ boardPath, excludeStoryIds }` there too.
 
-### Placing Canvas Anywhere in Storybook
+### Put the Canvas Anywhere in Your Sidebar
 
-To place Canvas under your own sidebar location, set `defaultStory: false` in addon options and export a story using `CanvasRoute`, `canvasStoryParameters`, and `canvasStoryTags`:
+Prefer your own sidebar path (like **Overview → Canvas**)? Set `defaultStory: false` and export a story with `CanvasRoute` and `canvasStoryParameters`:
 
 ```tsx
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -74,65 +87,72 @@ export default meta;
 export const Board: StoryObj<typeof meta> = {};
 ```
 
-Tagging the story with `'infinite-canvas'` automatically prevents Canvas from embedding itself regardless of its title or ID, and `canvasStoryParameters` disables the Controls, Actions, and Docs panels.
+The `'infinite-canvas'` tag stops the board from embedding itself, and `canvasStoryParameters` hides the Controls, Actions, and Docs panels so the canvas gets the full stage.
 
-Start Storybook on `127.0.0.1` and open your Canvas story. A new board is seeded from the story catalog. The JSON board stores the arrangement, drawings and comments; your story source files stay where they are.
+### Managing Multiple Boards
 
-The default board is `boards/infinite-canvas.json`. Paths are relative to the Storybook process's working directory, unless absolute. `CANVAS_BOARD_PATH` overrides `boardPath` and the default. For example:
+By default, your board lives at `boards/infinite-canvas` (`board.json` + `pages/*.json` + `specs/*.md`). Point Storybook at another board anytime with `CANVAS_BOARD_PATH`:
 
 ```sh
-CANVAS_BOARD_PATH="$PWD/boards/review.json" pnpm storybook
+CANVAS_BOARD_PATH="$PWD/boards/review" pnpm storybook
 ```
 
-Only one Storybook server may own a board. Do not edit or replace the JSON while its room is running. Use a separate path for tests or parallel Storybook instances. A save error is shown on the canvas; on shutdown, a recovery snapshot is written alongside the board when possible.
+One Storybook dev server owns a board at a time (runtime `.lock` files live in `~/.cache/storybook-addon-infinite-canvas`, so they never clutter Git). While Storybook is running, let the live room handle writes — or stop Storybook first if you want to edit board JSON directly.
 
 ## Static Builds (`storybook build`)
 
-`storybook build` automatically replaces the tldraw editor with a lightweight read-only viewer—**zero tldraw runtime code is bundled into `storybook-static`**:
+When you publish Storybook, Infinite Canvas swaps out the editor for a lightweight read-only viewer — **zero tldraw runtime code ends up in `storybook-static`**:
 
-- Non-embed annotations (sections, drawings, arrows, lines, text, notes, shapes) are exported to crisp light & dark SVGs at build time.
-- Story embeds render as live Storybook `<iframe>`s at their exact board coordinates; Markdown specs render as expandable cards; comment threads appear as clickable read-only pins.
-- Deep links (`?canvasPage=`, `?canvasNode=`, `?canvasThread=`) work in both dev and static builds.
+- Sections, drawings, arrows, notes, and shapes are exported to crisp light & dark SVGs at build time.
+- Story frames stay live Storybook `<iframe>`s at their exact coordinates; Markdown specs open in a clean reader; comment threads stay clickable.
+- Deep links (`?canvasPage=`, `?canvasNode=`, `?canvasThread=`) work identically in dev and static builds.
 
-### Static Export Modes (`staticExport` / `CANVAS_STATIC_EXPORT`)
+Pick how annotations are exported via `staticExport` (or `CANVAS_STATIC_EXPORT`):
 
-- **`'playwright'` (default)**: Uses tldraw's own SVG exporter via headless Chromium for exact fidelity in light & dark mode (zero iframes loaded during export). Requires `playwright` (or `playwright-core`) installed in your project:
+- **`'playwright'` (default):** Uses tldraw's own SVG exporter in headless Chromium for pixel-accurate light & dark SVGs (no story iframes are loaded during export). Needs `playwright` (or `playwright-core`) installed:
   ```sh
   pnpm add -D playwright && pnpm exec playwright install chromium
   ```
-- **`'fallback'`**: Pure-Node SVG renderer with no browser required. Fast for CI without Chromium, but fonts, sketchy strokes, and text wrapping are approximate.
-- **`'skip'`**: Skips board export and displays a clean "Infinite Canvas is not available in this static build" message.
+- **`'fallback'`:** Pure-Node SVG renderer with no browser needed — handy for minimal CI environments (fonts and sketchy strokes are approximate).
+- **`'skip'`:** Skips board export and shows a friendly read-only notice instead.
 
 ## Typography
 
-Canvas UI and story labels inherit the font from your Storybook preview stylesheet. When the preview defines no custom font, Canvas inherits the Storybook manager font automatically.
+Canvas UI and frame labels automatically inherit fonts from your Storybook preview stylesheet — or fall back to Storybook's manager font when none is set.
 
 ## MCP Server
 
-With Storybook running, the included stdio MCP server (`infinite-canvas-mcp`) exposes `canvas_list` (including full-page `view: 'page'`), `canvas_page`, `canvas_frame`, `canvas_annotate` (sections, notes, arrows, text, specs), `canvas_comment` (add with optional `quote`, reply, resolve, reopen, delete), `canvas_link`, and `canvas_validate` (works offline).
+With Storybook running, `infinite-canvas-mcp` lets AI agents inspect and edit your live board:
 
-The MCP server is a separate process and does not read Storybook addon options. Set `CANVAS_BOARD_PATH` to the **absolute** path of the board used by Storybook, including when `boardPath` is configured there. Example `.vscode/mcp.json`:
+- **Read:** `canvas_list` (`pages`, `frames`, `comments`, or full `page` view), `canvas_link`, `canvas_validate` (works offline too), plus the `canvas://reference` resource for tldraw shapes & styles.
+- **Write:** `canvas_page`, `canvas_frame`, `canvas_annotate` (`section`, `note`, `geo`, `arrow` with shape bindings, `text`, `spec`), and `canvas_comment` (with optional `quote` highlights).
+
+Because the MCP server runs as its own process, point `CANVAS_BOARD_PATH` at the **absolute** path of your board whenever it differs from `boards/infinite-canvas`. Example `.vscode/mcp.json`:
 
 ```json
 {
   "servers": {
     "infinite-canvas": {
       "type": "stdio",
-      "command": "node",
-      "args": [
-        "${workspaceFolder}/node_modules/storybook-addon-infinite-canvas/dist/canvas-mcp.js"
-      ],
+      "command": "pnpm",
+      "args": ["exec", "infinite-canvas-mcp"],
       "env": {
-        "CANVAS_BOARD_PATH": "${workspaceFolder}/boards/infinite-canvas.json"
+        "CANVAS_BOARD_PATH": "${workspaceFolder}/boards/infinite-canvas"
       }
     }
   }
 }
 ```
 
+Or add it in Claude Code:
+
+```sh
+claude mcp add infinite-canvas -e CANVAS_BOARD_PATH="$PWD/boards/infinite-canvas" -- pnpm exec infinite-canvas-mcp
+```
+
 ## Agent Skill
 
-Install the included `infinite-canvas` skill using the [Vercel Skills CLI](https://github.com/vercel-labs/skills):
+Teach your coding agent how to work with Infinite Canvas boards using the [Vercel Skills CLI](https://github.com/vercel-labs/skills):
 
 ```sh
 # From GitHub
@@ -144,6 +164,8 @@ pnpm dlx skills add ./node_modules/storybook-addon-infinite-canvas
 
 ## CLI
 
+Prefer the terminal? Every core action is available through `infinite-canvas`:
+
 ```sh
 pnpm exec infinite-canvas help
 pnpm exec infinite-canvas validate [board-path]
@@ -153,22 +175,20 @@ pnpm exec infinite-canvas frames
 pnpm exec infinite-canvas comments
 ```
 
-Boards are stored as a manifest (`board.json`) plus one deterministic JSON file per page (`pages/*.json`) and Markdown specs (`specs/*.md`). Legacy single-file v1 boards are migrated forward automatically on first dev-server start. Runtime `.lock` files are stored in `~/.cache/storybook-addon-infinite-canvas` and never pollute Git.
+Set `CANVAS_BOARD_PATH` to match your Storybook board. Legacy single-file v1 boards migrate forward automatically on first dev-server start. All MCP and CLI edits flow through the running room and show up as `Agent`.
 
-For a custom board, set `CANVAS_BOARD_PATH` to the same path used by Storybook. The CLI provides commands to insert or resize frames and add, reply to, resolve, or reopen comments; run `help` for arguments. MCP and CLI edits go through the running room and are attributed to `Agent`.
+## Live Collaboration, Tunnels & Cloud Dev
 
-## Live Collaboration, Tunnels & Cloud Dev Environments
+Real-time multiplayer (live cursors, spotlighting, TipTap/Yjs Markdown specs, and live agent loops) runs on top of `storybook dev`, while `storybook build` is read-only.
 
-Real-time multiplayer features (live editing, cursors, spotlighting, TipTap/Yjs specs, and live agent review via CLI/MCP) require a running Storybook dev server (`storybook dev`); static builds are read-only.
-
-To collaborate live with teammates and an AI agent together, run Storybook in a cloud dev environment where dev mode stays reachable (such as [Ona](https://ona.com/) or [Amp](https://ampcode.com/)), or expose your local dev server through an authenticated tunnel such as [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/). Pass wildcard origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options to configure Storybook's `core.allowedHosts`, Vite's `server.allowedHosts`, and the Canvas WebSocket origin check:
+Want to jam on a board with teammates and an AI agent at the same time? Run Storybook in a cloud dev environment like [Ona](https://ona.com/) or [Amp](https://ampcode.com/), or share your local server through an authenticated tunnel like [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/). Pass allowed tunnel origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options:
 
 ```sh
 CANVAS_ALLOWED_ORIGIN="https://*.sharedwithexpose.com,https://*.ngrok-free.dev,https://*.ngrok-free.app" pnpm storybook
 ```
 
-Because the collaboration room does not authenticate users itself, always protect exposed dev sessions with tunnel or platform authentication (for example `expose share ... --auth`)—anyone with access can edit the board and linked Markdown spec files. Keep sensitive data out of boards, and review the [tldraw license](https://tldraw.dev/community/license) before redistribution or deployment.
+Because the collaboration room doesn't handle authentication itself, always put exposed dev servers behind tunnel or platform auth (for example `expose share ... --auth`) — anyone with access can edit the board and linked Markdown specs. Keep sensitive data out of boards, and check the [tldraw license](https://tldraw.dev/community/license) before redistributing or deploying.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development, verification and release preparation.
+See [CONTRIBUTING.md](https://github.com/mariohamann/storybook-addon-infinite-canvas/blob/main/CONTRIBUTING.md) for local setup, test gates, and releases.

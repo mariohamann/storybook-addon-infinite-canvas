@@ -1,7 +1,8 @@
 import { b64Vecs } from '@tldraw/tlschema';
 import { loadBoardFromDisk, resolveBoardLayout } from './board-storage.ts';
-import { parseStoryIdFromUrl } from './story-catalog.ts';
 import { readSpecMarkdownFile } from './doc-sync.ts';
+import { richTextToPlainText } from './markdown.ts';
+import { parseStoryIdFromUrl } from './story-catalog.ts';
 import type {
   StaticBoardData,
   StaticBoardPage,
@@ -67,25 +68,10 @@ function getDashArray(dash: unknown, strokeWidth: number): string {
   return '';
 }
 
-function extractRichText(node: unknown): string {
-  if (!node || typeof node !== 'object') return '';
-  const record = node as AnyRecord;
-  if (typeof record.text === 'string') return record.text;
-  if (!Array.isArray(record.content)) return '';
-  return record.content
-    .map((child) => {
-      const text = extractRichText(child);
-      if (child && typeof child === 'object' && (child as AnyRecord).type === 'paragraph') {
-        return `${text}\n`;
-      }
-      return text;
-    })
-    .join('')
-    .replace(/\n$/, '');
-}
-
 function extractShapeText(props: AnyRecord): string {
-  if (props.richText) return extractRichText(props.richText);
+  if (props.richText && typeof props.richText === 'object') {
+    return richTextToPlainText(props.richText);
+  }
   if (typeof props.text === 'string') return props.text;
   return '';
 }
@@ -592,7 +578,10 @@ export function boardStoreToStaticData(
           return {
             id: String(comment.id),
             author: authorId === 'canvas-agent' ? 'Agent' : userName || 'Reviewer',
-            text: extractRichText(comment.body),
+            text:
+              comment.body && typeof comment.body === 'object'
+                ? richTextToPlainText(comment.body)
+                : '',
             createdAt: typeof comment.createdAt === 'number' ? comment.createdAt : 0,
           };
         })

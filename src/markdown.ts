@@ -254,6 +254,30 @@ export function tiptapJsonToMarkdown(doc: unknown): string {
   return serializeBlocks((doc as TipTapJsonNode).content);
 }
 
+/**
+ * Extracts plain text from a tldraw `TLRichText` ProseMirror document without
+ * importing browser UI packages (safe in Node CLI, MCP, and static builds).
+ */
+export function richTextToPlainText(node: unknown): string {
+  if (!node || typeof node !== 'object') return '';
+  const record = node as { text?: unknown; content?: unknown[] };
+  if (typeof record.text === 'string') return record.text;
+  if (!Array.isArray(record.content)) return '';
+  const parts: string[] = [];
+  for (const child of record.content) {
+    const text = richTextToPlainText(child);
+    if (text) parts.push(text);
+  }
+  return parts.join(
+    parts.length > 1 &&
+      record.content.some(
+        (c) => c && typeof c === 'object' && (c as { type?: string }).type === 'paragraph',
+      )
+      ? '\n'
+      : '',
+  );
+}
+
 export function slugifySpecFile(title: string, idSuffix: string): string {
   const base = title
     .toLowerCase()

@@ -1,4 +1,5 @@
 import {
+  createBindingId,
   createComment,
   createCommentThread,
   createShapeId,
@@ -14,7 +15,7 @@ import { getIndexAbove, type IndexKey } from '@tldraw/utils';
 import { collectStoreValidationErrors } from './board-storage.ts';
 import { listCommentContexts } from './comment-context.ts';
 import { buildCanvasDeepLink } from './deep-link.ts';
-import { formatCommentWithQuote, slugifySpecFile } from './markdown.ts';
+import { formatCommentWithQuote, richTextToPlainText, slugifySpecFile } from './markdown.ts';
 import { createCanvasTLSchema } from './spec-shape.ts';
 import { parseStoryIdFromUrl, storyEmbedUrl } from './story-catalog.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
@@ -33,27 +34,10 @@ function isFiniteCoord(value: unknown): value is number {
 
 function extractPlainText(props: Record<string, unknown>): string {
   if (typeof props.text === 'string') return props.text;
-  const rt = props.richText as { content?: unknown[] } | undefined;
-  if (!rt || !Array.isArray(rt.content)) return '';
-  const walk = (nodes: unknown[]): string =>
-    nodes
-      .map((node) => {
-        if (!node || typeof node !== 'object') return '';
-        const n = node as { text?: string; content?: unknown[] };
-        if (typeof n.text === 'string') return n.text;
-        return Array.isArray(n.content) ? walk(n.content) : '';
-      })
-      .join('');
-  return rt.content
-    .map((block) =>
-      block &&
-      typeof block === 'object' &&
-      Array.isArray((block as { content?: unknown[] }).content)
-        ? walk((block as { content: unknown[] }).content)
-        : '',
-    )
-    .filter(Boolean)
-    .join('\n');
+  if (props.richText && typeof props.richText === 'object') {
+    return richTextToPlainText(props.richText);
+  }
+  return '';
 }
 
 function shapeBelongsToPage(
@@ -283,6 +267,7 @@ export async function executeCanvasCommand(
     const index = lastIndex ? getIndexAbove(lastIndex) : ('a1' as IndexKey);
     const kind = input.kind;
     let created: TLRecord;
+    const extraRecords: TLRecord[] = [];
 
     if (kind === 'section') {
       const w = typeof input.width === 'number' && input.width >= 100 ? input.width : 800;
@@ -301,6 +286,36 @@ export async function executeCanvasCommand(
           color: typeof input.color === 'string' ? input.color : 'black',
         },
       });
+    } else if (kind === 'geo') {
+      const w = typeof input.width === 'number' && input.width >= 20 ? input.width : 280;
+      const h = typeof input.height === 'number' && input.height >= 20 ? input.height : 136;
+      created = schema.types.shape.create({
+        id: createShapeId(),
+        type: 'geo',
+        parentId: page.id as TLPageId,
+        index,
+        x: input.x,
+        y: input.y,
+        props: {
+          geo: typeof input.geo === 'string' ? input.geo : 'rectangle',
+          w,
+          h,
+          color: typeof input.color === 'string' ? input.color : 'black',
+          labelColor: 'black',
+          fill: typeof input.fill === 'string' ? input.fill : 'semi',
+          dash: typeof input.dash === 'string' ? input.dash : 'draw',
+          size: typeof input.size === 'string' ? input.size : 's',
+          font: typeof input.font === 'string' ? input.font : 'sans',
+          align: 'start',
+          verticalAlign: 'middle',
+          growY: 0,
+          url: '',
+          scale: 1,
+          flipX: false,
+          flipY: false,
+          richText: toRichText(typeof input.text === 'string' ? input.text.trim() : ''),
+        },
+      });
     } else if (kind === 'note') {
       if (typeof input.text !== 'string' || !input.text.trim()) {
         throw new Error('Provide note text.');
@@ -315,8 +330,8 @@ export async function executeCanvasCommand(
         props: {
           color: typeof input.color === 'string' ? input.color : 'yellow',
           labelColor: 'black',
-          size: 's',
-          font: 'draw',
+          size: typeof input.size === 'string' ? input.size : 's',
+          font: typeof input.font === 'string' ? input.font : 'draw',
           fontSizeAdjustment: 1,
           align: 'middle',
           verticalAlign: 'middle',
@@ -331,32 +346,57 @@ export async function executeCanvasCommand(
       const dx = isFiniteCoord(input.dx) ? input.dx : 160;
       const dy = isFiniteCoord(input.dy) ? input.dy : 0;
       const color = typeof input.color === 'string' ? input.color : 'blue';
+      const arrowId = createShapeId();
       created = schema.types.shape.create({
-        id: createShapeId(),
+        id: arrowId,
         type: 'arrow',
         parentId: page.id as TLPageId,
         index,
         x: input.x,
         y: input.y,
         props: {
-          kind: 'arc',
+          kind: input.arrowKind === 'elbow' ? 'elbow' : 'arc',
           elbowMidPoint: 0.5,
-          dash: 'draw',
-          size: 'm',
-          fill: 'none',
+          dash: typeof input.dash === 'string' ? input.dash : 'draw',
+          size: typeof input.size === 'string' ? input.size : 'm',
+          fill: typeof input.fill === 'string' ? input.fill : 'none',
           color,
           labelColor: color,
           bend: typeof input.bend === 'number' && Number.isFinite(input.bend) ? input.bend : 0,
           start: { x: 0, y: 0 },
           end: { x: dx, y: dy },
-          arrowheadStart: 'none',
-          arrowheadEnd: 'arrow',
+          arrowheadStart: typeof input.arrowheadStart === 'string' ? input.arrowheadStart : 'none',
+          arrowheadEnd: typeof input.arrowheadEnd === 'string' ? input.arrowheadEnd : 'arrow',
           labelPosition: 0.5,
-          font: 'draw',
+          font: typeof input.font === 'string' ? input.font : 'draw',
           scale: 1,
           richText: toRichText(typeof input.text === 'string' ? input.text.trim() : ''),
         },
       });
+      const bindEndpoints: Array<{ terminal: 'start' | 'end'; targetId: unknown }> = [
+        { terminal: 'start', targetId: input.fromShapeId },
+        { terminal: 'end', targetId: input.toShapeId },
+      ];
+      for (const { terminal, targetId } of bindEndpoints) {
+        if (typeof targetId !== 'string' || !targetId.trim()) continue;
+        if (!shapeBelongsToPage(targetId, page.id, shapesById)) {
+          throw new Error(`Binding target "${targetId}" must exist on the requested page.`);
+        }
+        const binding = schema.types.binding.create({
+          id: createBindingId(),
+          type: 'arrow',
+          fromId: arrowId,
+          toId: targetId as TLShapeId,
+          props: {
+            terminal,
+            normalizedAnchor: { x: 0.5, y: 0.5 },
+            isExact: false,
+            isPrecise: false,
+            snap: 'none',
+          },
+        });
+        extraRecords.push(binding);
+      }
     } else if (kind === 'text') {
       if (typeof input.text !== 'string' || !input.text.trim()) {
         throw new Error('Provide text content.');
@@ -371,7 +411,7 @@ export async function executeCanvasCommand(
         props: {
           color: typeof input.color === 'string' ? input.color : 'black',
           size: typeof input.size === 'string' ? input.size : 'm',
-          font: 'sans',
+          font: typeof input.font === 'string' ? input.font : 'sans',
           textAlign: 'start',
           w: typeof input.width === 'number' && input.width >= 60 ? input.width : 400,
           scale: 1,
@@ -407,13 +447,23 @@ export async function executeCanvasCommand(
         } as never,
       });
     } else {
-      throw new Error('Unsupported shape kind. Use section, note, arrow, text, or spec.');
+      throw new Error('Unsupported shape kind. Use section, geo, note, arrow, text, or spec.');
     }
 
     schema.validateRecord(null as never, created, 'initialize', null);
-    room.storage.transaction((transaction) => transaction.set(created.id, created));
+    for (const extra of extraRecords) {
+      schema.validateRecord(null as never, extra, 'initialize', null);
+    }
+    room.storage.transaction((transaction) => {
+      transaction.set(created.id, created);
+      for (const extra of extraRecords) transaction.set(extra.id, extra);
+    });
     await room.flush();
-    return { shapeId: created.id, kind };
+    return {
+      shapeId: created.id,
+      kind,
+      ...(extraRecords.length ? { bindingIds: extraRecords.map((r) => r.id) } : {}),
+    };
   }
 
   if (input.operation === 'frame.add') {

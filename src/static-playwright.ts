@@ -163,7 +163,19 @@ function Harness() {
     onMount(editor) {
       try {
         editor.store.mergeRemoteChanges(() => {
-          editor.store.clear();
+          const existingDocIds = editor.store
+            .allRecords()
+            .filter(
+              (r) =>
+                r.typeName === 'page' ||
+                r.typeName === 'shape' ||
+                r.typeName === 'binding' ||
+                r.typeName === 'asset',
+            )
+            .map((r) => r.id);
+          if (existingDocIds.length > 0) {
+            editor.store.remove(existingDocIds);
+          }
           editor.store.put(records);
         });
         window.__IC_EXPORT_PAGES__ = async (pagesSpec) => {

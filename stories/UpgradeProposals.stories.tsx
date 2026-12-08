@@ -2,11 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 function WaStage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="wa-theme-mellow wa-palette-natural wa-brand-indigo wa-saas-stage">
-      {children}
-    </div>
-  );
+  return <div className="wa-theme-mellow wa-palette-natural wa-saas-stage">{children}</div>;
 }
 
 function VariantATieredCardsView() {
@@ -40,15 +36,15 @@ function VariantATieredCardsView() {
 
   return (
     <WaStage>
-      <div className="wa-stack wa-gap-m" style={{ maxWidth: 820, margin: '0 auto' }}>
-        <div className="wa-split wa-align-items-center" style={{ flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: 22 }}>Upgrade Northstar</h2>
-            <p style={{ margin: '4px 0 0', color: 'var(--wa-color-text-quiet)', fontSize: 13 }}>
+      <div className="wa-stack wa-gap-m" style={{ maxWidth: 860, marginInline: 'auto' }}>
+        <div className="wa-split wa-align-items-center wa-gap-s" style={{ flexWrap: 'wrap' }}>
+          <div className="wa-stack wa-gap-3xs">
+            <h2 className="wa-heading-l">Upgrade Northstar</h2>
+            <p className="wa-body-s wa-quiet">
               Switch or cancel anytime — annual billing saves 20%.
             </p>
           </div>
-          <div className="wa-cluster wa-gap-xs wa-align-items-center">
+          <div className="wa-cluster wa-gap-xs">
             <wa-button-group label="Billing cycle">
               <wa-button
                 size="small"
@@ -73,66 +69,27 @@ function VariantATieredCardsView() {
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-            gap: 14,
-          }}
-        >
+        <div className="wa-grid wa-gap-m" style={{ ['--min-column-size' as string]: '220px' }}>
           {tiers.map((tier) => {
             const isSelected = selected === tier.id;
             return (
-              <wa-card
-                key={tier.id}
-                style={{
-                  border: isSelected
-                    ? '2px solid var(--wa-color-brand-fill-loud)'
-                    : '1px solid var(--wa-color-surface-border)',
-                }}
-              >
+              <wa-card key={tier.id} appearance={isSelected ? 'outlined' : 'filled'}>
                 <div className="wa-stack wa-gap-s">
                   <div className="wa-split wa-align-items-center">
-                    <strong style={{ fontSize: 16 }}>{tier.name}</strong>
+                    <h3 className="wa-heading-s">{tier.name}</h3>
                     {tier.badge ? (
                       <wa-badge variant="brand" pill>
                         {tier.badge}
                       </wa-badge>
                     ) : null}
                   </div>
-                  <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.1 }}>
-                    ${tier.price}
-                    <span
-                      style={{
-                        fontSize: 12,
-                        fontWeight: 400,
-                        color: 'var(--wa-color-text-quiet)',
-                      }}
-                    >
-                      {' '}
-                      / member / mo
-                    </span>
+                  <div className="wa-cluster wa-gap-2xs wa-align-items-baseline">
+                    <span className="wa-heading-xl">${tier.price}</span>
+                    <span className="wa-caption-s">/ member / mo</span>
                   </div>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: 12.5,
-                      color: 'var(--wa-color-text-quiet)',
-                      minHeight: 36,
-                    }}
-                  >
-                    {tier.desc}
-                  </p>
-                  <wa-divider style={{ margin: '2px 0' }} />
-                  <ul
-                    style={{
-                      margin: 0,
-                      paddingLeft: 18,
-                      fontSize: 12.5,
-                      display: 'grid',
-                      gap: 5,
-                    }}
-                  >
+                  <p className="wa-body-s wa-quiet">{tier.desc}</p>
+                  <wa-divider />
+                  <ul className="wa-stack wa-gap-2xs wa-body-s">
                     {tier.features.map((feat) => (
                       <li key={feat}>{feat}</li>
                     ))}
@@ -140,7 +97,6 @@ function VariantATieredCardsView() {
                   <wa-button
                     variant={isSelected ? 'brand' : 'neutral'}
                     appearance={isSelected ? 'accent' : 'outlined'}
-                    style={{ width: '100%', marginTop: 6 }}
                     onClick={() => setSelected(tier.id)}
                   >
                     {isSelected ? `Selected: ${tier.name}` : `Choose ${tier.name}`}
@@ -162,21 +118,19 @@ function VariantBUsageSliderView() {
 
   return (
     <WaStage>
-      <div style={{ maxWidth: 520, margin: '0 auto' }}>
+      <div style={{ maxWidth: 520, marginInline: 'auto' }}>
         <wa-card>
           <div className="wa-stack wa-gap-m">
-            <div className="wa-split wa-align-items-center">
-              <div>
+            <div className="wa-split wa-align-items-center wa-gap-s" style={{ flexWrap: 'wrap' }}>
+              <div className="wa-stack wa-gap-2xs">
                 <wa-badge variant="brand" pill>
                   Flexible Team Plan
                 </wa-badge>
-                <h2 style={{ margin: '6px 0 0', fontSize: 21 }}>Pay only for active members</h2>
+                <h2 className="wa-heading-m">Pay only for active members</h2>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1 }}>${total}</div>
-                <div style={{ fontSize: 12, color: 'var(--wa-color-text-quiet)' }}>
-                  per month (${perMember} / member)
-                </div>
+              <div className="wa-stack wa-gap-3xs" style={{ textAlign: 'end' }}>
+                <span className="wa-heading-xl">${total}</span>
+                <span className="wa-caption-s">per month (${perMember} / member)</span>
               </div>
             </div>
 
@@ -209,9 +163,7 @@ function VariantBUsageSliderView() {
               Clients and guest viewers are always free — you only pay for active team members.
             </wa-callout>
 
-            <wa-button variant="brand" style={{ width: '100%' }}>
-              Start 14-day Pro trial ({members} members)
-            </wa-button>
+            <wa-button variant="brand">Start 14-day Pro trial ({members} members)</wa-button>
           </div>
         </wa-card>
       </div>
@@ -226,73 +178,56 @@ function VariantCSplitSummaryView() {
   return (
     <WaStage>
       <div
-        style={{
-          maxWidth: 660,
-          margin: '0 auto',
-          display: 'grid',
-          gridTemplateColumns: '1.25fr 1fr',
-          gap: 16,
-          alignItems: 'stretch',
-        }}
+        className="wa-grid wa-gap-m"
+        style={{ maxWidth: 680, marginInline: 'auto', ['--min-column-size' as string]: '250px' }}
       >
         <wa-card>
           <div className="wa-stack wa-gap-s">
             <wa-badge variant="success" pill>
               Best for Growing Teams
             </wa-badge>
-            <h2 style={{ margin: 0, fontSize: 21 }}>Upgrade Northstar to Pro</h2>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--wa-color-text-quiet)' }}>
+            <h2 className="wa-heading-m">Upgrade Northstar to Pro</h2>
+            <p className="wa-body-s wa-quiet">
               One clear plan. Keep projects, timelines, and team notes organized in one place.
             </p>
-            <wa-divider style={{ margin: '4px 0' }} />
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, display: 'grid', gap: 6 }}>
+            <wa-divider />
+            <ul className="wa-stack wa-gap-2xs wa-body-s">
               <li>Unlimited projects, docs, and shared calendars</li>
               <li>Unlimited free guest & client viewers</li>
               <li>Two-way Slack, Notion & Google Drive sync</li>
             </ul>
-            <div style={{ marginTop: 6 }}>
-              <wa-checkbox
-                checked={includeAi}
-                onChange={(e) =>
-                  setIncludeAi(Boolean((e.currentTarget as HTMLInputElement).checked))
-                }
-              >
-                <strong>Add AI Summary Assistant</strong> (+$8/member)
-              </wa-checkbox>
-            </div>
+            <wa-checkbox
+              checked={includeAi}
+              onChange={(e) => setIncludeAi(Boolean((e.currentTarget as HTMLInputElement).checked))}
+            >
+              <strong>Add AI Summary Assistant</strong> (+$8/member)
+            </wa-checkbox>
           </div>
         </wa-card>
 
         <wa-card>
-          <div
-            className="wa-stack wa-gap-s"
-            style={{ height: '100%', justifyContent: 'space-between' }}
-          >
+          <div className="wa-stack wa-gap-m">
             <div className="wa-stack wa-gap-xs">
-              <span style={{ fontSize: 12, color: 'var(--wa-color-text-quiet)' }}>
-                Order summary
-              </span>
-              <div style={{ fontSize: 32, fontWeight: 700, lineHeight: 1.1 }}>
-                ${price}
-                <span style={{ fontSize: 13, fontWeight: 400 }}> / member</span>
+              <span className="wa-caption-s">Order summary</span>
+              <div className="wa-cluster wa-gap-2xs wa-align-items-baseline">
+                <span className="wa-heading-xl">${price}</span>
+                <span className="wa-caption-s">/ member</span>
               </div>
-              <wa-divider style={{ margin: '6px 0' }} />
-              <div className="wa-split" style={{ fontSize: 13 }}>
+              <wa-divider />
+              <div className="wa-split wa-body-s">
                 <span>Northstar Pro</span>
                 <span>$24</span>
               </div>
-              <div className="wa-split" style={{ fontSize: 13 }}>
+              <div className="wa-split wa-body-s">
                 <span>AI Summary Assistant</span>
                 <span>{includeAi ? '$8' : '$0'}</span>
               </div>
-              <div className="wa-split" style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>
-                <span>Due today (14-day trial)</span>
-                <span>$0</span>
+              <div className="wa-split wa-body-s">
+                <strong>Due today (14-day trial)</strong>
+                <strong>$0</strong>
               </div>
             </div>
-            <wa-button variant="brand" style={{ width: '100%' }}>
-              Continue to billing →
-            </wa-button>
+            <wa-button variant="brand">Continue to billing →</wa-button>
           </div>
         </wa-card>
       </div>

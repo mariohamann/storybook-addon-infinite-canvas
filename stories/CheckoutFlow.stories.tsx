@@ -2,18 +2,14 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 function WaStage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="wa-theme-mellow wa-palette-natural wa-brand-indigo wa-saas-stage">
-      {children}
-    </div>
-  );
+  return <div className="wa-theme-mellow wa-palette-natural wa-saas-stage">{children}</div>;
 }
 
 function Step1SelectPlanView() {
   const [plan, setPlan] = useState<'pro' | 'business'>('pro');
   return (
     <WaStage>
-      <div style={{ maxWidth: 440, margin: '0 auto' }}>
+      <div style={{ maxWidth: 440, marginInline: 'auto' }}>
         <wa-card>
           <div className="wa-stack wa-gap-m">
             <wa-stepper active="plan" label="Checkout progress">
@@ -22,9 +18,9 @@ function Step1SelectPlanView() {
               <wa-step name="done">Done</wa-step>
             </wa-stepper>
 
-            <div>
-              <h2 style={{ margin: 0, fontSize: 20 }}>Choose your Northstar plan</h2>
-              <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--wa-color-text-quiet)' }}>
+            <div className="wa-stack wa-gap-3xs">
+              <h2 className="wa-heading-m">Choose your Northstar plan</h2>
+              <p className="wa-body-s wa-quiet">
                 Upgrade takes under a minute. No charge until your 14-day trial ends.
               </p>
             </div>
@@ -45,7 +41,7 @@ function Step1SelectPlanView() {
               </wa-radio>
             </wa-radio-group>
 
-            <wa-button variant="brand" style={{ width: '100%' }}>
+            <wa-button variant="brand">
               Continue with {plan === 'pro' ? 'Pro' : 'Business'} →
             </wa-button>
           </div>
@@ -90,7 +86,7 @@ function BillingFormView() {
 
   return (
     <WaStage>
-      <div style={{ maxWidth: 440, margin: '0 auto' }}>
+      <div style={{ maxWidth: 440, marginInline: 'auto' }}>
         <wa-card>
           <form onSubmit={handleSubmit} className="wa-stack wa-gap-s" noValidate>
             <wa-stepper active="billing" label="Checkout progress">
@@ -101,8 +97,8 @@ function BillingFormView() {
               <wa-step name="done">Done</wa-step>
             </wa-stepper>
 
-            <div className="wa-split wa-align-items-center">
-              <h2 style={{ margin: 0, fontSize: 20 }}>Billing details</h2>
+            <div className="wa-split wa-align-items-center wa-gap-xs" style={{ flexWrap: 'wrap' }}>
+              <h2 className="wa-heading-m">Billing details</h2>
               <wa-tag size="small">10 Pro members</wa-tag>
             </div>
 
@@ -144,13 +140,12 @@ function BillingFormView() {
               onInput={(e) => setCompany((e.currentTarget as HTMLInputElement).value)}
             />
 
-            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+            <div className="wa-flank:end wa-align-items-end wa-gap-xs">
               <wa-input
                 data-field="promo"
                 label="Promo code"
                 placeholder="WELCOME20"
                 value={promo}
-                style={{ flex: 1 }}
                 onInput={(e) => setPromo((e.currentTarget as HTMLInputElement).value)}
               />
               <wa-button
@@ -163,31 +158,29 @@ function BillingFormView() {
               </wa-button>
             </div>
 
-            <wa-divider style={{ margin: '4px 0' }} />
+            <wa-divider />
 
-            <div className="wa-split" style={{ fontSize: 13 }}>
+            <div className="wa-split wa-body-s">
               <span>10 members × $24/mo</span>
               <span>${subtotal}/mo</span>
             </div>
             {promoApplied ? (
-              <div
-                className="wa-split"
-                style={{ fontSize: 13, color: 'var(--wa-color-success-text, #15803d)' }}
-              >
+              <div className="wa-split wa-body-s">
                 <span>Promo (WELCOME20)</span>
-                <span>−${discount}/mo</span>
+                <wa-badge variant="success" pill>
+                  −${discount}/mo
+                </wa-badge>
               </div>
             ) : null}
-            <div className="wa-split" style={{ fontSize: 14, fontWeight: 700 }}>
-              <span>Total after trial</span>
-              <span>${total}/mo</span>
+            <div className="wa-split wa-body-s">
+              <strong>Total after trial</strong>
+              <strong>${total}/mo</strong>
             </div>
 
             <wa-button
               data-action="submit-upgrade"
               type="submit"
               variant="brand"
-              style={{ width: '100%', marginTop: 4 }}
               onClick={handleSubmit}
             >
               Complete upgrade
@@ -202,7 +195,7 @@ function BillingFormView() {
 function Step3ConfirmationView() {
   return (
     <WaStage>
-      <div style={{ maxWidth: 440, margin: '0 auto' }}>
+      <div style={{ maxWidth: 440, marginInline: 'auto' }}>
         <wa-card>
           <div className="wa-stack wa-gap-m" style={{ textAlign: 'center' }}>
             <wa-stepper active="done" label="Checkout progress">
@@ -217,9 +210,9 @@ function Step3ConfirmationView() {
               </wa-step>
             </wa-stepper>
 
-            <div>
-              <h2 style={{ margin: 0, fontSize: 22 }}>Welcome to Northstar Pro!</h2>
-              <p style={{ margin: '6px 0 0', fontSize: 13.5, color: 'var(--wa-color-text-quiet)' }}>
+            <div className="wa-stack wa-gap-2xs">
+              <h2 className="wa-heading-l">Welcome to Northstar Pro!</h2>
+              <p className="wa-body-s wa-quiet">
                 10 team seats and unlimited projects are ready for <strong>Acme Studio</strong>.
                 Your 14-day trial runs until Dec 22.
               </p>
@@ -228,7 +221,7 @@ function Step3ConfirmationView() {
               <wa-icon slot="icon" name="circle-check" />
               Receipt & invite links sent to <strong>alex@acme.co</strong>.
             </wa-callout>
-            <div className="wa-cluster wa-gap-xs" style={{ justifyContent: 'center' }}>
+            <div className="wa-cluster wa-gap-xs wa-justify-content-center">
               <wa-button variant="brand">Open Projects</wa-button>
               <wa-button variant="neutral" appearance="outlined">
                 Invite team

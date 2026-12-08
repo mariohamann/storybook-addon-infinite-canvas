@@ -2,25 +2,19 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 function WaStage({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="wa-theme-mellow wa-palette-natural wa-brand-indigo wa-saas-stage">
-      {children}
-    </div>
-  );
+  return <div className="wa-theme-mellow wa-palette-natural wa-saas-stage">{children}</div>;
 }
 
 function ButtonsAndBadgesView() {
   const [clicks, setClicks] = useState(0);
   return (
     <WaStage>
-      <div className="wa-stack wa-gap-m" style={{ maxWidth: 480, margin: '0 auto' }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 17 }}>Buttons</h3>
-          <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--wa-color-text-quiet)' }}>
-            Primary brand, outlined neutral, and status actions.
-          </p>
+      <div className="wa-stack wa-gap-m" style={{ maxWidth: 480, marginInline: 'auto' }}>
+        <div className="wa-stack wa-gap-3xs">
+          <h3 className="wa-heading-s">Buttons</h3>
+          <p className="wa-body-s wa-quiet">Primary brand, outlined neutral, and status actions.</p>
         </div>
-        <div className="wa-cluster wa-gap-xs" style={{ flexWrap: 'wrap' }}>
+        <div className="wa-cluster wa-gap-xs">
           <wa-button variant="brand" onClick={() => setClicks((c) => c + 1)}>
             Primary{clicks > 0 ? ` (${clicks})` : ''}
           </wa-button>
@@ -33,15 +27,15 @@ function ButtonsAndBadgesView() {
           </wa-button>
         </div>
 
-        <wa-divider style={{ margin: '2px 0' }} />
+        <wa-divider />
 
-        <div>
-          <h3 style={{ margin: 0, fontSize: 17 }}>Status Badges</h3>
-          <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--wa-color-text-quiet)' }}>
+        <div className="wa-stack wa-gap-3xs">
+          <h3 className="wa-heading-s">Status Badges</h3>
+          <p className="wa-body-s wa-quiet">
             Used for plan highlights, step indicators, and project status.
           </p>
         </div>
-        <div className="wa-cluster wa-gap-xs" style={{ flexWrap: 'wrap' }}>
+        <div className="wa-cluster wa-gap-xs">
           <wa-badge variant="brand" pill>
             Most Popular
           </wa-badge>
@@ -70,7 +64,7 @@ function FormsAndControlsView() {
 
   return (
     <WaStage>
-      <div className="wa-stack wa-gap-m" style={{ maxWidth: 440, margin: '0 auto' }}>
+      <div className="wa-stack wa-gap-m" style={{ maxWidth: 440, marginInline: 'auto' }}>
         <wa-input
           label="Work email"
           type="email"
@@ -105,7 +99,7 @@ function FormsAndControlsView() {
 function CalloutsAndCardsView() {
   return (
     <WaStage>
-      <div className="wa-stack wa-gap-s" style={{ maxWidth: 460, margin: '0 auto' }}>
+      <div className="wa-stack wa-gap-s" style={{ maxWidth: 460, marginInline: 'auto' }}>
         <wa-callout variant="brand">
           <wa-icon slot="icon" name="circle-info" variant="regular" />
           <strong>Good to know:</strong> Clients and guest viewers are always free on every plan.
@@ -119,12 +113,10 @@ function CalloutsAndCardsView() {
           <strong>Check input:</strong> Enter a valid work email and company name to continue.
         </wa-callout>
         <wa-card>
-          <div className="wa-split wa-align-items-center">
-            <div>
+          <div className="wa-split wa-align-items-center wa-gap-xs" style={{ flexWrap: 'wrap' }}>
+            <div className="wa-stack wa-gap-3xs">
               <strong>Q4 Website Redesign</strong>
-              <div style={{ fontSize: 12, color: 'var(--wa-color-text-quiet)' }}>
-                12 members · Updated 5m ago
-              </div>
+              <span className="wa-caption-s">12 members · Updated 5m ago</span>
             </div>
             <wa-badge variant="success" pill>
               On Track

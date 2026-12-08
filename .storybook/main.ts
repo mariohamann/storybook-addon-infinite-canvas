@@ -2,6 +2,7 @@ import type { StorybookConfig } from '@storybook/react-vite';
 
 const config: StorybookConfig = {
   stories: [
+    '../stories/GettingStarted.mdx',
     '../stories/Demo.stories.tsx',
     '../stories/**/*.mdx',
     '../stories/**/*.stories.@(ts|tsx)',

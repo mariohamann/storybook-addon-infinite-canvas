@@ -102,12 +102,7 @@ export function CanvasRoute() {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 0.5 });
   const deepLinkAppliedRef = useRef(false);
-  const dragRef = useRef<{
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-  } | null>(null);
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
 
   const activePage = pages.find((page) => page.id === activePageId) ?? pages[0];
 
@@ -362,6 +357,9 @@ export function CanvasRoute() {
     };
     const handleGestureChange = (event: Event) => {
       event.preventDefault();
+      // On iOS Safari, 2-finger touch pinch fires both Pointer Events and Gesture Events.
+      // Let the unified multi-pointer handler own touch pinch so we never double-zoom.
+      if (activePointersRef.current.size >= 2) return;
       const ge = event as Event & { scale?: number; clientX?: number; clientY?: number };
       if (typeof ge.scale !== 'number' || ge.scale <= 0) return;
       const factor = ge.scale / lastGestureScale;
@@ -376,78 +374,88 @@ export function CanvasRoute() {
       lastGestureScale = 1;
     };
 
-    let lastTouchDist = 0;
-    const touchDistance = (touches: TouchList) => {
-      const dx = touches[0].clientX - touches[1].clientX;
-      const dy = touches[0].clientY - touches[1].clientY;
-      return Math.hypot(dx, dy);
-    };
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length === 2) {
-        lastTouchDist = touchDistance(event.touches);
-      }
-    };
-    const handleTouchMove = (event: TouchEvent) => {
-      if (event.touches.length === 2) {
-        event.preventDefault();
-        const dist = touchDistance(event.touches);
-        if (lastTouchDist > 0 && dist > 0) {
-          const cx = (event.touches[0].clientX + event.touches[1].clientX) / 2;
-          const cy = (event.touches[0].clientY + event.touches[1].clientY) / 2;
-          zoomAroundClientPoint(cx, cy, dist / lastTouchDist);
-        }
-        lastTouchDist = dist;
-      }
-    };
-    const handleTouchEnd = () => {
-      lastTouchDist = 0;
-    };
-
     viewport.addEventListener('wheel', handleWheel, { passive: false });
     viewport.addEventListener('gesturestart', handleGestureStart, { passive: false });
     viewport.addEventListener('gesturechange', handleGestureChange, { passive: false });
     viewport.addEventListener('gestureend', handleGestureEnd, { passive: false });
-    viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
-    viewport.addEventListener('touchmove', handleTouchMove, { passive: false });
-    viewport.addEventListener('touchend', handleTouchEnd, { passive: true });
-    viewport.addEventListener('touchcancel', handleTouchEnd, { passive: true });
     return () => {
       viewport.removeEventListener('wheel', handleWheel);
       viewport.removeEventListener('gesturestart', handleGestureStart);
       viewport.removeEventListener('gesturechange', handleGestureChange);
       viewport.removeEventListener('gestureend', handleGestureEnd);
-      viewport.removeEventListener('touchstart', handleTouchStart);
-      viewport.removeEventListener('touchmove', handleTouchMove);
-      viewport.removeEventListener('touchend', handleTouchEnd);
-      viewport.removeEventListener('touchcancel', handleTouchEnd);
     };
   }, [zoomAroundClientPoint]);
 
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     const target = event.target as HTMLElement;
     if (target.closest('button, select, a, .static-canvas-popover')) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = {
-      startX: event.clientX,
-      startY: event.clientY,
-      originX: camera.x,
-      originY: camera.y,
-    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Some synthetic or cancelled pointers cannot be captured.
+    }
+    activePointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
   }
 
   function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (!dragRef.current) return;
-    setCamera((prev) => ({
-      ...prev,
-      x: dragRef.current!.originX + (event.clientX - dragRef.current!.startX),
-      y: dragRef.current!.originY + (event.clientY - dragRef.current!.startY),
-    }));
+    const pointers = activePointersRef.current;
+    const prevPoint = pointers.get(event.pointerId);
+    if (!prevPoint) return;
+
+    if (pointers.size === 1) {
+      const dx = event.clientX - prevPoint.x;
+      const dy = event.clientY - prevPoint.y;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (dx === 0 && dy === 0) return;
+      setCamera((prev) => ({
+        ...prev,
+        x: prev.x + dx,
+        y: prev.y + dy,
+      }));
+      return;
+    }
+
+    if (pointers.size === 2) {
+      const [p1, p2] = Array.from(pointers.values());
+      const prevMidX = (p1.x + p2.x) / 2;
+      const prevMidY = (p1.y + p2.y) / 2;
+      const prevDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      const [n1, n2] = Array.from(pointers.values());
+      const nextMidX = (n1.x + n2.x) / 2;
+      const nextMidY = (n1.y + n2.y) / 2;
+      const nextDist = Math.hypot(n1.x - n2.x, n1.y - n2.y);
+
+      const viewport = viewportRef.current;
+      if (!viewport || prevDist <= 0 || nextDist <= 0) return;
+      const rect = viewport.getBoundingClientRect();
+      const factor = nextDist / prevDist;
+      const prevRelX = prevMidX - rect.left;
+      const prevRelY = prevMidY - rect.top;
+      const nextRelX = nextMidX - rect.left;
+      const nextRelY = nextMidY - rect.top;
+
+      setCamera((prev) => {
+        const nextZoom = Math.min(3, Math.max(0.1, prev.zoom * factor));
+        const worldX = (prevRelX - prev.x) / prev.zoom;
+        const worldY = (prevRelY - prev.y) / prev.zoom;
+        return {
+          zoom: nextZoom,
+          x: nextRelX - worldX * nextZoom,
+          y: nextRelY - worldY * nextZoom,
+        };
+      });
+      return;
+    }
+
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   }
 
   function onPointerUp(event: React.PointerEvent<HTMLDivElement>) {
-    if (!dragRef.current) return;
-    dragRef.current = null;
+    activePointersRef.current.delete(event.pointerId);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -584,6 +592,7 @@ export function CanvasRoute() {
       <div
         ref={viewportRef}
         className="static-canvas-viewport"
+        style={{ touchAction: 'none' }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -833,6 +842,9 @@ export function CanvasRoute() {
           position: fixed;
           inset: 0;
           display: flex;
+          touch-action: none;
+          user-select: none;
+          -webkit-user-select: none;
           flex-direction: column;
           background: var(--ic-bg);
           color: var(--ic-text);

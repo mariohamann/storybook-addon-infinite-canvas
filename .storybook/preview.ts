@@ -6,9 +6,9 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
+          'Getting Started',
           'Demo',
           ['Board', 'Upgrade Proposals', 'Checkout Flow', 'Design System'],
-          'Getting Started',
         ],
       },
     },

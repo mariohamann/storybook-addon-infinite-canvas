@@ -4,9 +4,56 @@ Bring your Storybook components onto a shared whiteboard — **powered by real, 
 
 Infinite Canvas adds a collaborative [tldraw](https://tldraw.dev/) canvas right inside Storybook. Lay out interactive story variants side by side, sketch ideas, write Markdown specs that live in Git, and review everything together with teammates and AI agents.
 
-**[Try the live demo →](https://storybook-infinite-canvas.mariohamann.com/)**
+**[Open the interactive demo board →](https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board)**
 
 ![Infinite Canvas running inside Storybook with live component stories, Markdown specs, sticky notes, and threaded comments](./assets/preview.png)
+
+## Live Examples
+
+Jump straight into any example workspace on the demo board — every screen is a live, interactive Storybook story:
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:compare-variants">
+        <img src="./assets/demo-compare.png" alt="Compare live UI proposals side by side" />
+      </a>
+      <br />
+      <strong><a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:compare-variants">02 · Compare Variants →</a></strong>
+      <br />
+      Test 3 live pricing proposals side by side and capture a team decision.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:map-user-flows">
+        <img src="./assets/demo-flows.png" alt="Map multi-step user flows with live edge states" />
+      </a>
+      <br />
+      <strong><a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:map-user-flows">03 · Map User Flows →</a></strong>
+      <br />
+      Connect happy-path screens with live validation error and promo states.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:research-to-spec">
+        <img src="./assets/demo-research.png" alt="Turn user research into a Git-backed Markdown spec" />
+      </a>
+      <br />
+      <strong><a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:research-to-spec">04 · Research to Spec →</a></strong>
+      <br />
+      Cluster customer quotes and team ideas next to a living Markdown PRD.
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:design-system">
+        <img src="./assets/demo-design-system.png" alt="Review a live component kit in one spatial view" />
+      </a>
+      <br />
+      <strong><a href="https://storybook-infinite-canvas.mariohamann.com/?path=/story/demo--board&canvasPage=page:design-system">05 · Design System →</a></strong>
+      <br />
+      Inspect live UI building blocks, theme notes, and design feedback together.
+    </td>
+  </tr>
+</table>
 
 ## Why Infinite Canvas?
 

@@ -149,7 +149,6 @@ export async function viteFinal(
           ]
         : existingAllowedHosts;
   const existingDedupe = config.resolve?.dedupe ?? [];
-  const existingOptimizeInclude = config.optimizeDeps?.include ?? [];
   const existingAllow = config.server?.fs?.allow ?? [process.cwd()];
   const plugins: PluginOption[] = [...(config.plugins ?? [])];
   if (!hasPlugin(plugins, 'infinite-canvas-collaboration')) {
@@ -170,22 +169,6 @@ export async function viteFinal(
     resolve: {
       ...config.resolve,
       dedupe: [...new Set([...existingDedupe, ...dedupePackages])],
-    },
-    optimizeDeps: {
-      ...config.optimizeDeps,
-      include: [
-        ...new Set([
-          ...existingOptimizeInclude,
-          'prosemirror-model',
-          'prosemirror-state',
-          'prosemirror-transform',
-          'prosemirror-view',
-          '@tiptap/pm/view',
-          '@tiptap/pm/state',
-          '@tiptap/pm/model',
-          '@tiptap/y-tiptap',
-        ]),
-      ],
     },
     server: {
       ...config.server,

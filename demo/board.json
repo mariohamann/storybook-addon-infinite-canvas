@@ -572,9 +572,9 @@
         "props": {
           "color": "yellow",
           "labelColor": "black",
-          "size": "m",
+          "size": "s",
           "font": "draw",
-          "fontSizeAdjustment": 0,
+          "fontSizeAdjustment": 1,
           "align": "middle",
           "verticalAlign": "middle",
           "growY": 0,
@@ -599,8 +599,8 @@
         "typeName": "shape"
       },
       "shape:arrow-pages": {
-        "x": 220,
-        "y": 840,
+        "x": 225,
+        "y": 850,
         "rotation": 0,
         "isLocked": false,
         "opacity": 1,
@@ -617,14 +617,14 @@
           "fill": "none",
           "color": "red",
           "labelColor": "red",
-          "bend": 30,
+          "bend": 42,
           "start": {
             "x": 0,
             "y": 0
           },
           "end": {
-            "x": -110,
-            "y": -70
+            "x": -165,
+            "y": -120
           },
           "arrowheadStart": "none",
           "arrowheadEnd": "arrow",
@@ -639,7 +639,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "More pages ↑"
+                    "text": "Switch pages"
                   }
                 ]
               }
@@ -802,9 +802,9 @@
         "props": {
           "color": "yellow",
           "labelColor": "black",
-          "size": "m",
+          "size": "s",
           "font": "draw",
-          "fontSizeAdjustment": 0,
+          "fontSizeAdjustment": 1,
           "align": "middle",
           "verticalAlign": "middle",
           "growY": 0,
@@ -1327,9 +1327,9 @@
         "props": {
           "color": "light-green",
           "labelColor": "black",
-          "size": "m",
+          "size": "s",
           "font": "draw",
-          "fontSizeAdjustment": 0,
+          "fontSizeAdjustment": 1,
           "align": "middle",
           "verticalAlign": "middle",
           "growY": 0,

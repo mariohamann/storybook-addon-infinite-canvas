@@ -157,12 +157,15 @@ When you publish Storybook, Infinite Canvas swaps out the editor for a lightweig
 
 Pick how annotations are exported via `staticExport` (or `CANVAS_STATIC_EXPORT`):
 
-- **`'playwright'` (default):** Uses tldraw's own SVG exporter in headless Chromium for pixel-accurate light & dark SVGs (no story iframes are loaded during export). Needs `playwright` (or `playwright-core`) installed:
-  ```sh
-  pnpm add -D playwright && pnpm exec playwright install chromium
-  ```
+- **`'playwright'` (default):** Uses tldraw's own SVG exporter in headless Chromium for pixel-accurate light & dark SVGs (no story iframes are loaded during export). Needs `playwright` (or `playwright-core`) installed.
 - **`'fallback'`:** Pure-Node SVG renderer with no browser needed — handy for minimal CI environments (fonts and sketchy strokes are approximate).
 - **`'skip'`:** Skips board export and shows a friendly read-only notice instead.
+
+Install Playwright Chromium for the default `'playwright'` mode:
+
+```sh
+pnpm add -D playwright && pnpm exec playwright install chromium
+```
 
 ## Typography
 

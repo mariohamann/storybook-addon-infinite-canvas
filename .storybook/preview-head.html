@@ -14,16 +14,24 @@
   }
   .sbdocs-content .docblock-source {
     max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
   }
   .sbdocs-content .docblock-source > div {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sbdocs-content .docblock-source pre {
+    min-width: 0;
     max-width: 100%;
     overflow-x: auto !important;
   }
-  .sbdocs-content .docblock-source pre {
-    max-width: 100%;
-    overflow-x: auto !important;
+  .sbdocs-content :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   .sbdocs-content img {
     max-width: 100%;

@@ -11,11 +11,15 @@ import {
   TLDOCUMENT_ID,
 } from '@tldraw/tlschema';
 import type { IndexKey } from '@tldraw/utils';
+import { estimateNoteSizeAdjustments } from '../src/agent-commands.ts';
 import { resolveCanvasFontFamily, STORYBOOK_FALLBACK_FONT } from '../src/font.ts';
 import {
   formatCommentWithQuote,
   markdownToHtml,
+  markdownToRichText,
   parseCommentQuote,
+  richTextToPlainText,
+  sanitizeRichTextUrl,
   slugifySpecFile,
   tiptapJsonToMarkdown,
 } from '../src/markdown.ts';
@@ -63,6 +67,79 @@ test('markdownToHtml handles headings, lists, quotes, rules, code blocks, links,
 
   // Unclosed code fence still closes cleanly
   assert.match(markdownToHtml('```\nunclosed'), /<pre><code>unclosed<\/code><\/pre>/);
+});
+
+test('sanitizeRichTextUrl and markdownToRichText convert links, formatting, lists, and checkboxes', () => {
+  assert.equal(sanitizeRichTextUrl(''), '');
+  assert.equal(sanitizeRichTextUrl('  /?path=/story/demo--board '), '/?path=/story/demo--board');
+  assert.equal(sanitizeRichTextUrl('#section'), '#section');
+  assert.equal(sanitizeRichTextUrl('https://storybook.js.org'), 'https://storybook.js.org');
+  assert.equal(sanitizeRichTextUrl('mailto:hi@example.com'), 'mailto:hi@example.com');
+  assert.equal(sanitizeRichTextUrl('example.com/docs'), 'https://example.com/docs');
+  assert.equal(sanitizeRichTextUrl('javascript:alert(1)'), null);
+  assert.equal(sanitizeRichTextUrl('not a url'), null);
+
+  assert.deepEqual(markdownToRichText(''), { type: 'doc', content: [{ type: 'paragraph' }] });
+
+  const doc = markdownToRichText(
+    [
+      'Check **bold**, *italic*, `code`, ==marked==, [Docs](https://example.com), and [bad](javascript:alert(1)).',
+      '- [x] Done task',
+      '- [ ] Open task',
+      '- Bullet one',
+      '- Bullet two',
+      '1. Step one',
+      '2. Step two',
+    ].join('\n'),
+  );
+
+  assert.equal(doc.type, 'doc');
+  assert.equal(doc.content.length, 4);
+  assert.equal(doc.content[0].type, 'paragraph');
+  const firstInline = doc.content[0].type === 'paragraph' ? (doc.content[0].content ?? []) : [];
+  assert.ok(firstInline.some((n) => n.text === 'bold' && n.marks?.[0].type === 'bold'));
+  assert.ok(firstInline.some((n) => n.text === 'italic' && n.marks?.[0].type === 'italic'));
+  assert.ok(firstInline.some((n) => n.text === 'code' && n.marks?.[0].type === 'code'));
+  assert.ok(firstInline.some((n) => n.text === 'marked' && n.marks?.[0].type === 'highlight'));
+  assert.ok(
+    firstInline.some(
+      (n) =>
+        n.text === 'Docs' &&
+        n.marks?.[0].type === 'link' &&
+        n.marks[0].attrs.href === 'https://example.com',
+    ),
+  );
+  // Unsafe javascript: link is stripped to plain text without a link mark
+  assert.ok(firstInline.some((n) => n.text === 'bad' && !n.marks));
+
+  assert.equal(doc.content[1].type, 'taskList');
+  if (doc.content[1].type === 'taskList') {
+    assert.equal(doc.content[1].content[0].attrs.checked, true);
+    assert.equal(doc.content[1].content[1].attrs.checked, false);
+  }
+  assert.equal(doc.content[2].type, 'bulletList');
+  assert.equal(doc.content[3].type, 'orderedList');
+
+  const plain = richTextToPlainText(doc);
+  assert.match(plain, /Done task/);
+  assert.match(plain, /Open task/);
+  assert.match(plain, /Bullet one/);
+  assert.match(plain, /Step two/);
+});
+
+test('estimateNoteSizeAdjustments preserves ratio=1 for short notes, shrinks for long words, and grows tall notes', () => {
+  const shortNote = estimateNoteSizeAdjustments('Quick idea', 's');
+  assert.equal(shortNote.fontSizeAdjustment, 1);
+  assert.equal(shortNote.growY, 0);
+
+  const longWordNote = estimateNoteSizeAdjustments('Supercalifragilisticexpialidocious', 'l');
+  assert.ok(longWordNote.fontSizeAdjustment > 0 && longWordNote.fontSizeAdjustment < 1);
+
+  const tallNote = estimateNoteSizeAdjustments(
+    'First paragraph with enough words to wrap across multiple lines cleanly.\n\nLine three\nLine four\nLine five\nLine six\nLine seven',
+    's',
+  );
+  assert.ok(tallNote.growY > 0);
 });
 
 test('tiptapJsonToMarkdown serializes all supported block and inline nodes', () => {
@@ -302,7 +379,9 @@ test('resolveCanvasFontFamily and detectPreferredColorMode handle browser/parent
       configurable: true,
       value: {
         getComputedStyle: () => ({ fontFamily: 'serif' }),
-        parent: null,
+        get parent() {
+          throw new Error('SecurityError');
+        },
         matchMedia: () => ({ matches: true }),
       },
     });

@@ -2,733 +2,14 @@
   "page": {
     "meta": {},
     "id": "page:start-here",
-    "name": "Start Here",
+    "name": "01 · Start Here",
     "index": "a1",
     "typeName": "page"
   },
   "records": {
-    "binding:CwKWlKYBHhUDxjmootkNs": {
-      "meta": {},
-      "id": "binding:CwKWlKYBHhUDxjmootkNs",
-      "type": "arrow",
-      "fromId": "shape:arrow-spec",
-      "toId": "shape:label-spec",
-      "props": {
-        "isPrecise": true,
-        "isExact": false,
-        "normalizedAnchor": {
-          "x": 0.5099992668557087,
-          "y": 0.8780592617476319
-        },
-        "snap": "none",
-        "terminal": "start"
-      },
-      "typeName": "binding"
-    },
-    "binding:Kgl6UgJIPmz01bZZd2wpE": {
-      "meta": {},
-      "id": "binding:Kgl6UgJIPmz01bZZd2wpE",
-      "type": "arrow",
-      "fromId": "shape:arrow-step-2",
-      "toId": "shape:scribble-pages",
-      "props": {
-        "isPrecise": true,
-        "isExact": false,
-        "normalizedAnchor": {
-          "x": 0.9090643703405326,
-          "y": 0.7645474588515069
-        },
-        "snap": "edge",
-        "terminal": "end"
-      },
-      "typeName": "binding"
-    },
-    "binding:arrow-click-inside-start": {
-      "id": "binding:arrow-click-inside-start",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-click-inside",
-      "toId": "shape:label-click-inside",
-      "props": {
-        "terminal": "start",
-        "normalizedAnchor": {
-          "x": 0.98,
-          "y": 0.6
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:arrow-expand-start": {
-      "id": "binding:arrow-expand-start",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-expand",
-      "toId": "shape:label-expand",
-      "props": {
-        "terminal": "start",
-        "normalizedAnchor": {
-          "x": 0.98,
-          "y": 0.5
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:arrow-step-1-start": {
-      "id": "binding:arrow-step-1-start",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-step-1",
-      "toId": "shape:label-step-1",
-      "props": {
-        "terminal": "start",
-        "normalizedAnchor": {
-          "x": 0.02,
-          "y": 0.45
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:arrow-step-2-start": {
-      "id": "binding:arrow-step-2-start",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-step-2",
-      "toId": "shape:label-step-2",
-      "props": {
-        "terminal": "start",
-        "normalizedAnchor": {
-          "x": 0.02,
-          "y": 0.5
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:zFpG8ACDXPDcenCF8Bar3": {
-      "meta": {},
-      "id": "binding:zFpG8ACDXPDcenCF8Bar3",
-      "type": "arrow",
-      "fromId": "shape:arrow-spec",
-      "toId": "shape:start-spec",
-      "props": {
-        "isPrecise": true,
-        "isExact": false,
-        "normalizedAnchor": {
-          "x": 0.32493682762570064,
-          "y": 0.08702249881154796
-        },
-        "snap": "none",
-        "terminal": "end"
-      },
-      "typeName": "binding"
-    },
-    "comment-thread:start-1": {
-      "id": "comment-thread:start-1",
-      "typeName": "comment-thread",
-      "pageId": "page:start-here",
-      "anchor": {
-        "type": "point",
-        "x": 774.2643443069145,
-        "y": 902.3654255140739
-      },
-      "createdBy": "Maria",
-      "createdAt": 1796691035216,
-      "resolved": null,
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment:start-1a": {
-      "id": "comment:start-1a",
-      "typeName": "comment",
-      "threadId": "comment-thread:start-1",
-      "pageId": "page:start-here",
-      "authorId": "Maria",
-      "createdAt": 1796690195215,
-      "editedAt": null,
-      "body": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Click any numbered pin to read anchored threads — in dev mode you can reply, resolve, or ask the Canvas Agent!"
-              }
-            ]
-          }
-        ]
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment:start-1b": {
-      "id": "comment:start-1b",
-      "typeName": "comment",
-      "threadId": "comment-thread:start-1",
-      "pageId": "page:start-here",
-      "authorId": "canvas-agent",
-      "createdAt": 1796690855215,
-      "editedAt": null,
-      "body": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Hey from Canvas Agent! Try zooming with trackpad pinch or popping open this story frame."
-              }
-            ]
-          }
-        ]
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "shape:CgKNSJ1Sxo8apQ0jbOhXB": {
-      "x": 13.494661943663232,
-      "y": 847.1157736205171,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:CgKNSJ1Sxo8apQ0jbOhXB",
-      "type": "image",
-      "props": {
-        "w": 279.80461919639174,
-        "h": 219.0922961632124,
-        "assetId": "asset:pages-menu",
-        "playing": true,
-        "url": "",
-        "crop": null,
-        "flipX": false,
-        "flipY": false,
-        "altText": ""
-      },
-      "parentId": "page:start-here",
-      "index": "ZzHxM",
-      "typeName": "shape"
-    },
-    "shape:arrow-click-inside": {
-      "x": 268.8006466658296,
-      "y": 208.84195054106192,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-click-inside",
-      "type": "arrow",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a4hk2",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "orange",
-        "labelColor": "orange",
-        "bend": -14,
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "end": {
-          "x": 70.3256040761445,
-          "y": 13.839464512901316
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:arrow-expand": {
-      "x": 658.8006466658296,
-      "y": 50.84195054106192,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-expand",
-      "type": "arrow",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a6noI",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "violet",
-        "labelColor": "violet",
-        "bend": -14,
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "end": {
-          "x": 50.865510370124014,
-          "y": 83.16020895687609
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:arrow-spec": {
-      "x": 1151.8119755943044,
-      "y": 85.090987629491,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-spec",
-      "type": "arrow",
-      "parentId": "page:start-here",
-      "index": "aNAer",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "blue",
-        "labelColor": "blue",
-        "bend": 14,
-        "start": {
-          "x": 31.488445221282063,
-          "y": -84.77803410420333
-        },
-        "end": {
-          "x": -25.28537925775231,
-          "y": 102.27761332091896
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:arrow-step-1": {
-      "x": 341.10673304825696,
-      "y": 908.1944026831065,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-step-1",
-      "type": "arrow",
-      "parentId": "page:start-here",
-      "index": "aC",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "red",
-        "labelColor": "red",
-        "bend": 49.937252352561494,
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "end": {
-          "x": -180.5783086059635,
-          "y": -19.34221932668422
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:arrow-step-2": {
-      "x": 341.10673304825696,
-      "y": 1002.1944026831065,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-step-2",
-      "type": "arrow",
-      "parentId": "page:start-here",
-      "index": "aE",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "orange",
-        "labelColor": "orange",
-        "bend": -23.609667056733098,
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "end": {
-          "x": -51.72966006626788,
-          "y": -2.9360075138566497
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:arrow-try-controls": {
-      "x": 1076.8006466658296,
-      "y": 52.84195054106192,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-try-controls",
-      "type": "arrow",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a8NEr",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "green",
-        "labelColor": "green",
-        "bend": -12,
-        "start": {
-          "x": -72.751997399125,
-          "y": 12.716870600466109
-        },
-        "end": {
-          "x": -102.40149017183307,
-          "y": 174.92932631940795
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:cap-1": {
-      "x": 57.75267160525806,
-      "y": 55.50518047727326,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:cap-1",
-      "type": "geo",
-      "parentId": "page:start-here",
-      "index": "a3",
-      "props": {
-        "geo": "rectangle",
-        "dash": "draw",
-        "url": "",
-        "w": 260,
-        "h": 154.1562687057983,
-        "growY": 0,
-        "scale": 1,
-        "labelColor": "black",
-        "color": "blue",
-        "fill": "solid",
-        "size": "s",
-        "font": "sans",
-        "align": "start",
-        "verticalAlign": "middle",
-        "richText": {
-          "type": "doc",
-          "attrs": {
-            "dir": "auto"
-          },
-          "content": [
-            {
-              "type": "paragraph",
-              "attrs": {
-                "dir": "auto"
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ],
-                  "text": "Real, live code"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "attrs": {
-                "dir": "auto"
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Drop interactive stories side by side. Click, hover, and test states right on the board."
-                }
-              ]
-            }
-          ]
-        },
-        "flipX": false,
-        "flipY": false
-      },
-      "typeName": "shape"
-    },
-    "shape:cap-2": {
-      "x": 340.6365585354565,
-      "y": 55.50518047727326,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:cap-2",
-      "type": "geo",
-      "parentId": "page:start-here",
-      "index": "a4",
-      "props": {
-        "geo": "rectangle",
-        "dash": "draw",
-        "url": "",
-        "w": 260,
-        "h": 152,
-        "growY": 0,
-        "scale": 1,
-        "labelColor": "black",
-        "color": "violet",
-        "fill": "solid",
-        "size": "s",
-        "font": "sans",
-        "align": "start",
-        "verticalAlign": "middle",
-        "richText": {
-          "type": "doc",
-          "attrs": {
-            "dir": "auto"
-          },
-          "content": [
-            {
-              "type": "paragraph",
-              "attrs": {
-                "dir": "auto"
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ],
-                  "text": "Whiteboard + Git specs"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "attrs": {
-                "dir": "auto"
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Group flows, doodle feedback, and edit Markdown specs saved straight to your repo."
-                }
-              ]
-            }
-          ]
-        },
-        "flipX": false,
-        "flipY": false
-      },
-      "typeName": "shape"
-    },
-    "shape:cap-3": {
-      "x": 622.9538489750214,
-      "y": 55.50518047727326,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:cap-3",
-      "type": "geo",
-      "parentId": "page:start-here",
-      "index": "a5",
-      "props": {
-        "geo": "rectangle",
-        "dash": "draw",
-        "url": "",
-        "w": 260,
-        "h": 152,
-        "growY": 0,
-        "scale": 1,
-        "labelColor": "black",
-        "color": "green",
-        "fill": "solid",
-        "size": "s",
-        "font": "sans",
-        "align": "start",
-        "verticalAlign": "middle",
-        "richText": {
-          "type": "doc",
-          "attrs": {
-            "dir": "auto"
-          },
-          "content": [
-            {
-              "type": "paragraph",
-              "attrs": {
-                "dir": "auto"
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "marks": [
-                    {
-                      "type": "bold"
-                    }
-                  ],
-                  "text": "Humans + AI agents"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "attrs": {
-                "dir": "auto"
-              },
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Review live via Expose, ngrok, Live Share, or Ona — and let agents help via CLI & MCP."
-                }
-              ]
-            }
-          ]
-        },
-        "flipX": false,
-        "flipY": false
-      },
-      "typeName": "shape"
-    },
-    "shape:hero-sub": {
-      "x": 60,
-      "y": -58.234437737875965,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:hero-sub",
-      "type": "text",
-      "parentId": "page:start-here",
-      "index": "a2",
-      "props": {
-        "color": "grey",
-        "size": "m",
-        "font": "draw",
-        "textAlign": "start",
-        "w": 820,
-        "scale": 1,
-        "autoSize": false,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Compare live Storybook stories, sketch ideas, and write Git-backed specs — together on one whiteboard."
-                }
-              ]
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
     "shape:hero-title": {
       "x": 60,
-      "y": -124.23443773787596,
+      "y": 32,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
@@ -737,12 +18,13 @@
       "type": "text",
       "parentId": "page:start-here",
       "index": "a1",
+      "typeName": "shape",
       "props": {
         "color": "black",
         "size": "xl",
-        "font": "draw",
+        "font": "sans",
         "textAlign": "start",
-        "w": 352.078125,
+        "w": 500,
         "scale": 1,
         "autoSize": true,
         "richText": {
@@ -759,26 +41,62 @@
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:label-click-inside": {
-      "x": 64.80064666582962,
-      "y": 178.84195054106192,
+    "shape:hero-sub": {
+      "x": 60,
+      "y": 96,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:label-click-inside",
+      "id": "shape:hero-sub",
       "type": "text",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a3Lb6",
+      "parentId": "page:start-here",
+      "index": "a2",
+      "typeName": "shape",
       "props": {
-        "color": "orange",
-        "size": "s",
-        "font": "draw",
-        "textAlign": "end",
-        "w": 240,
+        "color": "grey",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 960,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A collaborative whiteboard inside Storybook — powered by real, interactive components instead of static screenshots."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "shape:features-heading": {
+      "x": 60,
+      "y": 184,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:features-heading",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "a3",
+      "typeName": "shape",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 260,
         "scale": 1,
         "autoSize": true,
         "richText": {
@@ -789,7 +107,43 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Live Storybook story!"
+                  "text": "What you can do here"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "shape:features-list": {
+      "x": 60,
+      "y": 226,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:features-list",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "a4",
+      "typeName": "shape",
+      "props": {
+        "color": "grey",
+        "size": "s",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 480,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Compare real UI variants side by side and interact with them live"
                 }
               ]
             },
@@ -798,32 +152,50 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Click & hover inside"
+                  "text": "• Map multi-step user flows including error and success states"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Turn customer feedback and stickies into living Markdown specs"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Review together with teammates and AI assistants in comments"
                 }
               ]
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:label-expand": {
-      "x": 446.8006466658296,
-      "y": 36.84195054106192,
+    "shape:links-heading": {
+      "x": 60,
+      "y": 384,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:label-expand",
+      "id": "shape:links-heading",
       "type": "text",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a5P1Q",
+      "parentId": "page:start-here",
+      "index": "a5",
+      "typeName": "shape",
       "props": {
-        "color": "violet",
-        "size": "s",
-        "font": "draw",
+        "color": "black",
+        "size": "m",
+        "font": "sans",
         "textAlign": "start",
-        "w": 240,
+        "w": 260,
         "scale": 1,
         "autoSize": true,
         "richText": {
@@ -834,32 +206,248 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Pop open full-screen"
+                  "text": "Explore the Northstar demo"
                 }
               ]
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:label-spec": {
-      "x": 1042.8776496080077,
-      "y": -75.06274199951719,
+    "shape:link-ai": {
+      "x": 60,
+      "y": 428,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:label-spec",
+      "id": "shape:link-ai",
+      "type": "geo",
+      "parentId": "page:start-here",
+      "index": "a6",
+      "typeName": "shape",
+      "props": {
+        "geo": "rectangle",
+        "dash": "solid",
+        "url": "/?path=/story/demo--board&canvasPage=page:ai-proposals",
+        "w": 468,
+        "h": 74,
+        "growY": 0,
+        "scale": 1,
+        "labelColor": "black",
+        "color": "blue",
+        "fill": "semi",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "02 · AI Proposals ↗"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Compare 3 AI-generated pricing layouts side by side."
+                }
+              ]
+            }
+          ]
+        },
+        "flipX": false,
+        "flipY": false
+      }
+    },
+    "shape:link-flow": {
+      "x": 60,
+      "y": 514,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:link-flow",
+      "type": "geo",
+      "parentId": "page:start-here",
+      "index": "a7",
+      "typeName": "shape",
+      "props": {
+        "geo": "rectangle",
+        "dash": "solid",
+        "url": "/?path=/story/demo--board&canvasPage=page:checkout-flow",
+        "w": 468,
+        "h": 74,
+        "growY": 0,
+        "scale": 1,
+        "labelColor": "black",
+        "color": "violet",
+        "fill": "semi",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "03 · Checkout Flow ↗"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Multi-step upgrade flow with live error & promo states."
+                }
+              ]
+            }
+          ]
+        },
+        "flipX": false,
+        "flipY": false
+      }
+    },
+    "shape:link-research": {
+      "x": 60,
+      "y": 600,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:link-research",
+      "type": "geo",
+      "parentId": "page:start-here",
+      "index": "a8",
+      "typeName": "shape",
+      "props": {
+        "geo": "rectangle",
+        "dash": "solid",
+        "url": "/?path=/story/demo--board&canvasPage=page:research-to-spec",
+        "w": 468,
+        "h": 74,
+        "growY": 0,
+        "scale": 1,
+        "labelColor": "black",
+        "color": "orange",
+        "fill": "semi",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "04 · Research → Spec ↗"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Customer quotes & team ideas turning into a product spec."
+                }
+              ]
+            }
+          ]
+        },
+        "flipX": false,
+        "flipY": false
+      }
+    },
+    "shape:link-ds": {
+      "x": 60,
+      "y": 686,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:link-ds",
+      "type": "geo",
+      "parentId": "page:start-here",
+      "index": "a9",
+      "typeName": "shape",
+      "props": {
+        "geo": "rectangle",
+        "dash": "solid",
+        "url": "/?path=/story/demo--board&canvasPage=page:design-system",
+        "w": 468,
+        "h": 74,
+        "growY": 0,
+        "scale": 1,
+        "labelColor": "black",
+        "color": "green",
+        "fill": "semi",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "middle",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "05 · Design System ↗"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Shared buttons, forms, and callouts powering the app."
+                }
+              ]
+            }
+          ]
+        },
+        "flipX": false,
+        "flipY": false
+      }
+    },
+    "shape:label-live": {
+      "x": 600,
+      "y": 174,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:label-live",
       "type": "text",
       "parentId": "page:start-here",
-      "index": "aM",
+      "index": "aA",
+      "typeName": "shape",
       "props": {
         "color": "blue",
         "size": "s",
         "font": "draw",
         "textAlign": "start",
-        "w": 240,
+        "w": 260,
         "scale": 1,
         "autoSize": true,
         "richText": {
@@ -870,172 +458,139 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Live Markdown spec — synced to Git!"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Click the header to open the editor"
+                  "text": "Real, live code — drag the team size slider!"
                 }
               ]
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:label-step-1": {
-      "x": 349.10673304825696,
-      "y": 886.1944026831065,
+    "shape:arrow-live": {
+      "x": 730,
+      "y": 206,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:label-step-1",
-      "type": "text",
+      "id": "shape:arrow-live",
+      "type": "arrow",
       "parentId": "page:start-here",
       "index": "aB",
+      "typeName": "shape",
       "props": {
-        "color": "red",
-        "size": "s",
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "dash": "draw",
+        "size": "m",
+        "fill": "none",
+        "color": "blue",
+        "labelColor": "blue",
+        "bend": -12,
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 26,
+          "y": 26
+        },
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
         "font": "draw",
-        "textAlign": "start",
-        "w": 240,
         "scale": 1,
-        "autoSize": true,
         "richText": {
           "type": "doc",
           "content": [
             {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "1. Open the Pages menu"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "in the top-left corner"
-                }
-              ]
+              "type": "paragraph"
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:label-step-2": {
-      "x": 356.6845472659952,
-      "y": 978.5358310352638,
+    "binding:live-s": {
+      "id": "binding:live-s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow-live",
+      "toId": "shape:label-live",
+      "meta": {},
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.45,
+          "y": 0.95
+        },
+        "isExact": false,
+        "isPrecise": true,
+        "snap": "none"
+      }
+    },
+    "binding:live-e": {
+      "id": "binding:live-e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow-live",
+      "toId": "shape:start-slider",
+      "meta": {},
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.34,
+          "y": 0.02
+        },
+        "isExact": false,
+        "isPrecise": true,
+        "snap": "none"
+      }
+    },
+    "shape:start-slider": {
+      "x": 588,
+      "y": 240,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:label-step-2",
-      "type": "text",
+      "id": "shape:start-slider",
+      "type": "embed",
+      "parentId": "page:start-here",
+      "index": "aC",
+      "typeName": "shape",
+      "props": {
+        "url": "/iframe.html?id=demo-upgrade-proposals--variant-b-usage-slider&viewMode=story",
+        "w": 500,
+        "h": 344
+      }
+    },
+    "shape:pages-menu-shot": {
+      "x": 588,
+      "y": 616,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:pages-menu-shot",
+      "type": "image",
       "parentId": "page:start-here",
       "index": "aD",
+      "typeName": "shape",
       "props": {
-        "color": "orange",
-        "size": "s",
-        "font": "draw",
-        "textAlign": "start",
-        "w": 240,
-        "scale": 1,
-        "autoSize": true,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "2. Jump into Design System"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "or Specs & Review!"
-                }
-              ]
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:label-try-controls": {
-      "x": 852.51236534386,
-      "y": 37.43976203522982,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:label-try-controls",
-      "type": "text",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a7vp2",
-      "props": {
-        "color": "green",
-        "size": "s",
-        "font": "draw",
-        "textAlign": "start",
-        "w": 240,
-        "scale": 1,
-        "autoSize": true,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "Live tabs & inputs — try them!"
-                }
-              ]
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:q5RNqFCF8p9idZHwT9rfw": {
-      "x": -262.62350065740816,
-      "y": 288.22819536649814,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "type": "frame",
-      "props": {
-        "w": 1224.2023168420114,
-        "h": 465.4801347617193,
-        "name": "Examples",
-        "color": "black"
-      },
-      "parentId": "page:start-here",
-      "index": "aOiSv",
-      "typeName": "shape"
+        "w": 260,
+        "h": 229,
+        "playing": true,
+        "url": "",
+        "assetId": "asset:pages-menu",
+        "crop": null,
+        "flipX": false,
+        "flipY": false,
+        "altText": "Pages menu showing 01 Start Here through 05 Design System"
+      }
     },
     "shape:scribble-pages": {
-      "x": 68.70676300864017,
-      "y": 934.6255182488214,
+      "x": 602,
+      "y": 682,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
@@ -1043,16 +598,17 @@
       "id": "shape:scribble-pages",
       "type": "draw",
       "parentId": "page:start-here",
-      "index": "aA",
+      "index": "aE",
+      "typeName": "shape",
       "props": {
-        "color": "orange",
+        "color": "red",
         "fill": "none",
         "dash": "draw",
         "size": "m",
         "segments": [
           {
             "type": "free",
-            "path": "ChddQ3E90kEAAAA/7EaFRgAAhbcpRwAAyMHARgAATcEmRwAA+MecRgAAzcqmRAAA5crmRAAAY8uKRQAAosz2QAAA78zNMAAA38x7PgAAB82kOgAAtMxXwgAATcy9wwAAZcwuwQAAbsuPxAAApcjKxgAADchDxgAAw8dAxgAAUr0cxwAASETAxgAAA0TPxgAAV0YSxwAAb0ohxQAAn0vhwwAAdkszxQAAaEypwwAA+kwpsAAA6kx7sAAAAU0UvQAA2UxxPwAAOEyfRAAAIkwAQwAA8Ut7QwAAM0lcRgAAbkbfRgAA+EZIRgAAzUL2RgAADcThRgAA"
+            "path": "ChddQ4XrDUIAAAA/uEZzSAAACrPJSAAAhcGaSAAA3MG7SAAAAchlSAAArcrFRgAA6cqhRgAAeMvFRgAAnswkQwAA7MzDOwAA4czhPgAABc1cNwAAt8xIwwAAU8zNxAAAXMwkxAAAY8tUxgAAw8hUyAAAEcg9yAAAe8dUyAAAhb3EyAAAAESayAAAIUSUyAAAkkaayAAAWkoxxwAAj0vIxQAAiEt4xgAAakzFxAAA9kyauwAA6kyPtgAA/0zNugAA10z7QAAAQEx2RQAAIUzzRAAA1kuaRQAAQ0kkSAAApkaDSAAAxUZYSAAAbEKySAAAlMOpSAAA"
           }
         ],
         "isComplete": true,
@@ -1061,65 +617,199 @@
         "scale": 1,
         "scaleX": 1,
         "scaleY": 1
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:start-buttons": {
-      "x": 320.8006466658296,
-      "y": 145.33309859589997,
+    "shape:label-pages": {
+      "x": 884,
+      "y": 650,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:start-buttons",
-      "type": "embed",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a1",
-      "props": {
-        "url": "/iframe.html?id=components-primitives--buttons&viewMode=story",
-        "w": 398,
-        "h": 270
-      },
-      "typeName": "shape"
-    },
-    "shape:start-controls": {
-      "x": 742.8006466658296,
-      "y": 145.33309859589997,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:start-controls",
-      "type": "embed",
-      "parentId": "shape:q5RNqFCF8p9idZHwT9rfw",
-      "index": "a2Rzk",
-      "props": {
-        "url": "/iframe.html?id=components-primitives--controls&viewMode=story",
-        "w": 398,
-        "h": 270
-      },
-      "typeName": "shape"
-    },
-    "shape:start-spec": {
-      "x": 1059.1523230826724,
-      "y": 111.59051030555815,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:start-spec",
-      "type": "spec",
+      "id": "shape:label-pages",
+      "type": "text",
       "parentId": "page:start-here",
-      "index": "a8",
+      "index": "aF",
+      "typeName": "shape",
       "props": {
-        "w": 480,
-        "h": 793,
-        "title": "Canvas Architecture",
-        "markdown": "## Overview\n\n**Infinite Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-infinite-canvas'];\n```\n",
-        "docId": "spec-canvas-architecture",
-        "file": "canvas-architecture.md"
+        "color": "red",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 260,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Switch pages anytime"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "in the top-left menu!"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "shape:arrow-pages": {
+      "x": 876,
+      "y": 682,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-pages",
+      "type": "arrow",
+      "parentId": "page:start-here",
+      "index": "aG",
+      "typeName": "shape",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "dash": "draw",
+        "size": "m",
+        "fill": "none",
+        "color": "red",
+        "labelColor": "red",
+        "bend": 12,
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -46,
+          "y": 12
+        },
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "font": "draw",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      }
+    },
+    "binding:pg-s": {
+      "id": "binding:pg-s",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow-pages",
+      "toId": "shape:label-pages",
+      "meta": {},
+      "props": {
+        "terminal": "start",
+        "normalizedAnchor": {
+          "x": 0.02,
+          "y": 0.55
+        },
+        "isExact": false,
+        "isPrecise": true,
+        "snap": "none"
+      }
+    },
+    "binding:pg-e": {
+      "id": "binding:pg-e",
+      "typeName": "binding",
+      "type": "arrow",
+      "fromId": "shape:arrow-pages",
+      "toId": "shape:pages-menu-shot",
+      "meta": {},
+      "props": {
+        "terminal": "end",
+        "normalizedAnchor": {
+          "x": 0.94,
+          "y": 0.42
+        },
+        "isExact": false,
+        "isPrecise": true,
+        "snap": "none"
+      }
+    },
+    "comment-thread:start-1": {
+      "id": "comment-thread:start-1",
+      "typeName": "comment-thread",
+      "pageId": "page:start-here",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:start-slider",
+        "x": 0.92,
+        "y": 0.16,
+        "isPrecise": true
       },
-      "typeName": "shape"
+      "createdBy": "Maria",
+      "createdAt": 1796691035216,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:start-1-1": {
+      "id": "comment:start-1-1",
+      "typeName": "comment",
+      "threadId": "comment-thread:start-1",
+      "pageId": "page:start-here",
+      "authorId": "Maria",
+      "createdAt": 1796688000000,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Click any numbered pin to read anchored feedback — in live mode you can reply, resolve, or collaborate with an AI assistant."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:start-1-2": {
+      "id": "comment:start-1-2",
+      "typeName": "comment",
+      "threadId": "comment-thread:start-1",
+      "pageId": "page:start-here",
+      "authorId": "canvas-agent",
+      "createdAt": 1796688600000,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Try switching to 02 · AI Proposals or 03 · Checkout Flow in the top-left Pages menu!"
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
     }
   }
 }

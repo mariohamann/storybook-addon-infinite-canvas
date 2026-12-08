@@ -318,32 +318,39 @@ test('committed demo/board converts cleanly to multi-page static data with specs
   const validation = validateBoardAtPath('demo/board');
   assert.equal(validation.ok, true);
   assert.equal(validation.formatVersion, 3);
-  assert.equal(validation.pageCount, 3);
+  assert.equal(validation.pageCount, 5);
   assert.deepEqual(validation.errors, []);
 
   const data = boardFileToStaticData('demo/board', 'demo/specs');
   assert.equal(data.missingBoard, undefined);
-  assert.equal(data.pages.length, 3);
+  assert.equal(data.pages.length, 5);
 
-  const [startHere, designSystem, specsReview] = data.pages;
+  const [startHere, compareVariants, mapUserFlows, researchToSpec, designSystem] = data.pages;
   assert.equal(startHere.id, 'page:start-here');
-  assert.equal(startHere.frames.length, 2);
-  assert.equal(startHere.specs.length, 1);
+  assert.equal(startHere.frames.length, 1);
   assert.equal(startHere.comments.length, 1);
   assert.ok(startHere.svg.includes('<svg '));
 
-  assert.equal(designSystem.id, 'page:design-system');
-  assert.equal(designSystem.frames.length, 5);
-  assert.equal(designSystem.specs.length, 1);
-  assert.match(designSystem.specs[0].markdown, /Bounded LRU \+ LOD iframe pool/);
-  assert.equal(designSystem.comments.length, 3);
-  assert.ok(designSystem.svg.includes('<svg '));
+  assert.equal(compareVariants.id, 'page:compare-variants');
+  assert.equal(compareVariants.frames.length, 3);
+  assert.equal(compareVariants.comments.length, 3);
+  assert.ok(compareVariants.svg.includes('<svg '));
 
-  assert.equal(specsReview.id, 'page:specs-review');
-  assert.equal(specsReview.frames.length, 3);
-  assert.equal(specsReview.specs.length, 1);
-  assert.match(specsReview.specs[0].markdown, /Collaborative Review Workflow/);
-  assert.equal(specsReview.comments.length, 1);
+  assert.equal(mapUserFlows.id, 'page:map-user-flows');
+  assert.equal(mapUserFlows.frames.length, 5);
+  assert.equal(mapUserFlows.comments.length, 2);
+  assert.ok(mapUserFlows.svg.includes('<svg '));
+
+  assert.equal(researchToSpec.id, 'page:research-to-spec');
+  assert.equal(researchToSpec.specs.length, 1);
+  assert.match(researchToSpec.specs[0].markdown, /42%/);
+  assert.equal(researchToSpec.comments.length, 1);
+  assert.ok(researchToSpec.svg.includes('<svg '));
+
+  assert.equal(designSystem.id, 'page:design-system');
+  assert.equal(designSystem.frames.length, 3);
+  assert.equal(designSystem.comments.length, 2);
+  assert.ok(designSystem.svg.includes('<svg '));
 });
 
 test('boardStoreToStaticData renders triangle, draw, highlight, curved arrow, line, image, and rotated shapes', () => {

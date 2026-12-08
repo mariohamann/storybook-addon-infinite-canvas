@@ -1,0 +1,482 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:design-system",
+    "name": "05 · Design System",
+    "index": "a5",
+    "typeName": "page"
+  },
+  "records": {
+    "comment-thread:aUl9bVsQwv-uv0rRFajmD": {
+      "id": "comment-thread:aUl9bVsQwv-uv0rRFajmD",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:ds-buttons",
+        "x": 0.72,
+        "y": 0.78,
+        "isPrecise": true
+      },
+      "createdBy": "user:maya",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment-thread:z3Tq7WXOpVKPn7Ia-cVHi": {
+      "id": "comment-thread:z3Tq7WXOpVKPn7Ia-cVHi",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:ds-callouts",
+        "x": 0.5,
+        "y": 0.56,
+        "isPrecise": true
+      },
+      "createdBy": "user:alex",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:LKTjmMFbbF6sbVNvB_ifP": {
+      "id": "comment:LKTjmMFbbF6sbVNvB_ifP",
+      "typeName": "comment",
+      "threadId": "comment-thread:aUl9bVsQwv-uv0rRFajmD",
+      "pageId": "page:design-system",
+      "authorId": "user:maya",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Should \"Needs Review\" stay warm amber or switch to neutral for calmer project lists?"
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:X0zjQffzSjdmjkwlUOK0t": {
+      "id": "comment:X0zjQffzSjdmjkwlUOK0t",
+      "typeName": "comment",
+      "threadId": "comment-thread:z3Tq7WXOpVKPn7Ia-cVHi",
+      "pageId": "page:design-system",
+      "authorId": "user:alex",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "These exact callout styles power both the free-guests note and checkout validation."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:nzxPtFNvRlhJpgTLboSvU": {
+      "id": "comment:nzxPtFNvRlhJpgTLboSvU",
+      "typeName": "comment",
+      "threadId": "comment-thread:aUl9bVsQwv-uv0rRFajmD",
+      "pageId": "page:design-system",
+      "authorId": "user:mario",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Warm amber pops nicely on the Mellow paper surface without feeling alarming."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:ds-buttons": {
+      "x": 36,
+      "y": 64,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:ds-buttons",
+      "type": "embed",
+      "parentId": "shape:p5-workspace",
+      "index": "b0E4z9",
+      "props": {
+        "url": "/iframe.html?id=demo-design-system--buttons-and-badges&viewMode=story",
+        "w": 500,
+        "h": 360
+      },
+      "typeName": "shape"
+    },
+    "shape:ds-callouts": {
+      "x": 1100,
+      "y": 64,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:ds-callouts",
+      "type": "embed",
+      "parentId": "shape:p5-workspace",
+      "index": "b0IUDUV",
+      "props": {
+        "url": "/iframe.html?id=demo-design-system--callouts-and-cards&viewMode=story",
+        "w": 504,
+        "h": 460
+      },
+      "typeName": "shape"
+    },
+    "shape:ds-forms": {
+      "x": 568,
+      "y": 64,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:ds-forms",
+      "type": "embed",
+      "parentId": "shape:p5-workspace",
+      "index": "b0GiOX",
+      "props": {
+        "url": "/iframe.html?id=demo-design-system--forms-and-controls&viewMode=story",
+        "w": 500,
+        "h": 360
+      },
+      "typeName": "shape"
+    },
+    "shape:note-ds-reuse": {
+      "x": 568,
+      "y": 470,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-ds-reuse",
+      "type": "note",
+      "parentId": "shape:p5-workspace",
+      "index": "b0KM1b",
+      "props": {
+        "color": "light-green",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 24,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Shared Across Flows:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Every slider, callout, and button on pages 02 & 03 comes straight from this kit."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:note-ds-theme": {
+      "x": 36,
+      "y": 470,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-ds-theme",
+      "type": "note",
+      "parentId": "shape:p5-workspace",
+      "index": "b0J9Fz",
+      "props": {
+        "color": "light-blue",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Theme Notes:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Warm paper surface + calm indigo accents using Web Awesome Mellow."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:p5-c1-h": {
+      "x": 36,
+      "y": 24,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p5-c1-h",
+      "type": "text",
+      "parentId": "shape:p5-workspace",
+      "index": "b0DK62",
+      "props": {
+        "color": "blue",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Buttons & Status Badges"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p5-c2-h": {
+      "x": 568,
+      "y": 24,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p5-c2-h",
+      "type": "text",
+      "parentId": "shape:p5-workspace",
+      "index": "b0FgzUV",
+      "props": {
+        "color": "violet",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Forms & Controls"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p5-c3-h": {
+      "x": 1100,
+      "y": 24,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p5-c3-h",
+      "type": "text",
+      "parentId": "shape:p5-workspace",
+      "index": "b0Ho12",
+      "props": {
+        "color": "green",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Callouts & Cards"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p5-sub": {
+      "x": 60,
+      "y": 114,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p5-sub",
+      "type": "text",
+      "parentId": "page:design-system",
+      "index": "b0BoZf",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 1080,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Arrange real UI building blocks side by side with usage notes, accessibility checks, and design feedback."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p5-title": {
+      "x": 60,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p5-title",
+      "type": "text",
+      "parentId": "page:design-system",
+      "index": "b0AJuf",
+      "props": {
+        "color": "black",
+        "size": "xl",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 904.7250366210938,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Review your live component kit in one place"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p5-workspace": {
+      "x": 60,
+      "y": 258.96561309252627,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p5-workspace",
+      "type": "frame",
+      "parentId": "page:design-system",
+      "index": "b0CI2f",
+      "props": {
+        "name": "Example Workspace · Northstar Component Kit (Web Awesome · Mellow Theme)",
+        "w": 1640,
+        "h": 740,
+        "color": "green"
+      },
+      "typeName": "shape"
+    }
+  }
+}

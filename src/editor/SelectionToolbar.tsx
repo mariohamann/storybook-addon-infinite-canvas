@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronDownIcon } from '@storybook/icons';
 import {
   ArrowShapeArrowheadEndStyle,
@@ -19,6 +19,7 @@ import {
   type TLShapeId,
   type TLUiIconType,
 } from 'tldraw';
+import { sanitizeRichTextUrl } from '../markdown.ts';
 import { FitToContentIcon, SectionIcon } from '../ui/icons.tsx';
 import { t } from 'ttag';
 import {
@@ -75,6 +76,9 @@ export function SelectionToolbar({
   const viewportPresets = useViewportPresets();
   const [openPopover, setOpenPopover] = useState<string | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
+  const [linkDraft, setLinkDraft] = useState('');
+  const [linkInvalid, setLinkInvalid] = useState(false);
+  const linkInputRef = useRef<HTMLInputElement | null>(null);
   const [, setRichTextTick] = useState(0);
 
   const selectedShapes = useValue('selected shapes', () => editor.getSelectedShapes(), [editor]);
@@ -93,6 +97,31 @@ export function SelectionToolbar({
       richTextEditor.off('selectionUpdate', sync);
     };
   }, [richTextEditor]);
+
+  // Support Cmd/Ctrl+Shift+K to open the link editor while editing rich text.
+  useEffect(() => {
+    if (!richTextEditor) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        const currentHref = richTextEditor.isActive('link')
+          ? String(richTextEditor.getAttributes('link').href ?? '')
+          : '';
+        setLinkDraft(currentHref);
+        setLinkInvalid(false);
+        setOpenPopover('link');
+      }
+    };
+    const doc = editor.getContainer().ownerDocument;
+    doc.addEventListener('keydown', onKeyDown);
+    return () => doc.removeEventListener('keydown', onKeyDown);
+  }, [editor, richTextEditor]);
+
+  useEffect(() => {
+    if (openPopover === 'link') {
+      window.requestAnimationFrame(() => linkInputRef.current?.focus());
+    }
+  }, [openPopover]);
 
   // Close any open toolbar popover/dropdown reliably when clicking anywhere outside on the canvas.
   useEffect(() => {
@@ -260,6 +289,69 @@ export function SelectionToolbar({
 
   if (selectedShapes.length < 2 && !hasStyleControls) return null;
 
+  const applyRichTextLink = (href: string) => {
+    const invoke = (
+      rt: NonNullable<ReturnType<typeof editor.getRichTextEditor>>,
+      focusArg?: 'all',
+    ) => {
+      const chain = focusArg ? rt.chain().focus(focusArg) : rt.chain().focus();
+      if (!href) {
+        (chain as unknown as { unsetLink?: () => { run: () => boolean } }).unsetLink?.().run();
+      } else {
+        (
+          chain as unknown as {
+            extendMarkRange?: (mark: string) => {
+              setLink?: (attrs: { href: string }) => { run: () => boolean };
+            };
+            setLink?: (attrs: { href: string }) => { run: () => boolean };
+          }
+        )
+          .extendMarkRange?.('link')
+          .setLink?.({ href })
+          .run();
+      }
+    };
+    const activeRt = editor.getRichTextEditor();
+    if (activeRt?.view) {
+      invoke(activeRt);
+      return;
+    }
+    if (onlyShape) {
+      editor.setEditingShape(onlyShape.id);
+      window.requestAnimationFrame(() => {
+        const nextRt = editor.getRichTextEditor();
+        if (nextRt?.view) {
+          invoke(nextRt, 'all');
+        }
+      });
+    }
+  };
+
+  const isLinkActive = Boolean(richTextEditor?.view && richTextEditor.isActive('link'));
+  const sanitizedDraft = sanitizeRichTextUrl(linkDraft);
+
+  const openLinkPopover = (open: boolean) => {
+    if (open) {
+      const currentHref = isLinkActive
+        ? String(richTextEditor?.getAttributes('link')?.href ?? '')
+        : '';
+      setLinkDraft(currentHref);
+      setLinkInvalid(false);
+    }
+    setOpenPopover(open ? 'link' : null);
+  };
+
+  const handleLinkSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const safe = sanitizeRichTextUrl(linkDraft);
+    if (safe === null) {
+      setLinkInvalid(true);
+      linkInputRef.current?.focus();
+      return;
+    }
+    applyRichTextLink(safe);
+    setOpenPopover(null);
+  };
   const runRichTextOp = (command: RichTextCommand) => {
     const invoke = (
       rt: NonNullable<ReturnType<typeof editor.getRichTextEditor>>,
@@ -545,7 +637,117 @@ export function SelectionToolbar({
       {isTextCapableSelection && (
         <>
           <div className="ic-sep-v" />
-          {RICH_TEXT_BUTTONS.map((btn) => {
+          {RICH_TEXT_BUTTONS.slice(0, 3).map((btn) => {
+            const isActive = Boolean(richTextEditor?.view && richTextEditor.isActive(btn.id));
+            return (
+              <IcButton
+                key={btn.id}
+                iconOnly
+                softActive
+                active={isActive}
+                aria-label={btn.label}
+                tooltip={btn.label}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
+                onClick={() => runRichTextOp(btn.command)}
+              >
+                <TlIcon icon={btn.icon} />
+              </IcButton>
+            );
+          })}
+
+          <IcPopover open={openPopover === 'link'} onOpenChange={openLinkPopover}>
+            <IcPopoverTrigger asChild>
+              <IcButton
+                iconOnly
+                softActive
+                active={openPopover === 'link' || isLinkActive}
+                aria-label={t`Link`}
+                tooltip={t`Link (⌘⇧K)`}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
+              >
+                <TlIcon icon="link" />
+              </IcButton>
+            </IcPopoverTrigger>
+            <IcPopoverContent side="top" align="center" style={{ padding: 6, minWidth: 260 }}>
+              <form
+                onSubmit={handleLinkSubmit}
+                style={{ display: 'flex', alignItems: 'center', gap: 4 }}
+              >
+                <input
+                  ref={linkInputRef}
+                  type="text"
+                  className="ic-input"
+                  value={linkDraft}
+                  placeholder="https://example.com"
+                  aria-label={t`Link URL`}
+                  aria-invalid={linkInvalid || undefined}
+                  style={{
+                    flex: 1,
+                    minWidth: 160,
+                    height: 28,
+                    padding: '0 8px',
+                    fontSize: 12,
+                    borderRadius: 6,
+                    border: linkInvalid
+                      ? '1px solid var(--ic-danger, #dc2626)'
+                      : '1px solid var(--ic-border)',
+                    background: 'var(--ic-surface)',
+                    color: 'var(--ic-text)',
+                  }}
+                  onChange={(event) => {
+                    setLinkDraft(event.target.value);
+                    setLinkInvalid(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.preventDefault();
+                      setOpenPopover(null);
+                    }
+                  }}
+                />
+                <IcButton type="submit" softActive aria-label={t`Apply link`} tooltip={t`Apply`}>
+                  {t`Apply`}
+                </IcButton>
+                <IcButton
+                  type="button"
+                  iconOnly
+                  disabled={!sanitizedDraft}
+                  aria-label={t`Visit link`}
+                  tooltip={t`Visit link`}
+                  onClick={() => {
+                    if (sanitizedDraft) {
+                      window.open(sanitizedDraft, '_blank', 'noopener,noreferrer');
+                      setOpenPopover(null);
+                    }
+                  }}
+                >
+                  <TlIcon icon="external-link" />
+                </IcButton>
+                {isLinkActive && (
+                  <IcButton
+                    type="button"
+                    iconOnly
+                    aria-label={t`Remove link`}
+                    tooltip={t`Remove link`}
+                    onClick={() => {
+                      applyRichTextLink('');
+                      setOpenPopover(null);
+                    }}
+                  >
+                    <TlIcon icon="trash" />
+                  </IcButton>
+                )}
+              </form>
+            </IcPopoverContent>
+          </IcPopover>
+
+          {RICH_TEXT_BUTTONS.slice(3).map((btn) => {
             const isActive = Boolean(richTextEditor?.view && richTextEditor.isActive(btn.id));
             return (
               <IcButton

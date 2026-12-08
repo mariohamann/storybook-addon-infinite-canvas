@@ -196,6 +196,9 @@ function Harness() {
           editor.store.put(records);
         });
         window.__IC_EXPORT_PAGES__ = async (pagesSpec) => {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
           const out = {};
           for (const pageSpec of pagesSpec) {
             editor.setCurrentPage(pageSpec.id);

@@ -44,44 +44,61 @@
     "id": "document:document",
     "typeName": "document"
   },
-  "assets": {
-    "asset:pages-menu": {
-      "id": "asset:pages-menu",
-      "typeName": "asset",
-      "type": "image",
-      "props": {
-        "name": "pages-menu.png",
-        "src": "/__canvas/assets/pages-menu.png",
-        "w": 528,
-        "h": 440,
-        "mimeType": "image/png",
-        "isAnimated": false
-      },
-      "meta": {}
-    }
-  },
+  "assets": {},
   "globals": {
-    "user:pMTKVE68wWx5ag7wRBuzE": {
+    "user:alex": {
+      "id": "user:alex",
+      "typeName": "user",
+      "name": "Alex",
+      "color": "#0D9488",
+      "imageUrl": "",
+      "meta": {}
+    },
+    "user:mario": {
+      "id": "user:mario",
+      "typeName": "user",
       "name": "Mario",
       "color": "#9D5BD2",
       "imageUrl": "",
+      "meta": {}
+    },
+    "user:maya": {
+      "id": "user:maya",
+      "typeName": "user",
+      "name": "Maya",
+      "color": "#2563EB",
+      "imageUrl": "",
+      "meta": {}
+    },
+    "user:qH7ns7svdpf9JMlezKu6a": {
+      "name": "",
+      "color": "#FF802B",
+      "imageUrl": "",
       "meta": {},
-      "id": "user:pMTKVE68wWx5ag7wRBuzE",
+      "id": "user:qH7ns7svdpf9JMlezKu6a",
       "typeName": "user"
     }
   },
   "pages": [
     {
       "id": "page:start-here",
-      "file": "start-here.json"
+      "file": "01-start-here.json"
+    },
+    {
+      "id": "page:compare-variants",
+      "file": "02-compare-variants.json"
+    },
+    {
+      "id": "page:map-user-flows",
+      "file": "03-map-user-flows.json"
+    },
+    {
+      "id": "page:research-to-spec",
+      "file": "04-research-to-spec.json"
     },
     {
       "id": "page:design-system",
-      "file": "design-system.json"
-    },
-    {
-      "id": "page:specs-review",
-      "file": "specs-review.json"
+      "file": "05-design-system.json"
     }
   ]
 }

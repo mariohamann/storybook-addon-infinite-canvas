@@ -4,10 +4,10 @@ import {
   createCommentThread,
   createShapeId,
   PageRecordType,
-  toRichText,
   type TLCommentThread,
   type TLPageId,
   type TLRecord,
+  type TLRichText,
   type TLShape,
   type TLShapeId,
 } from '@tldraw/tlschema';
@@ -15,7 +15,12 @@ import { getIndexAbove, type IndexKey } from '@tldraw/utils';
 import { collectStoreValidationErrors } from './board-storage.ts';
 import { listCommentContexts } from './comment-context.ts';
 import { buildCanvasDeepLink } from './deep-link.ts';
-import { formatCommentWithQuote, richTextToPlainText, slugifySpecFile } from './markdown.ts';
+import {
+  formatCommentWithQuote,
+  markdownToRichText,
+  richTextToPlainText,
+  slugifySpecFile,
+} from './markdown.ts';
 import { createCanvasTLSchema } from './spec-shape.ts';
 import { parseStoryIdFromUrl, storyEmbedUrl } from './story-catalog.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
@@ -38,6 +43,67 @@ function extractPlainText(props: Record<string, unknown>): string {
     return richTextToPlainText(props.richText);
   }
   return '';
+}
+
+const NOTE_LABEL_FONT_SIZES: Record<string, number> = {
+  s: 18,
+  m: 22,
+  l: 26,
+  xl: 32,
+};
+
+/**
+ * Mirrors tldraw's NoteShapeUtil.measureNoteLabelSize in headless Node:
+ * shrinks `fontSizeAdjustment` toward 14px if a word would overflow the 168px
+ * inner width, and computes `growY` so multi-line sticky notes expand vertically.
+ */
+export function estimateNoteSizeAdjustments(
+  plainText: string,
+  size: string,
+): { fontSizeAdjustment: number; growY: number } {
+  const baseFontSize = NOTE_LABEL_FONT_SIZES[size] ?? NOTE_LABEL_FONT_SIZES.s;
+  const innerWidth = 168; // 200px note width - 2 * 16px label padding
+  const noteHeight = 200;
+  const paddingY = 32;
+  const lineHeight = 1.35;
+  const charWidthRatio = 0.56;
+
+  const words = plainText.split(/\s+/).filter(Boolean);
+  const longestWord = words.reduce((max, w) => Math.max(max, w.length), 0);
+
+  let fontSize = baseFontSize;
+  while (fontSize > 14 && longestWord * fontSize * charWidthRatio > innerWidth) {
+    fontSize -= 1;
+  }
+  const fontSizeAdjustment = fontSize === baseFontSize ? 1 : fontSize / baseFontSize;
+
+  const charsPerLine = Math.max(8, Math.floor(innerWidth / (fontSize * charWidthRatio)));
+  const paragraphs = plainText.split('\n');
+  let totalLines = 0;
+  for (const para of paragraphs) {
+    const trimmed = para.trim();
+    if (!trimmed) {
+      totalLines += 1;
+      continue;
+    }
+    let lineLen = 0;
+    let lines = 1;
+    for (const word of trimmed.split(/\s+/)) {
+      if (lineLen === 0) {
+        lineLen = word.length;
+      } else if (lineLen + 1 + word.length <= charsPerLine) {
+        lineLen += 1 + word.length;
+      } else {
+        lines += 1;
+        lineLen = word.length;
+      }
+    }
+    totalLines += lines;
+  }
+
+  const labelHeight = totalLines * fontSize * lineHeight + paddingY;
+  const growY = Math.max(0, Math.ceil(labelHeight - noteHeight));
+  return { fontSizeAdjustment, growY };
 }
 
 function shapeBelongsToPage(
@@ -236,7 +302,7 @@ export async function executeCanvasCommand(
         pageId: thread.pageId,
         threadId: thread.id,
         authorId: 'canvas-agent',
-        body: toRichText(input.text.trim()),
+        body: markdownToRichText(input.text.trim()) as unknown as TLRichText,
       });
       schema.validateRecord(null as never, comment as unknown as TLRecord, 'initialize', null);
       room.storage.transaction((transaction) =>
@@ -313,13 +379,21 @@ export async function executeCanvasCommand(
           scale: 1,
           flipX: false,
           flipY: false,
-          richText: toRichText(typeof input.text === 'string' ? input.text.trim() : ''),
+          richText: markdownToRichText(
+            typeof input.text === 'string' ? input.text.trim() : '',
+          ) as unknown as TLRichText,
         },
       });
     } else if (kind === 'note') {
       if (typeof input.text !== 'string' || !input.text.trim()) {
         throw new Error('Provide note text.');
       }
+      const noteSize = typeof input.size === 'string' ? input.size : 's';
+      const noteRichText = markdownToRichText(input.text.trim()) as unknown as TLRichText;
+      const { fontSizeAdjustment, growY } = estimateNoteSizeAdjustments(
+        richTextToPlainText(noteRichText),
+        noteSize,
+      );
       created = schema.types.shape.create({
         id: createShapeId(),
         type: 'note',
@@ -330,16 +404,16 @@ export async function executeCanvasCommand(
         props: {
           color: typeof input.color === 'string' ? input.color : 'yellow',
           labelColor: 'black',
-          size: typeof input.size === 'string' ? input.size : 's',
+          size: noteSize,
           font: typeof input.font === 'string' ? input.font : 'draw',
-          fontSizeAdjustment: 1,
+          fontSizeAdjustment,
           align: 'middle',
           verticalAlign: 'middle',
-          growY: 0,
+          growY,
           url: '',
           scale: 1,
-          textLastEditedBy: '',
-          richText: toRichText(input.text.trim()),
+          textLastEditedBy: null,
+          richText: noteRichText,
         },
       });
     } else if (kind === 'arrow') {
@@ -370,7 +444,9 @@ export async function executeCanvasCommand(
           labelPosition: 0.5,
           font: typeof input.font === 'string' ? input.font : 'draw',
           scale: 1,
-          richText: toRichText(typeof input.text === 'string' ? input.text.trim() : ''),
+          richText: markdownToRichText(
+            typeof input.text === 'string' ? input.text.trim() : '',
+          ) as unknown as TLRichText,
         },
       });
       const bindEndpoints: Array<{ terminal: 'start' | 'end'; targetId: unknown }> = [
@@ -416,7 +492,7 @@ export async function executeCanvasCommand(
           w: typeof input.width === 'number' && input.width >= 60 ? input.width : 400,
           scale: 1,
           autoSize: typeof input.width !== 'number',
-          richText: toRichText(input.text.trim()),
+          richText: markdownToRichText(input.text.trim()) as unknown as TLRichText,
         },
       });
     } else if (kind === 'spec') {
@@ -590,7 +666,7 @@ export async function executeCanvasCommand(
     pageId,
     threadId: thread.id,
     authorId: 'canvas-agent',
-    body: toRichText(bodyText),
+    body: markdownToRichText(bodyText) as unknown as TLRichText,
   });
   schema.validateRecord(null as never, thread as unknown as TLRecord, 'initialize', null);
   schema.validateRecord(null as never, comment as unknown as TLRecord, 'initialize', null);

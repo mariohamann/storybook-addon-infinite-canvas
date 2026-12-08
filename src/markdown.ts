@@ -255,12 +255,193 @@ export function tiptapJsonToMarkdown(doc: unknown): string {
 }
 
 /**
+ * Sanitizes a URL for tldraw rich-text links or shape `url` props.
+ * Allows `https://`, `http://`, `mailto:`, and relative `/` or `#` links
+ * (used for Storybook deep links), and upgrades bare domains like `example.com`.
+ * Rejects unsafe schemes such as `javascript:` or `data:`.
+ */
+export function sanitizeRichTextUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) return trimmed;
+  if (/^(https?:|mailto:)/i.test(trimmed)) return trimmed;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return null;
+  if (/^[^\s/]+\.[^\s]+/.test(trimmed)) return `https://${trimmed}`;
+  return null;
+}
+
+type RichTextMark =
+  | { type: 'bold' | 'italic' | 'code' | 'highlight' }
+  | { type: 'link'; attrs: { href: string; target: string; rel: string } };
+
+type RichTextInlineNode = {
+  type: 'text';
+  text: string;
+  marks?: RichTextMark[];
+};
+
+type RichTextBlockNode =
+  | { type: 'paragraph'; attrs?: { dir: 'auto' }; content?: RichTextInlineNode[] }
+  | {
+      type: 'bulletList' | 'orderedList';
+      content: Array<{ type: 'listItem'; content: RichTextBlockNode[] }>;
+    }
+  | {
+      type: 'taskList';
+      content: Array<{
+        type: 'taskItem';
+        attrs: { checked: boolean };
+        content: RichTextBlockNode[];
+      }>;
+    };
+
+export type RichTextDoc = {
+  type: 'doc';
+  content: RichTextBlockNode[];
+};
+
+const INLINE_TOKEN_RE =
+  /(\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|==([^=]+)==|`([^`]+)`|\*([^*]+)\*)/g;
+
+function parseInlineRichText(line: string): RichTextInlineNode[] {
+  if (!line) return [];
+  const nodes: RichTextInlineNode[] = [];
+  let lastIndex = 0;
+  INLINE_TOKEN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = INLINE_TOKEN_RE.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push({ type: 'text', text: line.slice(lastIndex, match.index) });
+    }
+    if (match[2] !== undefined && match[3] !== undefined) {
+      const safeHref = sanitizeRichTextUrl(match[3]);
+      if (safeHref) {
+        nodes.push({
+          type: 'text',
+          text: match[2],
+          marks: [
+            {
+              type: 'link',
+              attrs: {
+                href: safeHref,
+                target: '_blank',
+                rel: 'noopener noreferrer nofollow',
+              },
+            },
+          ],
+        });
+      } else {
+        nodes.push({ type: 'text', text: match[2] });
+      }
+    } else if (match[4] !== undefined) {
+      nodes.push({ type: 'text', text: match[4], marks: [{ type: 'bold' }] });
+    } else if (match[5] !== undefined) {
+      nodes.push({ type: 'text', text: match[5], marks: [{ type: 'highlight' }] });
+    } else if (match[6] !== undefined) {
+      nodes.push({ type: 'text', text: match[6], marks: [{ type: 'code' }] });
+    } else if (match[7] !== undefined) {
+      nodes.push({ type: 'text', text: match[7], marks: [{ type: 'italic' }] });
+    }
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < line.length) {
+    nodes.push({ type: 'text', text: line.slice(lastIndex) });
+  }
+  return nodes;
+}
+
+function makeParagraph(text: string): RichTextBlockNode {
+  const inline = parseInlineRichText(text);
+  return inline.length > 0 ? { type: 'paragraph', content: inline } : { type: 'paragraph' };
+}
+
+/**
+ * Converts Markdown into a tldraw 5.7 `TLRichText` ProseMirror document
+ * supporting **bold**, *italic*, `code`, ==highlight==, [links](url),
+ * bullet lists (`- item`), ordered lists (`1. item`), and checkboxes (`- [ ]` / `- [x]`).
+ */
+export function markdownToRichText(markdown: string): RichTextDoc {
+  const normalized = markdown.replace(/\r\n?/g, '\n');
+  if (!normalized) {
+    return { type: 'doc', content: [{ type: 'paragraph' }] };
+  }
+  const lines = normalized.split('\n');
+  const blocks: RichTextBlockNode[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Task list: - [ ] item or - [x] item
+    if (/^\s*[-*]\s+\[([ xX])\]\s+/.test(line)) {
+      const items: Array<{
+        type: 'taskItem';
+        attrs: { checked: boolean };
+        content: RichTextBlockNode[];
+      }> = [];
+      while (i < lines.length) {
+        const m = lines[i].match(/^\s*[-*]\s+\[([ xX])\]\s+(.*)$/);
+        if (!m) break;
+        items.push({
+          type: 'taskItem',
+          attrs: { checked: m[1].toLowerCase() === 'x' },
+          content: [makeParagraph(m[2])],
+        });
+        i += 1;
+      }
+      blocks.push({ type: 'taskList', content: items });
+      continue;
+    }
+
+    // Bullet list: - item, * item, or • item
+    if (/^\s*(?:[-*•])\s+/.test(line)) {
+      const items: Array<{ type: 'listItem'; content: RichTextBlockNode[] }> = [];
+      while (i < lines.length) {
+        if (/^\s*[-*]\s+\[([ xX])\]\s+/.test(lines[i])) break;
+        const m = lines[i].match(/^\s*(?:[-*•])\s+(.*)$/);
+        if (!m) break;
+        items.push({ type: 'listItem', content: [makeParagraph(m[1])] });
+        i += 1;
+      }
+      blocks.push({ type: 'bulletList', content: items });
+      continue;
+    }
+
+    // Ordered list: 1. item
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items: Array<{ type: 'listItem'; content: RichTextBlockNode[] }> = [];
+      while (i < lines.length) {
+        const m = lines[i].match(/^\s*\d+\.\s+(.*)$/);
+        if (!m) break;
+        items.push({ type: 'listItem', content: [makeParagraph(m[1])] });
+        i += 1;
+      }
+      blocks.push({ type: 'orderedList', content: items });
+      continue;
+    }
+
+    blocks.push(makeParagraph(line));
+    i += 1;
+  }
+
+  return {
+    type: 'doc',
+    content: blocks.length > 0 ? blocks : [{ type: 'paragraph' }],
+  };
+}
+
+/**
  * Extracts plain text from a tldraw `TLRichText` ProseMirror document without
  * importing browser UI packages (safe in Node CLI, MCP, and static builds).
  */
 export function richTextToPlainText(node: unknown): string {
   if (!node || typeof node !== 'object') return '';
-  const record = node as { text?: unknown; content?: unknown[] };
+  const record = node as {
+    type?: unknown;
+    text?: unknown;
+    attrs?: { checked?: unknown };
+    content?: unknown[];
+  };
   if (typeof record.text === 'string') return record.text;
   if (!Array.isArray(record.content)) return '';
   const parts: string[] = [];
@@ -268,14 +449,22 @@ export function richTextToPlainText(node: unknown): string {
     const text = richTextToPlainText(child);
     if (text) parts.push(text);
   }
-  return parts.join(
-    parts.length > 1 &&
-      record.content.some(
-        (c) => c && typeof c === 'object' && (c as { type?: string }).type === 'paragraph',
-      )
-      ? '\n'
-      : '',
-  );
+  const hasBlockChild = record.content.some((c) => {
+    const t = c && typeof c === 'object' ? (c as { type?: string }).type : undefined;
+    return (
+      t === 'paragraph' ||
+      t === 'bulletList' ||
+      t === 'orderedList' ||
+      t === 'taskList' ||
+      t === 'listItem' ||
+      t === 'taskItem'
+    );
+  });
+  const joined = parts.join(parts.length > 1 && hasBlockChild ? '\n' : '');
+  if (record.type === 'taskItem') {
+    return `${record.attrs?.checked ? '[x]' : '[ ]'} ${joined}`.trim();
+  }
+  return joined;
 }
 
 export function slugifySpecFile(title: string, idSuffix: string): string {

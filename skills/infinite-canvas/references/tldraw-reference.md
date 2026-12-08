@@ -31,13 +31,13 @@ For deep SDK questions, fetch tldraw's official LLM-ready docs:
 
 ### tldraw Default Shapes (13)
 
-| Category   | `type`                                | Notes                                                                                                                                     |
-| ---------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Text       | `text`, `note`                        | `text` supports `autoSize: true` (fits content) or fixed `w`. `note` is a sticky note; set `fontSizeAdjustment: 1` for consistent sizing. |
-| Drawing    | `geo`, `draw`, `line`, `highlight`    | `geo` renders 20 geometric primitives with optional labels (`rectangle`, `ellipse`, `diamond`, `triangle`, `cloud`, `star`, etc.).        |
-| Media      | `image`, `video`, `bookmark`, `embed` | `image`/`video` reference `asset:*` records in `board.json`.                                                                              |
-| Structural | `frame`, `group`                      | `frame` acts as a named section container (`parentId` of child shapes points to the frame ID).                                            |
-| Connector  | `arrow`                               | Connects shapes via `binding` records (`kind: 'arc'                                                                                       | 'elbow'`). |
+| Category   | `type`                                | Notes                                                                                                                                                                                                                                                                                              |
+| ---------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text       | `text`, `note`                        | `text` supports `autoSize: true` (fits content) or fixed `w`. `note` is a 200×200 sticky note: `fontSizeAdjustment` is a **ratio multiplier** (`(0, 1]`, default `1` — **never `0`**, which renders 0px invisible text); `growY` expands height past 200px; `textLastEditedBy` defaults to `null`. |
+| Drawing    | `geo`, `draw`, `line`, `highlight`    | `geo` renders 20 geometric primitives with optional labels (`rectangle`, `ellipse`, `diamond`, `triangle`, `cloud`, `star`, etc.).                                                                                                                                                                 |
+| Media      | `image`, `video`, `bookmark`, `embed` | `image`/`video` reference `asset:*` records in `board.json`.                                                                                                                                                                                                                                       |
+| Structural | `frame`, `group`                      | `frame` acts as a named section container (`parentId` of child shapes points to the frame ID).                                                                                                                                                                                                     |
+| Connector  | `arrow`                               | Connects shapes via `binding` records (`kind: 'arc'                                                                                                                                                                                                                                                | 'elbow'`). |
 
 ## Exact tldraw 5.7 Style Enums
 
@@ -49,6 +49,63 @@ For deep SDK questions, fetch tldraw's official LLM-ready docs:
 - **`geo`**: `rectangle`, `ellipse`, `triangle`, `diamond`, `pentagon`, `hexagon`, `octagon`, `star`, `rhombus`, `rhombus-2`, `oval`, `trapezoid`, `arrow-right`, `arrow-left`, `arrow-up`, `arrow-down`, `x-box`, `check-box`, `cloud`, `heart`
 - **`arrowKind`**: `arc`, `elbow`
 - **`arrowheadStart` / `arrowheadEnd`**: `none`, `arrow`, `triangle`, `square`, `dot`, `pipe`, `diamond`, `inverted`, `bar`
+
+## Rich Text in `text`, `note`, `geo`, `arrow` & Comments
+
+When mutating through MCP (`canvas_annotate`, `canvas_comment`) or CLI (`infinite-canvas`), the `text` field automatically parses Markdown into tldraw 5.7 TipTap `richText`:
+
+- **Inline marks:** `**bold**`, `*italic*`, `` `code` ``, `==highlight==`, and `[label](https://example.com)` (relative `/...` links are also allowed for Storybook deep links)
+- **Lists:** `- bullet item`, `1. numbered item`
+- **Checkboxes (Task lists):** `- [ ] open item` and `- [x] completed item`
+
+When editing `pages/<slug>.json` offline, tldraw 5.7 stores rich text as TipTap ProseMirror JSON in `props.richText`:
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "See " },
+        {
+          "type": "text",
+          "text": "02 · Compare Variants",
+          "marks": [
+            {
+              "type": "link",
+              "attrs": {
+                "href": "/?path=/story/demo--board&canvasPage=page:compare-variants",
+                "target": "_blank",
+                "rel": "noopener noreferrer nofollow"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "taskList",
+      "content": [
+        {
+          "type": "taskItem",
+          "attrs": { "checked": true },
+          "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Compare variants" }] }
+          ]
+        },
+        {
+          "type": "taskItem",
+          "attrs": { "checked": false },
+          "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "Ship rollout" }] }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
 
 ## Arrow Bindings (`typeName: 'binding'`)
 
@@ -84,3 +141,4 @@ To connect an arrow to shapes so it stays attached when shapes move, attach `sta
 - **Avoid labeled short arrows:** tldraw clamps built-in arrow labels to the arrow's span, causing mid-word wraps and broken shafts. Instead, create an `autoSize: true` `text` shape (`font: 'draw'`, `size: 's'`) and connect it to the target shape with an **unlabeled** arrow (`fromShapeId` + `toShapeId`).
 - **Keep fallback `start`/`end` coordinates accurate on bound arrows:** Static Playwright SVG exports strip embed/spec bindings during annotation export, so accurate `start`/`end` coordinates ensure crisp curves in both live and static views.
 - **Give boxed text breathing room:** For multi-line `geo` cards, size `h` generously (e.g. `136px+` for a title + 3 lines at `size: 's'`).
+- **Size sticky notes properly (`note`):** tldraw renders sticky notes at `200×200` base dimensions with `LABEL_FONT_SIZES` (`s` = `18px`, `m` = `22px`, `l` = `26px`, `xl` = `32px`) and `16px` padding (`168px` inner width). `fontSizeAdjustment` is a **multiplier** in `(0, 1]` (never `0` — `0` produces invisible `0px` text!), and `growY` expands height below `200px` when text wraps past ~6 lines. Prefer `size: 's'` and create notes through `canvas_annotate` (which estimates both `fontSizeAdjustment` and `growY` automatically); set `textLastEditedBy: null`.

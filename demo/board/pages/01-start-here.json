@@ -1,0 +1,618 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:start-here",
+    "name": "01 · Start Here",
+    "index": "a1",
+    "typeName": "page"
+  },
+  "records": {
+    "binding:7TWsRYL86Xq0rTq6yMgt1": {
+      "meta": {},
+      "id": "binding:7TWsRYL86Xq0rTq6yMgt1",
+      "type": "arrow",
+      "fromId": "shape:oo5gcYX_drGtPyhVvFgEv",
+      "toId": "shape:p1-live-caption",
+      "props": {
+        "isPrecise": false,
+        "isExact": false,
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "snap": "center",
+        "terminal": "start"
+      },
+      "typeName": "binding"
+    },
+    "binding:pjoa2qqvUamLCzkJlDruQ": {
+      "meta": {},
+      "id": "binding:pjoa2qqvUamLCzkJlDruQ",
+      "type": "arrow",
+      "fromId": "shape:oo5gcYX_drGtPyhVvFgEv",
+      "toId": "shape:p1-live-story",
+      "props": {
+        "isPrecise": true,
+        "isExact": false,
+        "normalizedAnchor": {
+          "x": 0.4716434415633143,
+          "y": 0.9570473440275794
+        },
+        "snap": "none",
+        "terminal": "end"
+      },
+      "typeName": "binding"
+    },
+    "comment-thread:Xh6B2bT0moqs5KlhaeL1o": {
+      "id": "comment-thread:Xh6B2bT0moqs5KlhaeL1o",
+      "typeName": "comment-thread",
+      "pageId": "page:start-here",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:p1-what-list",
+        "x": 0.9771308080995426,
+        "y": 0.9454998011009679,
+        "isPrecise": true
+      },
+      "createdBy": "user:mario",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:35lV_VKyTaMJvOkEfXGjf": {
+      "id": "comment:35lV_VKyTaMJvOkEfXGjf",
+      "typeName": "comment",
+      "threadId": "comment-thread:Xh6B2bT0moqs5KlhaeL1o",
+      "pageId": "page:start-here",
+      "authorId": "user:maya",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Try dragging the team-size slider, then jump to 02 · Compare Variants to see all three proposals side by side."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:WdHLKLwpwtbuz5cmQTExW": {
+      "id": "comment:WdHLKLwpwtbuz5cmQTExW",
+      "typeName": "comment",
+      "threadId": "comment-thread:Xh6B2bT0moqs5KlhaeL1o",
+      "pageId": "page:start-here",
+      "authorId": "user:mario",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Click any numbered pin to read anchored comments from teammates or AI assistants."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:oo5gcYX_drGtPyhVvFgEv": {
+      "x": 854.6615526680929,
+      "y": 755.2075076524713,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:oo5gcYX_drGtPyhVvFgEv",
+      "type": "arrow",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "dash": "solid",
+        "size": "m",
+        "fill": "none",
+        "color": "blue",
+        "labelColor": "black",
+        "bend": 19.806014034408115,
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 2,
+          "y": 0
+        },
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        },
+        "labelPosition": 0.5,
+        "font": "draw",
+        "scale": 1
+      },
+      "parentId": "page:start-here",
+      "index": "aEna6",
+      "typeName": "shape"
+    },
+    "shape:p1-live-caption": {
+      "x": 602.0482659121346,
+      "y": 765.0009353925668,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p1-live-caption",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "aDL2X",
+      "props": {
+        "color": "blue",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "middle",
+        "w": 352.4454750898939,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Not a screenshot — every card on this board is a live Storybook story!"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p1-live-story": {
+      "x": 567.2940923457215,
+      "y": 237.14989405344096,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p1-live-story",
+      "type": "embed",
+      "parentId": "page:start-here",
+      "index": "aCYBz",
+      "props": {
+        "url": "/iframe.html?id=demo-upgrade-proposals--variant-b-usage-slider&viewMode=story",
+        "w": 540,
+        "h": 460
+      },
+      "typeName": "shape"
+    },
+    "shape:p1-sub": {
+      "x": 60,
+      "y": 120,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p1-sub",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "a3ulI",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 980,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "A collaborative whiteboard inside Storybook — powered by live, interactive components instead of static screenshots."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p1-title": {
+      "x": 60,
+      "y": 56,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p1-title",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "a2euI",
+      "props": {
+        "color": "black",
+        "size": "xl",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 315.3374938964844,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Infinite Canvas"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p1-what-h": {
+      "x": 60,
+      "y": 246.4368610645074,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p1-what-h",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "a4DzN",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 243.83750915527344,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "What you can do here"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p1-what-list": {
+      "x": 60,
+      "y": 286.4368610645074,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p1-what-list",
+      "type": "text",
+      "parentId": "page:start-here",
+      "index": "a5uCX",
+      "props": {
+        "color": "black",
+        "size": "s",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 406.1723867632253,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "bulletList",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "listItem",
+                  "attrs": {
+                    "dir": "auto"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "dir": "auto"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Compare live UI variants side by side and test real interactions"
+                        },
+                        {
+                          "type": "hardBreak",
+                          "attrs": {
+                            "dir": "auto"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "→ "
+                        },
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "link",
+                              "attrs": {
+                                "href": "/?path=/story/demo--board&canvasPage=page:compare-variants",
+                                "target": "_blank",
+                                "rel": "noopener noreferrer nofollow",
+                                "class": null,
+                                "title": null
+                              }
+                            }
+                          ],
+                          "text": "Example ”Compare Variants”"
+                        },
+                        {
+                          "type": "text",
+                          "text": " "
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "listItem",
+                  "attrs": {
+                    "dir": "auto"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "dir": "auto"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Map multi-step user flows including validation and success states"
+                        },
+                        {
+                          "type": "hardBreak",
+                          "attrs": {
+                            "dir": "auto"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "→ "
+                        },
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "link",
+                              "attrs": {
+                                "href": "/?path=/story/demo--board&canvasPage=page:map-user-flows",
+                                "target": "_blank",
+                                "rel": "noopener noreferrer nofollow",
+                                "class": null,
+                                "title": null
+                              }
+                            }
+                          ],
+                          "text": "Example “Map User Flows”"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "listItem",
+                  "attrs": {
+                    "dir": "auto"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "dir": "auto"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Turn research quotes and team stickies into living Markdown specs"
+                        },
+                        {
+                          "type": "hardBreak",
+                          "attrs": {
+                            "dir": "auto"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "→ "
+                        },
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "link",
+                              "attrs": {
+                                "href": "/?path=/story/demo--board&canvasPage=page:research-to-spec",
+                                "target": "_blank",
+                                "rel": "noopener noreferrer nofollow",
+                                "class": null,
+                                "title": null
+                              }
+                            }
+                          ],
+                          "text": "Example “Research to Spec”"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "listItem",
+                  "attrs": {
+                    "dir": "auto"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "dir": "auto"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Inspect Design Systems and guidelines in one spatial view"
+                        },
+                        {
+                          "type": "hardBreak",
+                          "attrs": {
+                            "dir": "auto"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": "→ "
+                        },
+                        {
+                          "type": "text",
+                          "marks": [
+                            {
+                              "type": "link",
+                              "attrs": {
+                                "href": "/?path=/story/demo--board&canvasPage=page:design-system",
+                                "target": "_blank",
+                                "rel": "noopener noreferrer nofollow",
+                                "class": null,
+                                "title": null
+                              }
+                            }
+                          ],
+                          "text": "Example “Design System”"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "listItem",
+                  "attrs": {
+                    "dir": "auto"
+                  },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "attrs": {
+                        "dir": "auto"
+                      },
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Review together with teammates (additional setup needed) and AI assistants in anchored comments"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    }
+  }
+}

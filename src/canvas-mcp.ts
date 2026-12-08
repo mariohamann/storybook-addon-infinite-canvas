@@ -195,7 +195,7 @@ server.registerTool(
   'canvas_annotate',
   {
     description:
-      'Create a schema-validated section, geo shape, sticky note, arrow (optionally bound with fromShapeId/toShapeId), text block, or Markdown spec card on a page.',
+      'Create a schema-validated section, geo shape, sticky note, arrow (optionally bound with fromShapeId/toShapeId), text block, or Markdown spec card on a page. The `text` field parses Markdown into tldraw rich text: **bold**, *italic*, `code`, ==highlight==, [links](url), bullet lists (`- item`), numbered lists (`1. item`), and checkboxes (`- [ ]` / `- [x]`).',
     inputSchema: {
       kind: z.enum(['section', 'geo', 'note', 'arrow', 'text', 'spec']),
       pageId: z.string(),
@@ -206,7 +206,12 @@ server.registerTool(
       title: z.string().optional(),
       markdown: z.string().optional(),
       file: z.string().optional(),
-      text: z.string().optional(),
+      text: z
+        .string()
+        .describe(
+          'Text content for text/note/geo/arrow shapes. Supports Markdown rich text: **bold**, *italic*, `code`, ==highlight==, [label](url), `- item`, `1. item`, and `- [ ]` / `- [x]` checkboxes.',
+        )
+        .optional(),
       color: tldrawColor.optional(),
       size: tldrawSize.optional(),
       font: tldrawFont.optional(),

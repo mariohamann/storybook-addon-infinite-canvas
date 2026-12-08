@@ -1,0 +1,717 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:map-user-flows",
+    "name": "03 · Map User Flows",
+    "index": "a3",
+    "typeName": "page"
+  },
+  "records": {
+    "comment-thread:J18P3ft1bf-DbKfld654-": {
+      "id": "comment-thread:J18P3ft1bf-DbKfld654-",
+      "typeName": "comment-thread",
+      "pageId": "page:map-user-flows",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:flow-step-2c",
+        "x": 0.82,
+        "y": 0.72,
+        "isPrecise": true
+      },
+      "createdBy": "user:mario",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment-thread:ysKQqY8zy5vt56zSjkbxK": {
+      "id": "comment-thread:ysKQqY8zy5vt56zSjkbxK",
+      "typeName": "comment-thread",
+      "pageId": "page:map-user-flows",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:flow-step-2b",
+        "x": 0.82,
+        "y": 0.34,
+        "isPrecise": true
+      },
+      "createdBy": "user:maya",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:4OKppZ6LajP6MoOfV3XbP": {
+      "id": "comment:4OKppZ6LajP6MoOfV3XbP",
+      "typeName": "comment",
+      "threadId": "comment-thread:J18P3ft1bf-DbKfld654-",
+      "pageId": "page:map-user-flows",
+      "authorId": "user:mario",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Should we also show the annual total ($2,304/yr) next to the discounted monthly price?"
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:JyW5cuUEUSI6u0wjw9Nrk": {
+      "id": "comment:JyW5cuUEUSI6u0wjw9Nrk",
+      "typeName": "comment",
+      "threadId": "comment-thread:ysKQqY8zy5vt56zSjkbxK",
+      "pageId": "page:map-user-flows",
+      "authorId": "user:alex",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Confirmed — promo typos also stay inline without resetting company details."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:x7gKtqWF9htOsfOQb-Dy4": {
+      "id": "comment:x7gKtqWF9htOsfOQb-Dy4",
+      "typeName": "comment",
+      "threadId": "comment-thread:ysKQqY8zy5vt56zSjkbxK",
+      "pageId": "page:map-user-flows",
+      "authorId": "user:maya",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Inline error keeps the typed email intact instead of clearing the form."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:arrow-1-2": {
+      "x": 524,
+      "y": 300,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-1-2",
+      "type": "arrow",
+      "parentId": "shape:p3-workspace",
+      "index": "afz2UV",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "blue",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 92,
+          "y": 0
+        },
+        "bend": 0,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-2-3": {
+      "x": 1104,
+      "y": 300,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-2-3",
+      "type": "arrow",
+      "parentId": "shape:p3-workspace",
+      "index": "ahPvj",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "green",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 92,
+          "y": 0
+        },
+        "bend": 0,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-2a-2b": {
+      "x": 740,
+      "y": 688,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-2a-2b",
+      "type": "arrow",
+      "parentId": "shape:p3-workspace",
+      "index": "am2z5",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "red",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -180,
+          "y": 92
+        },
+        "bend": 14,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-2a-2c": {
+      "x": 980,
+      "y": 688,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-2a-2c",
+      "type": "arrow",
+      "parentId": "shape:p3-workspace",
+      "index": "aoizY",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 160,
+          "y": 92
+        },
+        "bend": -14,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:flow-step-1": {
+      "x": 40,
+      "y": 64,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:flow-step-1",
+      "type": "embed",
+      "parentId": "shape:p3-workspace",
+      "index": "acUPB",
+      "props": {
+        "url": "/iframe.html?id=demo-checkout-flow--step-1-select-plan&viewMode=story",
+        "w": 480,
+        "h": 490
+      },
+      "typeName": "shape"
+    },
+    "shape:flow-step-2a": {
+      "x": 620,
+      "y": 64,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:flow-step-2a",
+      "type": "embed",
+      "parentId": "shape:p3-workspace",
+      "index": "adrUY",
+      "props": {
+        "url": "/iframe.html?id=demo-checkout-flow--step-2-billing-details&viewMode=story",
+        "w": 480,
+        "h": 620
+      },
+      "typeName": "shape"
+    },
+    "shape:flow-step-2b": {
+      "x": 300,
+      "y": 786,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:flow-step-2b",
+      "type": "embed",
+      "parentId": "shape:p3-workspace",
+      "index": "akElb",
+      "props": {
+        "url": "/iframe.html?id=demo-checkout-flow--step-2-b-validation-error&viewMode=story",
+        "w": 480,
+        "h": 680
+      },
+      "typeName": "shape"
+    },
+    "shape:flow-step-2c": {
+      "x": 920,
+      "y": 786,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:flow-step-2c",
+      "type": "embed",
+      "parentId": "shape:p3-workspace",
+      "index": "alskn",
+      "props": {
+        "url": "/iframe.html?id=demo-checkout-flow--step-2-c-promo-applied&viewMode=story",
+        "w": 480,
+        "h": 680
+      },
+      "typeName": "shape"
+    },
+    "shape:flow-step-3": {
+      "x": 1200,
+      "y": 64,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:flow-step-3",
+      "type": "embed",
+      "parentId": "shape:p3-workspace",
+      "index": "aetSn",
+      "props": {
+        "url": "/iframe.html?id=demo-checkout-flow--step-3-confirmation&viewMode=story",
+        "w": 480,
+        "h": 489
+      },
+      "typeName": "shape"
+    },
+    "shape:label-1-2": {
+      "x": 528,
+      "y": 260,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:label-1-2",
+      "type": "text",
+      "parentId": "shape:p3-workspace",
+      "index": "agtaf",
+      "props": {
+        "color": "blue",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Choose Pro"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:label-2-3": {
+      "x": 1106,
+      "y": 260,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:label-2-3",
+      "type": "text",
+      "parentId": "shape:p3-workspace",
+      "index": "aiT7I",
+      "props": {
+        "color": "green",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Valid submit"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:label-2a-2b": {
+      "x": 475,
+      "y": 706,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:label-2a-2b",
+      "type": "text",
+      "parentId": "shape:p3-workspace",
+      "index": "anoDv",
+      "props": {
+        "color": "red",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Invalid email"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:label-2a-2c": {
+      "x": 1090,
+      "y": 706,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:label-2a-2c",
+      "type": "text",
+      "parentId": "shape:p3-workspace",
+      "index": "apVGQ",
+      "props": {
+        "color": "violet",
+        "size": "s",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Apply WELCOME20"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:note-edge-tip": {
+      "x": 1440,
+      "y": 900,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-edge-tip",
+      "type": "note",
+      "parentId": "shape:p3-workspace",
+      "index": "aqn4f",
+      "props": {
+        "color": "yellow",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 24,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Tip:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Both bottom cards run live interactions automatically — you can still edit the fields yourself!"
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:p3-row1-label": {
+      "x": 40,
+      "y": 24,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p3-row1-label",
+      "type": "text",
+      "parentId": "shape:p3-workspace",
+      "index": "abuxn",
+      "props": {
+        "color": "blue",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Happy path"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p3-sub": {
+      "x": 60,
+      "y": 114,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p3-sub",
+      "type": "text",
+      "parentId": "page:map-user-flows",
+      "index": "aZjqf",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 1120,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Lay out the happy path across the top row and branch into real validation and promo states below — all rendered from live stories."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p3-title": {
+      "x": 60,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p3-title",
+      "type": "text",
+      "parentId": "page:map-user-flows",
+      "index": "aYKLv",
+      "props": {
+        "color": "black",
+        "size": "xl",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 880.125,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Map multi-step flows with real edge states"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p3-workspace": {
+      "x": 60,
+      "y": 271.32105243731104,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p3-workspace",
+      "type": "frame",
+      "parentId": "page:map-user-flows",
+      "index": "aaag2",
+      "props": {
+        "name": "Example Workspace · Northstar Upgrade Checkout Flow",
+        "w": 1740,
+        "h": 1511.931586809071,
+        "color": "light-violet"
+      },
+      "typeName": "shape"
+    }
+  }
+}

@@ -1,0 +1,789 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:compare-variants",
+    "name": "02 · Compare Variants",
+    "index": "a2",
+    "typeName": "page"
+  },
+  "records": {
+    "comment-thread:6jcs2cJZoEdBSW-ZcDTb4": {
+      "id": "comment-thread:6jcs2cJZoEdBSW-ZcDTb4",
+      "typeName": "comment-thread",
+      "pageId": "page:compare-variants",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:story-var-c",
+        "x": 0.78,
+        "y": 0.72,
+        "isPrecise": true
+      },
+      "createdBy": "user:maya",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment-thread:Abetlk69yYwwC9ovJzrT2": {
+      "id": "comment-thread:Abetlk69yYwwC9ovJzrT2",
+      "typeName": "comment-thread",
+      "pageId": "page:compare-variants",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:story-var-a",
+        "x": 0.82,
+        "y": 0.16,
+        "isPrecise": true
+      },
+      "createdBy": "user:maya",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment-thread:ewJd-A5o3yui2TyQ-NDz0": {
+      "id": "comment-thread:ewJd-A5o3yui2TyQ-NDz0",
+      "typeName": "comment-thread",
+      "pageId": "page:compare-variants",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:story-var-b",
+        "x": 0.5,
+        "y": 0.52,
+        "isPrecise": true
+      },
+      "createdBy": "user:alex",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:OpSXeGKSYl8U53yazvNNz": {
+      "id": "comment:OpSXeGKSYl8U53yazvNNz",
+      "typeName": "comment",
+      "threadId": "comment-thread:6jcs2cJZoEdBSW-ZcDTb4",
+      "pageId": "page:compare-variants",
+      "authorId": "user:maya",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Love the Monthly/Annual switch, though 3 cards feel crowded on smaller laptop screens."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:Yh3Hnmd3T0-YFL0hXrNrG": {
+      "id": "comment:Yh3Hnmd3T0-YFL0hXrNrG",
+      "typeName": "comment",
+      "threadId": "comment-thread:Abetlk69yYwwC9ovJzrT2",
+      "pageId": "page:compare-variants",
+      "authorId": "user:mario",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "+1. Putting \"Clients and guest viewers are always free\" right above the CTA directly addresses our interview findings."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:nB24qSND3yOO7AgeNp-II": {
+      "id": "comment:nB24qSND3yOO7AgeNp-II",
+      "typeName": "comment",
+      "threadId": "comment-thread:Abetlk69yYwwC9ovJzrT2",
+      "pageId": "page:compare-variants",
+      "authorId": "user:alex",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Drag past 10 members — the live volume discount makes pricing click immediately."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:nRRchEF2GbDs13aijgg3H": {
+      "id": "comment:nRRchEF2GbDs13aijgg3H",
+      "typeName": "comment",
+      "threadId": "comment-thread:6jcs2cJZoEdBSW-ZcDTb4",
+      "pageId": "page:compare-variants",
+      "authorId": "user:alex",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Agreed — we can keep Business as a link for larger teams and focus self-serve on Pro."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:nRjciuS5MdFe_VZsiB-T_": {
+      "id": "comment:nRjciuS5MdFe_VZsiB-T_",
+      "typeName": "comment",
+      "threadId": "comment-thread:ewJd-A5o3yui2TyQ-NDz0",
+      "pageId": "page:compare-variants",
+      "authorId": "user:maya",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Showing \"$0 due today (14-day trial)\" right above the primary button removes hesitation."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:arrow-b-dec": {
+      "x": 1140,
+      "y": 700,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-b-dec",
+      "type": "arrow",
+      "parentId": "shape:p2-workspace",
+      "index": "aVhYX",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "violet",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 76,
+          "y": 50
+        },
+        "bend": 10,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-c-dec": {
+      "x": 1532,
+      "y": 700,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-c-dec",
+      "type": "arrow",
+      "parentId": "shape:p2-workspace",
+      "index": "aWn8v",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "green",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": -102,
+          "y": 50
+        },
+        "bend": -10,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:note-decision": {
+      "x": 1220,
+      "y": 690,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-decision",
+      "type": "note",
+      "parentId": "shape:p2-workspace",
+      "index": "aU0tn",
+      "props": {
+        "color": "yellow",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 24,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Team Decision:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Combine Option B team-size slider + Option C \"$0 due today\" trial summary for Northstar Checkout!"
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:note-var-a": {
+      "x": 36,
+      "y": 600,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-var-a",
+      "type": "note",
+      "parentId": "shape:p2-workspace",
+      "index": "aN9WX",
+      "props": {
+        "color": "light-blue",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 48,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option A Pros:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Familiar 3-tier anchor"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Annual 20% pill is clear"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Con: Business tier feels heavy for self-serve teams."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:note-var-b": {
+      "x": 936,
+      "y": 600,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-var-b",
+      "type": "note",
+      "parentId": "shape:p2-workspace",
+      "index": "aQJUw",
+      "props": {
+        "color": "light-violet",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 24,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option B Pros:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Solves seat-count anxiety!"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• \"Clients & guests are free\" callout tested best in interviews."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:note-var-c": {
+      "x": 1536,
+      "y": 600,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-var-c",
+      "type": "note",
+      "parentId": "shape:p2-workspace",
+      "index": "aTFMb",
+      "props": {
+        "color": "light-green",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option C Pros:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• Super focused upgrade"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "• \"$0 due today\" trial summary builds instant trust."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:p2-sub": {
+      "x": 60,
+      "y": 114,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p2-sub",
+      "type": "text",
+      "parentId": "page:compare-variants",
+      "index": "aJs6z",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 1366.8465205014907,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Put real interactive options — human-crafted or AI-generated — next to each other, test them live, and capture a decision."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p2-title": {
+      "x": 60,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p2-title",
+      "type": "text",
+      "parentId": "page:compare-variants",
+      "index": "aIGjb",
+      "props": {
+        "color": "black",
+        "size": "xl",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 799.3875122070312,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Compare live UI proposals side by side"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p2-va-label": {
+      "x": 36,
+      "y": 26,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p2-va-label",
+      "type": "text",
+      "parentId": "shape:p2-workspace",
+      "index": "aLn52",
+      "props": {
+        "color": "blue",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option A — Tiered Cards"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p2-vb-label": {
+      "x": 936,
+      "y": 26,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p2-vb-label",
+      "type": "text",
+      "parentId": "shape:p2-workspace",
+      "index": "aOOYz",
+      "props": {
+        "color": "violet",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option B — Usage Slider"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p2-vc-label": {
+      "x": 1536,
+      "y": 26,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p2-vc-label",
+      "type": "text",
+      "parentId": "shape:p2-workspace",
+      "index": "aREVM",
+      "props": {
+        "color": "green",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Option C — Split Summary"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p2-workspace": {
+      "x": 60,
+      "y": 225.5562205377147,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p2-workspace",
+      "type": "frame",
+      "parentId": "page:compare-variants",
+      "index": "aKm5f",
+      "props": {
+        "name": "Example Workspace · Northstar Pricing Exploration (fictional SaaS team)",
+        "w": 2180,
+        "h": 968.9662814318966,
+        "color": "light-blue"
+      },
+      "typeName": "shape"
+    },
+    "shape:story-var-a": {
+      "x": 36,
+      "y": 68,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-var-a",
+      "type": "embed",
+      "parentId": "shape:p2-workspace",
+      "index": "aMRGX",
+      "props": {
+        "url": "/iframe.html?id=demo-upgrade-proposals--variant-a-tiered-cards&viewMode=story",
+        "w": 860,
+        "h": 500
+      },
+      "typeName": "shape"
+    },
+    "shape:story-var-b": {
+      "x": 936,
+      "y": 68,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-var-b",
+      "type": "embed",
+      "parentId": "shape:p2-workspace",
+      "index": "aP60I",
+      "props": {
+        "url": "/iframe.html?id=demo-upgrade-proposals--variant-b-usage-slider&viewMode=story",
+        "w": 560,
+        "h": 500
+      },
+      "typeName": "shape"
+    },
+    "shape:story-var-c": {
+      "x": 1536,
+      "y": 68,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:story-var-c",
+      "type": "embed",
+      "parentId": "shape:p2-workspace",
+      "index": "aSp6v",
+      "props": {
+        "url": "/iframe.html?id=demo-upgrade-proposals--variant-c-split-summary&viewMode=story",
+        "w": 608,
+        "h": 500
+      },
+      "typeName": "shape"
+    }
+  }
+}

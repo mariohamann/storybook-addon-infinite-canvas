@@ -104,9 +104,14 @@ export const ARROWHEAD_OPTIONS: readonly {
   { value: 'bar', label: 'Bar', icon: 'arrowhead-bar' },
 ];
 
-export type RichTextOp = 'bold' | 'italic' | 'code' | 'bulletList' | 'highlight';
+export type RichTextOp = 'bold' | 'italic' | 'code' | 'bulletList' | 'taskList' | 'highlight';
 export type RichTextCommand =
-  'toggleBold' | 'toggleItalic' | 'toggleCode' | 'toggleBulletList' | 'toggleHighlight';
+  | 'toggleBold'
+  | 'toggleItalic'
+  | 'toggleCode'
+  | 'toggleBulletList'
+  | 'toggleTaskList'
+  | 'toggleHighlight';
 
 export const RICH_TEXT_BUTTONS: readonly {
   id: RichTextOp;
@@ -118,6 +123,7 @@ export const RICH_TEXT_BUTTONS: readonly {
   { id: 'italic', label: 'Italic', icon: 'italic', command: 'toggleItalic' },
   { id: 'code', label: 'Code', icon: 'code', command: 'toggleCode' },
   { id: 'bulletList', label: 'Bulleted list', icon: 'bulletList', command: 'toggleBulletList' },
+  { id: 'taskList', label: 'Task list', icon: 'taskList', command: 'toggleTaskList' },
   { id: 'highlight', label: 'Highlight', icon: 'highlight', command: 'toggleHighlight' },
 ];
 

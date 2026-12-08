@@ -1,0 +1,805 @@
+{
+  "page": {
+    "meta": {},
+    "id": "page:research-to-spec",
+    "name": "04 · Research to Spec",
+    "index": "a4",
+    "typeName": "page"
+  },
+  "records": {
+    "comment-thread:ehFW2Gm438Dasx7b0I-6J": {
+      "id": "comment-thread:ehFW2Gm438Dasx7b0I-6J",
+      "typeName": "comment-thread",
+      "pageId": "page:research-to-spec",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:spec-upgrade-prd",
+        "x": 0.14,
+        "y": 0.44,
+        "isPrecise": true
+      },
+      "createdBy": "user:maya",
+      "createdAt": 1796734869747,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:HZVuHeOSsgogNeppCGj3c": {
+      "id": "comment:HZVuHeOSsgogNeppCGj3c",
+      "typeName": "comment",
+      "threadId": "comment-thread:ehFW2Gm438Dasx7b0I-6J",
+      "pageId": "page:research-to-spec",
+      "authorId": "user:alex",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Checked off the first two acceptance criteria once the slider and promo states landed."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "comment:Kc5016myQ7zxXxgJ3x59V": {
+      "id": "comment:Kc5016myQ7zxXxgJ3x59V",
+      "typeName": "comment",
+      "threadId": "comment-thread:ehFW2Gm438Dasx7b0I-6J",
+      "pageId": "page:research-to-spec",
+      "authorId": "user:maya",
+      "createdAt": 1796734869747,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "This spec card reads directly from demo/specs/upgrade-checkout-prd.md in Git — edits stay in sync."
+              }
+            ]
+          }
+        ]
+      },
+      "isDeleted": false,
+      "meta": {}
+    },
+    "shape:arrow-ideas-spec": {
+      "x": 906,
+      "y": 460,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-ideas-spec",
+      "type": "arrow",
+      "parentId": "shape:p4-workspace",
+      "index": "b07tbr",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "green",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 70,
+          "y": -40
+        },
+        "bend": 0,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-prob-spec": {
+      "x": 906,
+      "y": 185,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-prob-spec",
+      "type": "arrow",
+      "parentId": "shape:p4-workspace",
+      "index": "b06acz",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "blue",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 70,
+          "y": 35
+        },
+        "bend": 0,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:arrow-voices-prob": {
+      "x": 468,
+      "y": 220,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:arrow-voices-prob",
+      "type": "arrow",
+      "parentId": "shape:p4-workspace",
+      "index": "b05PYX",
+      "props": {
+        "kind": "arc",
+        "elbowMidPoint": 0.5,
+        "color": "orange",
+        "labelColor": "black",
+        "fill": "none",
+        "dash": "draw",
+        "size": "m",
+        "font": "draw",
+        "start": {
+          "x": 0,
+          "y": 0
+        },
+        "end": {
+          "x": 68,
+          "y": -35
+        },
+        "bend": 0,
+        "arrowheadStart": "none",
+        "arrowheadEnd": "arrow",
+        "labelPosition": 0.5,
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph"
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:idea-1": {
+      "x": 540,
+      "y": 364,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:idea-1",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "b02KWf",
+      "props": {
+        "color": "light-green",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Idea:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Show \"Clients and guest viewers are always free\" right above the CTA."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:idea-2": {
+      "x": 756,
+      "y": 364,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:idea-2",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "b03Cbv",
+      "props": {
+        "color": "light-blue",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Idea:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Add live team-size slider + \"$0 due today\" 14-day trial summary."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:idea-3": {
+      "x": 540,
+      "y": 584,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:idea-3",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "b04z0s",
+      "props": {
+        "color": "light-violet",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Idea:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Validate email & WELCOME20 promo code inline without losing typed input."
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:p4-ideas-h": {
+      "x": 540,
+      "y": 320,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p4-ideas-h",
+      "type": "text",
+      "parentId": "shape:p4-workspace",
+      "index": "b01AWf",
+      "props": {
+        "color": "green",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Team Ideas"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p4-sub": {
+      "x": 60,
+      "y": 114,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p4-sub",
+      "type": "text",
+      "parentId": "page:research-to-spec",
+      "index": "atakU",
+      "props": {
+        "color": "black",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 1080,
+        "scale": 1,
+        "autoSize": false,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Cluster customer quotes and team ideas next to a real Markdown file synced with your repository."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p4-title": {
+      "x": 60,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p4-title",
+      "type": "text",
+      "parentId": "page:research-to-spec",
+      "index": "asgS6",
+      "props": {
+        "color": "black",
+        "size": "xl",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 743.3250122070312,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "attrs": {
+            "dir": "auto"
+          },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": {
+                "dir": "auto"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "marks": [
+                    {
+                      "type": "bold"
+                    }
+                  ],
+                  "text": "Turn user research into a living spec"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p4-voices-h": {
+      "x": 36,
+      "y": 26,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p4-voices-h",
+      "type": "text",
+      "parentId": "shape:p4-workspace",
+      "index": "avLGI",
+      "props": {
+        "color": "orange",
+        "size": "m",
+        "font": "draw",
+        "textAlign": "start",
+        "w": 600,
+        "scale": 1,
+        "autoSize": true,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Customer Interviews (8 team leads)"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "typeName": "shape"
+    },
+    "shape:p4-workspace": {
+      "x": 60,
+      "y": 236.8942456824326,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:p4-workspace",
+      "type": "frame",
+      "parentId": "page:research-to-spec",
+      "index": "auyg2",
+      "props": {
+        "name": "Example Workspace · Northstar Upgrade Research → PRD",
+        "w": 1560,
+        "h": 860,
+        "color": "orange"
+      },
+      "typeName": "shape"
+    },
+    "shape:problem-core": {
+      "x": 540,
+      "y": 96,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:problem-core",
+      "type": "geo",
+      "parentId": "shape:p4-workspace",
+      "index": "b00yJ2",
+      "props": {
+        "geo": "rectangle",
+        "dash": "solid",
+        "url": "",
+        "w": 360,
+        "h": 170,
+        "growY": 0,
+        "scale": 1,
+        "color": "red",
+        "fill": "semi",
+        "size": "s",
+        "font": "sans",
+        "align": "start",
+        "verticalAlign": "middle",
+        "labelColor": "black",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Core Problem: 42% Pricing Drop-off"
+                }
+              ]
+            },
+            {
+              "type": "paragraph"
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Teams hit the 10-project limit wanting to upgrade, but hesitate over seat counts and immediate charges."
+                }
+              ]
+            }
+          ]
+        },
+        "flipX": false,
+        "flipY": false
+      },
+      "typeName": "shape"
+    },
+    "shape:spec-upgrade-prd": {
+      "x": 984,
+      "y": 44,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:spec-upgrade-prd",
+      "type": "spec",
+      "parentId": "shape:p4-workspace",
+      "index": "b087JE",
+      "props": {
+        "w": 540,
+        "h": 770,
+        "title": "Northstar Upgrade Checkout PRD",
+        "markdown": "## Problem\n\nTeams hitting Northstar's free 10-project limit abandon the upgrade flow at **42%** on the pricing step. Customer interviews show buyers aren't rejecting the price — they're unsure how many seats they need, worried about being charged right away, and confused about whether clients and guests count as paid members.\n\n## Key Research Insights\n\n- **Guest pricing confusion:** 6 of 8 team leads asked whether clients and stakeholders who only view updates need paid seats.\n- **Hidden annual savings:** Buyers missed the monthly/annual switch and left to double-check budgets.\n- **Form friction:** Promo code validation only ran on submit, clearing billing details whenever a typo occurred.\n\n## Proposed Solution\n\n1. **Interactive team-size slider + \"Clients and guest viewers are always free\" callout** right above the upgrade button.\n2. **Clear \"$0 due today\" 14-day trial summary** shown on both plan selection and billing details.\n3. **Instant promo code & email validation** before final submission so typed details are never lost.\n\n## Acceptance Criteria\n\n- [x] Compare 3 AI-generated Northstar pricing proposals side by side\n- [x] Verify happy path, inline email error, and `WELCOME20` promo discount\n- [ ] Roll out \"Guests are always free\" callout to 50% of upgrading teams\n- [ ] Target pricing-step drop-off reduction: **42% → <25%**\n\n> \"If I had known our clients could view projects for free, we would have upgraded weeks ago.\" — Product Lead, Acme Studio\n",
+        "docId": "spec-upgrade-checkout-prd",
+        "file": "upgrade-checkout-prd.md"
+      },
+      "typeName": "shape"
+    },
+    "shape:voice-1": {
+      "x": 36,
+      "y": 70,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:voice-1",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "awmdM",
+      "props": {
+        "color": "orange",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\"Do clients who only view our project timeline count as paid seats?\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "— Agency Lead"
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:voice-2": {
+      "x": 256,
+      "y": 70,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:voice-2",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "axv9X",
+      "props": {
+        "color": "orange",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\"I closed the tab because I thought my card gets charged today.\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "— Operations Manager"
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:voice-3": {
+      "x": 36,
+      "y": 290,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:voice-3",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "ayegr",
+      "props": {
+        "color": "yellow",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\"A typo in our promo code wiped my billing details twice.\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "— Design Lead"
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    },
+    "shape:voice-4": {
+      "x": 256,
+      "y": 290,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:voice-4",
+      "type": "note",
+      "parentId": "shape:p4-workspace",
+      "index": "aza4U",
+      "props": {
+        "color": "yellow",
+        "size": "s",
+        "font": "draw",
+        "align": "start",
+        "verticalAlign": "start",
+        "labelColor": "black",
+        "growY": 0,
+        "fontSizeAdjustment": 1,
+        "url": "",
+        "scale": 1,
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "\"If guests can view projects for free, we would upgrade today.\""
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "— Product Lead, Acme Studio"
+                }
+              ]
+            }
+          ]
+        },
+        "textLastEditedBy": null
+      },
+      "typeName": "shape"
+    }
+  }
+}

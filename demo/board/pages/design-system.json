@@ -2,354 +2,29 @@
   "page": {
     "meta": {},
     "id": "page:design-system",
-    "name": "Design System",
-    "index": "a2",
+    "name": "05 · Design System",
+    "index": "a5",
     "typeName": "page"
   },
   "records": {
-    "binding:arrow-picker-hint-end": {
-      "id": "binding:arrow-picker-hint-end",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-picker-hint",
-      "toId": "shape:story-picker",
-      "props": {
-        "terminal": "end",
-        "normalizedAnchor": {
-          "x": 0.98,
-          "y": 0.5
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:arrow-picker-hint-start": {
-      "id": "binding:arrow-picker-hint-start",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-picker-hint",
-      "toId": "shape:label-picker-hint",
-      "props": {
-        "terminal": "start",
-        "normalizedAnchor": {
-          "x": 0.02,
-          "y": 0.5
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:arrow-to-spec-end": {
-      "id": "binding:arrow-to-spec-end",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-to-spec",
-      "toId": "shape:spec-arch",
-      "props": {
-        "terminal": "end",
-        "normalizedAnchor": {
-          "x": 0.02,
-          "y": 0.28
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "binding:arrow-to-spec-start": {
-      "id": "binding:arrow-to-spec-start",
-      "typeName": "binding",
-      "type": "arrow",
-      "fromId": "shape:arrow-to-spec",
-      "toId": "shape:sec-primitives",
-      "props": {
-        "terminal": "start",
-        "normalizedAnchor": {
-          "x": 0.98,
-          "y": 0.31
-        },
-        "isExact": false,
-        "isPrecise": true,
-        "snap": "none"
-      },
-      "meta": {}
-    },
-    "comment-thread:demo-1": {
-      "id": "comment-thread:demo-1",
-      "typeName": "comment-thread",
-      "pageId": "page:design-system",
-      "anchor": {
-        "type": "shape",
-        "shapeId": "shape:story-buttons",
-        "x": 0.92,
-        "y": 0.14,
-        "isPrecise": true
-      },
-      "createdBy": "Maria",
-      "createdAt": 1796691035216,
-      "resolved": null,
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment-thread:demo-2": {
-      "id": "comment-thread:demo-2",
-      "typeName": "comment-thread",
-      "pageId": "page:design-system",
-      "anchor": {
-        "type": "shape",
-        "shapeId": "shape:spec-arch",
-        "x": 0.94,
-        "y": 0.22,
-        "isPrecise": true
-      },
-      "createdBy": "Alex",
-      "createdAt": 1796691035216,
-      "resolved": null,
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment-thread:demo-3": {
-      "id": "comment-thread:demo-3",
-      "typeName": "comment-thread",
-      "pageId": "page:design-system",
-      "anchor": {
-        "type": "shape",
-        "shapeId": "shape:story-controls",
-        "x": 0.88,
-        "y": 0.18,
-        "isPrecise": true
-      },
-      "createdBy": "Sam",
-      "createdAt": 1796691035216,
-      "resolved": {
-        "at": 1796689235215,
-        "by": "Sam"
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment:demo-1a": {
-      "id": "comment:demo-1a",
-      "typeName": "comment",
-      "threadId": "comment-thread:demo-1",
-      "pageId": "page:design-system",
-      "authorId": "Maria",
-      "createdAt": 1796688515215,
-      "editedAt": null,
-      "body": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Love the Storybook 11 theme token sync on these buttons! Can we confirm delete actions always show a confirmation dialog?"
-              }
-            ]
-          }
-        ]
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment:demo-1b": {
-      "id": "comment:demo-1b",
-      "typeName": "comment",
-      "threadId": "comment-thread:demo-1",
-      "pageId": "page:design-system",
-      "authorId": "canvas-agent",
-      "createdAt": 1796690315215,
-      "editedAt": null,
-      "body": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Verified — destructive thread actions open a confirmation dialog before deleting."
-              }
-            ]
-          }
-        ]
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment:demo-2a": {
-      "id": "comment:demo-2a",
-      "typeName": "comment",
-      "threadId": "comment-thread:demo-2",
-      "pageId": "page:design-system",
-      "authorId": "Alex",
-      "createdAt": 1796685335215,
-      "editedAt": null,
-      "body": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "> \"Bounded LRU + LOD iframe pool\""
-              }
-            ]
-          },
-          {
-            "type": "paragraph"
-          },
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Tested with 100 story frames — panning stays smooth with zero reloads on warm frames."
-              }
-            ]
-          }
-        ]
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "comment:demo-3a": {
-      "id": "comment:demo-3a",
-      "typeName": "comment",
-      "threadId": "comment-thread:demo-3",
-      "pageId": "page:design-system",
-      "authorId": "Sam",
-      "createdAt": 1796680235215,
-      "editedAt": null,
-      "body": {
-        "type": "doc",
-        "content": [
-          {
-            "type": "paragraph",
-            "content": [
-              {
-                "type": "text",
-                "text": "Dark mode contrast on the number inputs looks super crisp now."
-              }
-            ]
-          }
-        ]
-      },
-      "isDeleted": false,
-      "meta": {}
-    },
-    "shape:arrow-picker-hint": {
-      "x": 1052,
-      "y": 958,
+    "shape:ds-title": {
+      "x": 40,
+      "y": 24,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:arrow-picker-hint",
-      "type": "arrow",
-      "parentId": "page:design-system",
-      "index": "a5",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "violet",
-        "labelColor": "violet",
-        "bend": 14,
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "end": {
-          "x": -100,
-          "y": 0
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:arrow-to-spec": {
-      "x": 988,
-      "y": 254,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:arrow-to-spec",
-      "type": "arrow",
-      "parentId": "page:design-system",
-      "index": "a4",
-      "props": {
-        "kind": "arc",
-        "elbowMidPoint": 0.5,
-        "dash": "draw",
-        "size": "m",
-        "fill": "none",
-        "color": "blue",
-        "labelColor": "blue",
-        "bend": -14,
-        "start": {
-          "x": 0,
-          "y": 0
-        },
-        "end": {
-          "x": 104,
-          "y": 0
-        },
-        "arrowheadStart": "none",
-        "arrowheadEnd": "arrow",
-        "labelPosition": 0.5,
-        "font": "draw",
-        "scale": 1,
-        "richText": {
-          "type": "doc",
-          "content": [
-            {
-              "type": "paragraph"
-            }
-          ]
-        }
-      },
-      "typeName": "shape"
-    },
-    "shape:label-picker-hint": {
-      "x": 1060,
-      "y": 944,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:label-picker-hint",
+      "id": "shape:ds-title",
       "type": "text",
       "parentId": "page:design-system",
-      "index": "a6",
+      "index": "a1",
+      "typeName": "shape",
       "props": {
-        "color": "violet",
-        "size": "s",
-        "font": "draw",
+        "color": "black",
+        "size": "xl",
+        "font": "sans",
         "textAlign": "start",
-        "w": 220,
+        "w": 720,
         "scale": 1,
         "autoSize": true,
         "richText": {
@@ -360,34 +35,34 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Click Open Story Picker!"
+                  "text": "05 · Northstar Design System"
                 }
               ]
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:label-to-spec": {
-      "x": 992,
-      "y": 196,
+    "shape:ds-sub": {
+      "x": 40,
+      "y": 88,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:label-to-spec",
+      "id": "shape:ds-sub",
       "type": "text",
       "parentId": "page:design-system",
-      "index": "a7",
+      "index": "a2",
+      "typeName": "shape",
       "props": {
-        "color": "blue",
-        "size": "s",
-        "font": "draw",
-        "textAlign": "middle",
-        "w": 110,
+        "color": "grey",
+        "size": "m",
+        "font": "sans",
+        "textAlign": "start",
+        "w": 980,
         "scale": 1,
-        "autoSize": true,
+        "autoSize": false,
         "richText": {
           "type": "doc",
           "content": [
@@ -396,37 +71,101 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Architecture"
-                }
-              ]
-            },
-            {
-              "type": "paragraph",
-              "content": [
-                {
-                  "type": "text",
-                  "text": "spec"
+                  "text": "Core UI components shared across Northstar — click buttons, adjust the slider, and inspect status callouts live."
                 }
               ]
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:note-dogfood": {
-      "x": 540,
-      "y": 410,
+    "shape:sec-ds-kit": {
+      "x": 40,
+      "y": 156,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:note-dogfood",
-      "type": "note",
-      "parentId": "shape:sec-primitives",
-      "index": "a4",
+      "id": "shape:sec-ds-kit",
+      "type": "frame",
+      "parentId": "page:design-system",
+      "index": "a3",
+      "typeName": "shape",
       "props": {
-        "color": "yellow",
+        "w": 1540,
+        "h": 444,
+        "name": "Core UI Components",
+        "color": "blue"
+      }
+    },
+    "shape:ds-buttons": {
+      "x": 24,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:ds-buttons",
+      "type": "embed",
+      "parentId": "shape:sec-ds-kit",
+      "index": "a1",
+      "typeName": "shape",
+      "props": {
+        "url": "/iframe.html?id=demo-design-system--buttons-and-badges&viewMode=story",
+        "w": 480,
+        "h": 364
+      }
+    },
+    "shape:ds-forms": {
+      "x": 528,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:ds-forms",
+      "type": "embed",
+      "parentId": "shape:sec-ds-kit",
+      "index": "a2",
+      "typeName": "shape",
+      "props": {
+        "url": "/iframe.html?id=demo-design-system--forms-and-controls&viewMode=story",
+        "w": 480,
+        "h": 364
+      }
+    },
+    "shape:ds-callouts": {
+      "x": 1032,
+      "y": 52,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:ds-callouts",
+      "type": "embed",
+      "parentId": "shape:sec-ds-kit",
+      "index": "a3",
+      "typeName": "shape",
+      "props": {
+        "url": "/iframe.html?id=demo-design-system--callouts-and-cards&viewMode=story",
+        "w": 484,
+        "h": 364
+      }
+    },
+    "shape:note-ds-tokens": {
+      "x": 60,
+      "y": 640,
+      "rotation": 0,
+      "isLocked": false,
+      "opacity": 1,
+      "meta": {},
+      "id": "shape:note-ds-tokens",
+      "type": "note",
+      "parentId": "page:design-system",
+      "index": "a4",
+      "typeName": "shape",
+      "props": {
+        "color": "light-blue",
         "labelColor": "black",
         "size": "s",
         "font": "draw",
@@ -445,163 +184,201 @@
               "content": [
                 {
                   "type": "text",
-                  "text": "Every frame on this board is a live Storybook iframe of our own addon UI kit!"
+                  "text": "Color Roles:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Indigo for primary actions."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Green for savings & success."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Amber for review states."
                 }
               ]
             }
           ]
         }
-      },
-      "typeName": "shape"
+      }
     },
-    "shape:sec-collab": {
-      "x": 40,
-      "y": 780,
+    "shape:note-ds-reuse": {
+      "x": 560,
+      "y": 640,
       "rotation": 0,
       "isLocked": false,
       "opacity": 1,
       "meta": {},
-      "id": "shape:sec-collab",
-      "type": "frame",
+      "id": "shape:note-ds-reuse",
+      "type": "note",
       "parentId": "page:design-system",
-      "index": "a2",
+      "index": "a5",
+      "typeName": "shape",
       "props": {
-        "w": 940,
-        "h": 360,
-        "name": "Collaboration Chrome",
-        "color": "black"
-      },
-      "typeName": "shape"
+        "color": "light-green",
+        "labelColor": "black",
+        "size": "s",
+        "font": "draw",
+        "fontSizeAdjustment": 1,
+        "align": "middle",
+        "verticalAlign": "middle",
+        "growY": 0,
+        "url": "",
+        "scale": 1,
+        "textLastEditedBy": "",
+        "richText": {
+          "type": "doc",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Shared Everywhere:"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "These exact components power the Pricing Proposals and Checkout Flow pages."
+                }
+              ]
+            }
+          ]
+        }
+      }
     },
-    "shape:sec-primitives": {
-      "x": 40,
-      "y": 40,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:sec-primitives",
-      "type": "frame",
-      "parentId": "page:design-system",
-      "index": "a1",
-      "props": {
-        "w": 940,
-        "h": 680,
-        "name": "UI Kit Primitives",
-        "color": "black"
+    "comment-thread:ds-1": {
+      "id": "comment-thread:ds-1",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:ds-buttons",
+        "x": 0.9,
+        "y": 0.2,
+        "isPrecise": true
       },
-      "typeName": "shape"
+      "createdBy": "Maria",
+      "createdAt": 1796691035216,
+      "resolved": null,
+      "isDeleted": false,
+      "meta": {}
     },
-    "shape:spec-arch": {
-      "x": 1100,
-      "y": 80,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:spec-arch",
-      "type": "spec",
-      "parentId": "page:design-system",
-      "index": "a3",
-      "props": {
-        "w": 540,
-        "h": 740,
-        "title": "Canvas Architecture",
-        "markdown": "## Overview\n\n**Infinite Canvas** turns any Storybook into an infinite, multiplayer whiteboard where live stories, Markdown specs, sections, sticky notes, and threaded comments live side by side.\n\n## Key Architecture Decisions\n\n- **Bounded LRU + LOD iframe pool** — keeps recently viewed story frames warm across pans (zero reload) while capping total mounted iframes on 100-frame boards.\n- **Zero-tldraw static export** — `storybook build` compiles annotations into crisp SVG and replaces the editor with a lightweight read-only viewer (`StaticCanvas`).\n- **Deep linking everywhere** — share links to pages (`?canvasPage=`), frames (`?canvasNode=`), or comment threads (`?canvasThread=`).\n\n## Acceptance Criteria\n\n- [x] Theme tokens sync automatically with Storybook 11 light & dark modes\n- [x] Double-click title bar expands Stories & Specs; double-click body interacts inline\n- [x] Static builds support pan/zoom, multi-page navigation, comments, and deep links\n\n> \"Everything on this Demo board is dogfooding the addon's own React + Radix UI kit.\"\n\n```ts\n// .storybook/main.ts\naddons: ['storybook-addon-infinite-canvas'];\n```\n",
-        "docId": "spec-canvas-architecture",
-        "file": "canvas-architecture.md"
+    "comment:ds-1-1": {
+      "id": "comment:ds-1-1",
+      "typeName": "comment",
+      "threadId": "comment-thread:ds-1",
+      "pageId": "page:design-system",
+      "authorId": "Maria",
+      "createdAt": 1796688000000,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Should \"Needs Review\" stay warm amber or switch to orange so it stands out more on white cards?"
+              }
+            ]
+          }
+        ]
       },
-      "typeName": "shape"
+      "isDeleted": false,
+      "meta": {}
     },
-    "shape:story-buttons": {
-      "x": 32,
-      "y": 56,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:story-buttons",
-      "type": "embed",
-      "parentId": "shape:sec-primitives",
-      "index": "a1",
-      "props": {
-        "url": "/iframe.html?id=components-primitives--buttons&viewMode=story",
-        "w": 420,
-        "h": 280
+    "comment:ds-1-2": {
+      "id": "comment:ds-1-2",
+      "typeName": "comment",
+      "threadId": "comment-thread:ds-1",
+      "pageId": "page:design-system",
+      "authorId": "canvas-agent",
+      "createdAt": 1796688600000,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Checked readability — the current amber badge has strong contrast on both light cards and gray surfaces."
+              }
+            ]
+          }
+        ]
       },
-      "typeName": "shape"
+      "isDeleted": false,
+      "meta": {}
     },
-    "shape:story-controls": {
-      "x": 488,
-      "y": 56,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:story-controls",
-      "type": "embed",
-      "parentId": "shape:sec-primitives",
-      "index": "a2",
-      "props": {
-        "url": "/iframe.html?id=components-primitives--controls&viewMode=story",
-        "w": 416,
-        "h": 280
+    "comment-thread:ds-2": {
+      "id": "comment-thread:ds-2",
+      "typeName": "comment-thread",
+      "pageId": "page:design-system",
+      "anchor": {
+        "type": "shape",
+        "shapeId": "shape:ds-callouts",
+        "x": 0.9,
+        "y": 0.65,
+        "isPrecise": true
       },
-      "typeName": "shape"
+      "createdBy": "Sam",
+      "createdAt": 1796691035216,
+      "resolved": {
+        "at": 1796690500000,
+        "by": "Sam"
+      },
+      "isDeleted": false,
+      "meta": {}
     },
-    "shape:story-icons": {
-      "x": 32,
-      "y": 384,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:story-icons",
-      "type": "embed",
-      "parentId": "shape:sec-primitives",
-      "index": "a3",
-      "props": {
-        "url": "/iframe.html?id=components-primitives--icons&viewMode=story",
-        "w": 420,
-        "h": 260
+    "comment:ds-2-1": {
+      "id": "comment:ds-2-1",
+      "typeName": "comment",
+      "threadId": "comment-thread:ds-2",
+      "pageId": "page:design-system",
+      "authorId": "Sam",
+      "createdAt": 1796688000000,
+      "editedAt": null,
+      "body": {
+        "type": "doc",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reusing these exact callouts keeps the upgrade and checkout screens feeling super consistent."
+              }
+            ]
+          }
+        ]
       },
-      "typeName": "shape"
-    },
-    "shape:story-picker": {
-      "x": 488,
-      "y": 56,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:story-picker",
-      "type": "embed",
-      "parentId": "shape:sec-collab",
-      "index": "a2",
-      "props": {
-        "url": "/iframe.html?id=components-story-picker--interactive&viewMode=story",
-        "w": 416,
-        "h": 260
-      },
-      "typeName": "shape"
-    },
-    "shape:story-presence": {
-      "x": 32,
-      "y": 56,
-      "rotation": 0,
-      "isLocked": false,
-      "opacity": 1,
-      "meta": {},
-      "id": "shape:story-presence",
-      "type": "embed",
-      "parentId": "shape:sec-collab",
-      "index": "a1",
-      "props": {
-        "url": "/iframe.html?id=components-presence-spotlight--collaborators&viewMode=story",
-        "w": 420,
-        "h": 260
-      },
-      "typeName": "shape"
+      "isDeleted": false,
+      "meta": {}
     }
   }
 }

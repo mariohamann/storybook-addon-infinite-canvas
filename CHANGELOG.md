@@ -1,5 +1,11 @@
 # storybook-addon-infinite-canvas
 
+## 0.3.1
+
+### Patch Changes
+
+- dcee281: Fix mobile pinch-to-zoom crash and jitter in the static canvas viewer by unifying touch pan/pinch under Pointer Events with `touch-action: none` and preventing double-zoom on iOS Safari.
+
 ## 0.3.0
 
 ### Minor Changes

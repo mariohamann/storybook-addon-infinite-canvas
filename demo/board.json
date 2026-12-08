@@ -648,8 +648,8 @@
         },
         "typeName": "shape"
       },
-      "comment_thread:start-1": {
-        "id": "comment_thread:start-1",
+      "comment-thread:start-1": {
+        "id": "comment-thread:start-1",
         "typeName": "comment-thread",
         "pageId": "page:start-here",
         "anchor": {
@@ -668,7 +668,7 @@
       "comment:start-1a": {
         "id": "comment:start-1a",
         "typeName": "comment",
-        "threadId": "comment_thread:start-1",
+        "threadId": "comment-thread:start-1",
         "pageId": "page:start-here",
         "authorId": "Maria",
         "createdAt": 1796690195215,
@@ -693,7 +693,7 @@
       "comment:start-1b": {
         "id": "comment:start-1b",
         "typeName": "comment",
-        "threadId": "comment_thread:start-1",
+        "threadId": "comment-thread:start-1",
         "pageId": "page:start-here",
         "authorId": "canvas-agent",
         "createdAt": 1796690855215,
@@ -1004,8 +1004,8 @@
         },
         "typeName": "shape"
       },
-      "comment_thread:demo-1": {
-        "id": "comment_thread:demo-1",
+      "comment-thread:demo-1": {
+        "id": "comment-thread:demo-1",
         "typeName": "comment-thread",
         "pageId": "page:design-system",
         "anchor": {
@@ -1024,7 +1024,7 @@
       "comment:demo-1a": {
         "id": "comment:demo-1a",
         "typeName": "comment",
-        "threadId": "comment_thread:demo-1",
+        "threadId": "comment-thread:demo-1",
         "pageId": "page:design-system",
         "authorId": "Maria",
         "createdAt": 1796688515215,
@@ -1049,7 +1049,7 @@
       "comment:demo-1b": {
         "id": "comment:demo-1b",
         "typeName": "comment",
-        "threadId": "comment_thread:demo-1",
+        "threadId": "comment-thread:demo-1",
         "pageId": "page:design-system",
         "authorId": "canvas-agent",
         "createdAt": 1796690315215,
@@ -1071,8 +1071,8 @@
         "isDeleted": false,
         "meta": {}
       },
-      "comment_thread:demo-2": {
-        "id": "comment_thread:demo-2",
+      "comment-thread:demo-2": {
+        "id": "comment-thread:demo-2",
         "typeName": "comment-thread",
         "pageId": "page:design-system",
         "anchor": {
@@ -1091,7 +1091,7 @@
       "comment:demo-2a": {
         "id": "comment:demo-2a",
         "typeName": "comment",
-        "threadId": "comment_thread:demo-2",
+        "threadId": "comment-thread:demo-2",
         "pageId": "page:design-system",
         "authorId": "Alex",
         "createdAt": 1796685335215,
@@ -1125,8 +1125,8 @@
         "isDeleted": false,
         "meta": {}
       },
-      "comment_thread:demo-3": {
-        "id": "comment_thread:demo-3",
+      "comment-thread:demo-3": {
+        "id": "comment-thread:demo-3",
         "typeName": "comment-thread",
         "pageId": "page:design-system",
         "anchor": {
@@ -1138,16 +1138,17 @@
         },
         "createdBy": "Sam",
         "createdAt": 1796691035216,
-        "resolved": null,
+        "resolved": {
+          "at": 1796689235215,
+          "by": "Sam"
+        },
         "isDeleted": false,
-        "meta": {},
-        "resolvedAt": 1796689235215,
-        "resolvedBy": "Sam"
+        "meta": {}
       },
       "comment:demo-3a": {
         "id": "comment:demo-3a",
         "typeName": "comment",
-        "threadId": "comment_thread:demo-3",
+        "threadId": "comment-thread:demo-3",
         "pageId": "page:design-system",
         "authorId": "Sam",
         "createdAt": 1796680235215,
@@ -1353,8 +1354,8 @@
         },
         "typeName": "shape"
       },
-      "comment_thread:demo-4": {
-        "id": "comment_thread:demo-4",
+      "comment-thread:demo-4": {
+        "id": "comment-thread:demo-4",
         "typeName": "comment-thread",
         "pageId": "page:specs-review",
         "anchor": {
@@ -1373,7 +1374,7 @@
       "comment:demo-4a": {
         "id": "comment:demo-4a",
         "typeName": "comment",
-        "threadId": "comment_thread:demo-4",
+        "threadId": "comment-thread:demo-4",
         "pageId": "page:specs-review",
         "authorId": "Maria",
         "createdAt": 1796689595215,
@@ -1410,7 +1411,7 @@
       "comment:demo-4b": {
         "id": "comment:demo-4b",
         "typeName": "comment",
-        "threadId": "comment_thread:demo-4",
+        "threadId": "comment-thread:demo-4",
         "pageId": "page:specs-review",
         "authorId": "canvas-agent",
         "createdAt": 1796690735215,

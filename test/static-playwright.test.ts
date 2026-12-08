@@ -50,7 +50,7 @@ test('stripEmbedAndSpecRecords removes story embeds, spec cards, comments, and d
       fromId: 'shape:arrow',
       toId: 'shape:note',
     },
-    'comment_thread:1': { id: 'comment_thread:1', typeName: 'comment_thread' },
+    'comment-thread:1': { id: 'comment-thread:1', typeName: 'comment-thread' },
     'comment:1': { id: 'comment:1', typeName: 'comment' },
   };
 
@@ -58,7 +58,7 @@ test('stripEmbedAndSpecRecords removes story embeds, spec cards, comments, and d
   assert.equal(stripped['shape:story'], undefined);
   assert.equal(stripped['shape:spec'], undefined);
   assert.equal(stripped['binding:to-story'], undefined);
-  assert.equal(stripped['comment_thread:1'], undefined);
+  assert.equal(stripped['comment-thread:1'], undefined);
   assert.equal(stripped['comment:1'], undefined);
   assert.ok(stripped['shape:external']);
   assert.ok(stripped['shape:note']);

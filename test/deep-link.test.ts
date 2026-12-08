@@ -22,12 +22,12 @@ test('buildCanvasDeepLink and parseCanvasDeepLink round-trip page, shapes, and c
 
   const threadUrl = buildCanvasDeepLink(nodeUrl, {
     pageId: 'page:home',
-    threadId: 'comment_thread:abc',
+    threadId: 'comment-thread:abc',
   });
   // Replaces previous canvasNode param cleanly
   assert.deepEqual(parseCanvasDeepLink(threadUrl), {
     pageId: 'page:home',
-    threadId: 'comment_thread:abc',
+    threadId: 'comment-thread:abc',
   });
 
   const pageOnlyUrl = buildCanvasDeepLink(base, { pageId: 'page:2' });

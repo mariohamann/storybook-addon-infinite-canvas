@@ -179,6 +179,9 @@ async function main() {
       await heroPage.keyboard.press('Shift+1');
       await heroPage.waitForTimeout(250);
       await zoomStaticCanvas(previewFrame, 1.08);
+      await previewFrame.addStyleTag({
+        content: '[aria-label="Read-only notice"] { display: none !important; }',
+      });
       await heroPage.waitForTimeout(300);
     }
 

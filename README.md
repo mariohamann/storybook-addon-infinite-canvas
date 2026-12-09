@@ -117,61 +117,6 @@ addons: [
 
 Using `canvasCollaboration(...)` directly in `viteFinal`? You can pass `{ boardPath, excludeStoryIds }` there too.
 
-### Put the Canvas Anywhere in Your Sidebar
-
-Prefer your own sidebar path (like **Overview → Canvas**)? Set `defaultStory: false` and export a story with `CanvasRoute` and `canvasStoryParameters`:
-
-```tsx
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CanvasRoute, canvasStoryParameters } from 'storybook-addon-infinite-canvas/canvas';
-
-const meta = {
-  title: 'Overview/Canvas',
-  component: CanvasRoute,
-  tags: ['infinite-canvas'],
-  parameters: canvasStoryParameters,
-} satisfies Meta<typeof CanvasRoute>;
-
-export default meta;
-export const Board: StoryObj<typeof meta> = {};
-```
-
-The `'infinite-canvas'` tag stops the board from embedding itself, and `canvasStoryParameters` hides the Controls, Actions, and Docs panels so the canvas gets the full stage.
-
-### Managing Multiple Boards
-
-By default, your board lives at `boards/infinite-canvas` (`board.json` + `pages/*.json` + `specs/*.md`). Point Storybook at another board anytime with `CANVAS_BOARD_PATH`:
-
-```sh
-CANVAS_BOARD_PATH="$PWD/boards/review" pnpm storybook
-```
-
-One Storybook dev server owns a board at a time (runtime `.lock` files live in `~/.cache/storybook-addon-infinite-canvas`, so they never clutter Git). While Storybook is running, let the live room handle writes — or stop Storybook first if you want to edit board JSON directly.
-
-## Static Builds (`storybook build`)
-
-When you publish Storybook, Infinite Canvas swaps out the editor for a lightweight read-only viewer — **zero tldraw runtime code ends up in `storybook-static`**:
-
-- Sections, drawings, arrows, notes, and shapes are exported to crisp light & dark SVGs at build time.
-- Story frames stay live Storybook `<iframe>`s at their exact coordinates; Markdown specs open in a clean reader; comment threads stay clickable.
-- Deep links (`?canvasPage=`, `?canvasNode=`, `?canvasThread=`) work identically in dev and static builds.
-
-Pick how annotations are exported via `staticExport` (or `CANVAS_STATIC_EXPORT`):
-
-- **`'playwright'` (default):** Uses tldraw's own SVG exporter in headless Chromium for pixel-accurate light & dark SVGs (no story iframes are loaded during export). Needs `playwright` (or `playwright-core`) installed.
-- **`'fallback'`:** Pure-Node SVG renderer with no browser needed — handy for minimal CI environments (fonts and sketchy strokes are approximate).
-- **`'skip'`:** Skips board export and shows a friendly read-only notice instead.
-
-Install Playwright Chromium for the default `'playwright'` mode:
-
-```sh
-pnpm add -D playwright && pnpm exec playwright install chromium
-```
-
-## Typography
-
-Canvas UI and frame labels automatically inherit fonts from your Storybook preview stylesheet — or fall back to Storybook's manager font when none is set.
-
 ## MCP Server
 
 With Storybook running, `infinite-canvas-mcp` lets AI agents inspect and edit your live board:
@@ -229,17 +174,81 @@ pnpm exec infinite-canvas comments
 
 Set `CANVAS_BOARD_PATH` to match your Storybook board. Legacy single-file v1 boards migrate forward automatically on first dev-server start. All MCP and CLI edits flow through the running room and show up as `Agent`.
 
-## Live Collaboration, Tunnels & Cloud Dev
+## FAQ
 
-Real-time multiplayer (live cursors, spotlighting, TipTap/Yjs Markdown specs, and live agent loops) runs on top of `storybook dev`, while `storybook build` is read-only.
+### How do I share a live board over tunnels or cloud dev environments?
 
-Want to jam on a board with teammates and an AI agent at the same time? Share your local server through an authenticated tunnel like [Expose](https://expose.dev/), [ngrok](https://ngrok.com/), or [VS Code Live Share](https://visualstudio.microsoft.com/services/live-share/) (shared server), or run Storybook in a cloud dev environment like [Amp](https://ampcode.com/) or [Ona](https://ona.com/). Pass allowed tunnel origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in addon options:
+Real-time multiplayer (live cursors, spotlighting, TipTap/Yjs Markdown specs, and live agent loops) runs on top of `storybook dev`.
+
+Authenticated cloud dev environments whose hostnames are injected at runtime work **automatically**:
+
+- **Amp** & Vite 6.1+ cloud portals (`__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` and explicit `server.allowedHosts`)
+- **GitHub Codespaces** (`CODESPACE_NAME` / `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`)
+- **Gitpod / Ona** (`GITPOD_WORKSPACE_URL`)
+- **Replit** (`REPLIT_DEV_DOMAIN`) and **CodeSandbox** (`CODESANDBOX_HOST`)
+
+Public tunnel services like [Expose](https://expose.dev/) or [ngrok](https://ngrok.com/) are intentionally **opt-in** so random third-party subdomains can't connect to your local Storybook WebSocket. Pass allowed origins via `CANVAS_ALLOWED_ORIGIN` (comma-separated) or `allowedOrigins` in `.storybook/main.ts` — if a tunnel origin is blocked, Storybook also logs the exact command to allow it:
 
 ```sh
 CANVAS_ALLOWED_ORIGIN="https://*.sharedwithexpose.com,https://*.ngrok-free.dev,https://*.ngrok-free.app" pnpm storybook
 ```
 
 Because the collaboration room doesn't handle authentication itself, always put exposed dev servers behind tunnel or platform auth (for example `expose share ... --auth`) — anyone with access can edit the board and linked Markdown specs. Keep sensitive data out of boards, and check the [tldraw license](https://tldraw.dev/community/license) before redistributing or deploying.
+
+### How does `storybook build` work? (Static & read-only mode)
+
+When you publish Storybook, Infinite Canvas swaps out the editor for a lightweight read-only viewer — **zero tldraw runtime code ends up in `storybook-static`**:
+
+- Sections, drawings, arrows, notes, and shapes are exported to crisp light & dark SVGs at build time.
+- Story frames stay live Storybook `<iframe>`s at their exact coordinates; Markdown specs open in a clean reader; comment threads stay clickable.
+- Deep links (`?canvasPage=`, `?canvasNode=`, `?canvasThread=`) work identically in dev and static builds.
+
+Pick how annotations are exported via `staticExport` (or `CANVAS_STATIC_EXPORT`):
+
+- **`'playwright'` (default):** Uses tldraw's own SVG exporter in headless Chromium for pixel-accurate light & dark SVGs (no story iframes are loaded during export). Needs `playwright` (or `playwright-core`) installed.
+- **`'fallback'`:** Pure-Node SVG renderer with no browser needed — handy for minimal CI environments (fonts and sketchy strokes are approximate).
+- **`'skip'`:** Skips board export and shows a friendly read-only notice instead.
+
+Install Playwright Chromium for the default `'playwright'` mode:
+
+```sh
+pnpm add -D playwright && pnpm exec playwright install chromium
+```
+
+### How do I put the Canvas anywhere in my sidebar?
+
+Set `defaultStory: false` in addon options and export a story with `CanvasRoute` and `canvasStoryParameters`:
+
+```tsx
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { CanvasRoute, canvasStoryParameters } from 'storybook-addon-infinite-canvas/canvas';
+
+const meta = {
+  title: 'Overview/Canvas',
+  component: CanvasRoute,
+  tags: ['infinite-canvas'],
+  parameters: canvasStoryParameters,
+} satisfies Meta<typeof CanvasRoute>;
+
+export default meta;
+export const Board: StoryObj<typeof meta> = {};
+```
+
+The `'infinite-canvas'` tag stops the board from embedding itself, and `canvasStoryParameters` hides the Controls, Actions, and Docs panels so the canvas gets the full stage.
+
+### How do I manage multiple boards?
+
+By default, your board lives at `boards/infinite-canvas` (`board.json` + `pages/*.json` + `specs/*.md`). Point Storybook at another board anytime with `CANVAS_BOARD_PATH`:
+
+```sh
+CANVAS_BOARD_PATH="$PWD/boards/review" pnpm storybook
+```
+
+One Storybook dev server owns a board at a time (runtime `.lock` files live in `~/.cache/storybook-addon-infinite-canvas`, so they never clutter Git). While Storybook is running, let the live room handle writes — or stop Storybook first if you want to edit board JSON directly.
+
+### How does typography work on the canvas?
+
+Canvas UI and frame labels automatically inherit fonts from your Storybook preview stylesheet — or fall back to Storybook's manager font when none is set.
 
 ## Contributing
 

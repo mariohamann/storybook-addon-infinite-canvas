@@ -20,7 +20,11 @@ import {
 import { isEmbeddableStory } from './story-catalog.ts';
 import { openCanvasRoom } from './sync-room.ts';
 import { roomToStoreSnapshot } from './sync-snapshot.ts';
-import { attachCanvasSocket, parseAllowedOrigins } from './sync-socket.ts';
+import {
+  attachCanvasSocket,
+  parseAllowedOrigins,
+  resolveEnvAllowedOrigins,
+} from './sync-socket.ts';
 
 export interface CanvasCollaborationOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
@@ -66,14 +70,19 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
       : undefined;
   const configuredAllowedOrigins = parseAllowedOrigins([
     ...(typeof options === 'object' ? (options?.allowedOrigins ?? []) : []),
-    ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
-    ...(process.env.CANVAS_ALLOWED_ORIGINS ? [process.env.CANVAS_ALLOWED_ORIGINS] : []),
+    ...resolveEnvAllowedOrigins(),
   ]);
 
   return {
     name: 'infinite-canvas-collaboration',
     apply: 'serve',
     configureServer(server) {
+      const viteAllowedHosts = Array.isArray(server.config.server.allowedHosts)
+        ? server.config.server.allowedHosts
+        : [];
+      const effectiveAllowedOrigins = [
+        ...new Set([...configuredAllowedOrigins, ...parseAllowedOrigins(viteAllowedHosts)]),
+      ];
       const hmr = server.config.server.hmr;
       const httpServer = server.httpServer ?? (typeof hmr === 'object' ? hmr.server : undefined);
       let startupError: string | undefined;
@@ -119,7 +128,20 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
               `http://127.0.0.1:${address.port}/index.json`,
               excludeStoryIds,
             );
-            detach = attachCanvasSocket(httpServer, active, configuredAllowedOrigins, docSync);
+            const warnedOrigins = new Set<string>();
+            detach = attachCanvasSocket(
+              httpServer,
+              active,
+              effectiveAllowedOrigins,
+              docSync,
+              (origin) => {
+                if (warnedOrigins.has(origin)) return;
+                warnedOrigins.add(origin);
+                server.config.logger.warn(
+                  `[infinite-canvas] Blocked live sync from origin "${origin}". To allow this tunnel or portal, set CANVAS_ALLOWED_ORIGIN="${origin}" or add it to allowedOrigins in .storybook/main.ts.`,
+                );
+              },
+            );
           } catch (error) {
             detachAgent?.();
             await active.close();

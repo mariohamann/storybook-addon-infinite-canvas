@@ -5,7 +5,11 @@ import { resolveBoardLayout } from './board-storage.ts';
 import { canvasStaticBuild } from './static-plugin.ts';
 import type { StaticExportMode } from './static-types.ts';
 import { canvasCollaboration } from './sync-plugin.ts';
-import { originPatternsToAllowedHosts, parseAllowedOrigins } from './sync-socket.ts';
+import {
+  originPatternsToAllowedHosts,
+  parseAllowedOrigins,
+  resolveEnvAllowedOrigins,
+} from './sync-socket.ts';
 
 export interface InfiniteCanvasAddonOptions {
   /** Path to the JSON board file owned by the collaboration room. Overridden by `CANVAS_BOARD_PATH`. */
@@ -92,11 +96,7 @@ function hasPlugin(plugins: PluginOption[] | undefined, name: string): boolean {
 }
 
 function resolveConfiguredAllowedOrigins(options: InfiniteCanvasAddonOptions): string[] {
-  return parseAllowedOrigins([
-    ...(options.allowedOrigins ?? []),
-    ...(process.env.CANVAS_ALLOWED_ORIGIN ? [process.env.CANVAS_ALLOWED_ORIGIN] : []),
-    ...(process.env.CANVAS_ALLOWED_ORIGINS ? [process.env.CANVAS_ALLOWED_ORIGINS] : []),
-  ]);
+  return parseAllowedOrigins([...(options.allowedOrigins ?? []), ...resolveEnvAllowedOrigins()]);
 }
 
 export function core(

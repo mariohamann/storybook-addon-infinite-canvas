@@ -23,6 +23,7 @@ import {
   attachCanvasSocket,
   isAllowedOrigin,
   originPatternsToAllowedHosts,
+  resolveEnvAllowedOrigins,
 } from '../src/sync-socket.ts';
 
 test('two clients exchange comments through the local room', async () => {
@@ -183,14 +184,17 @@ test('attachCanvasSocket routes /__canvas/doc-sync and rejects invalid origins o
   const room = await openCanvasRoom(boardPath);
   const docSync = new DocSyncServer();
   const server = createServer();
-  const detach = attachCanvasSocket(server, room, undefined, docSync);
+  const rejectedOrigins: string[] = [];
+  const detach = attachCanvasSocket(server, room, undefined, docSync, (origin) =>
+    rejectedOrigins.push(origin),
+  );
   try {
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const address = server.address();
     assert.ok(address && typeof address === 'object');
     const origin = `http://127.0.0.1:${address.port}`;
 
-    // Disallowed origin is rejected with 403
+    // Disallowed origin is rejected with 403 and triggers onRejectedOrigin callback
     await assert.rejects(
       new Promise<void>((resolve, reject) => {
         const ws = new WebSocket(`ws://127.0.0.1:${address.port}/__canvas/doc-sync?docId=spec-1`, {
@@ -203,6 +207,7 @@ test('attachCanvasSocket routes /__canvas/doc-sync and rejects invalid origins o
         ws.once('error', reject);
       }),
     );
+    assert.deepEqual(rejectedOrigins, ['http://evil.example']);
 
     // Invalid docId is rejected with 403
     await assert.rejects(
@@ -266,6 +271,22 @@ test('isAllowedOrigin supports exact and wildcard tunnel origins behind reverse 
   );
   assert.equal(isAllowedOrigin(req('https://demo.ngrok.io', '127.0.0.1:6006'), patterns), true);
   assert.equal(isAllowedOrigin(req('https://exact.example.com', '127.0.0.1:6006'), patterns), true);
+  // Bare Vite allowedHosts / __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS entries (exact or suffix)
+  assert.equal(
+    isAllowedOrigin(req('https://portal-123.onamp.dev', '127.0.0.1:6006'), '.onamp.dev'),
+    true,
+  );
+  assert.equal(
+    isAllowedOrigin(
+      req('http://portal-123.onamp.dev:6006', '127.0.0.1:6006'),
+      'portal-123.onamp.dev',
+    ),
+    true,
+  );
+  assert.equal(
+    isAllowedOrigin(req('https://evil-onamp.dev', '127.0.0.1:6006'), '.onamp.dev'),
+    false,
+  );
 
   // Protocol mismatch, lookalike domain, apex domain, and overly broad wildcards are rejected
   assert.equal(
@@ -296,4 +317,46 @@ test('isAllowedOrigin supports exact and wildcard tunnel origins behind reverse 
     '.ngrok.io',
     'exact.example.com',
   ]);
+});
+
+test('resolveEnvAllowedOrigins auto-detects workspace-scoped cloud dev environments', () => {
+  const req = (origin: string) =>
+    ({
+      headers: { origin, host: '127.0.0.1:6006' },
+    }) as unknown as import('node:http').IncomingMessage;
+
+  const envOrigins = resolveEnvAllowedOrigins({
+    CANVAS_ALLOWED_ORIGIN: 'https://custom.example.com',
+    CANVAS_ALLOWED_ORIGINS: 'https://second.example.com',
+    __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: '.onamp.dev',
+    CODESPACE_NAME: 'my-space',
+    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: 'app.github.dev',
+    GITPOD_WORKSPACE_URL: 'https://ws-123.ws-eu.gitpod.io',
+    REPLIT_DEV_DOMAIN: 'my-repl.replit.dev',
+    CODESANDBOX_HOST: '$PORT-abc123.csb.app',
+  });
+
+  // Malformed GITPOD_WORKSPACE_URL is safely ignored
+  assert.deepEqual(resolveEnvAllowedOrigins({ GITPOD_WORKSPACE_URL: 'not a url' }), []);
+
+  // Matching workspace origins are allowed
+  assert.equal(isAllowedOrigin(req('https://portal.onamp.dev'), envOrigins), true);
+  assert.equal(isAllowedOrigin(req('https://my-space-6006.app.github.dev'), envOrigins), true);
+  assert.equal(isAllowedOrigin(req('https://6006-ws-123.ws-eu.gitpod.io'), envOrigins), true);
+  assert.equal(isAllowedOrigin(req('https://ws-123.ws-eu.gitpod.io'), envOrigins), true);
+  assert.equal(isAllowedOrigin(req('https://my-repl.replit.dev'), envOrigins), true);
+  assert.equal(isAllowedOrigin(req('https://6006-abc123.csb.app'), envOrigins), true);
+
+  // Other workspaces on the same cloud provider remain blocked
+  assert.equal(isAllowedOrigin(req('https://other-space-6006.app.github.dev'), envOrigins), false);
+  assert.equal(isAllowedOrigin(req('https://6006-other.ws-eu.gitpod.io'), envOrigins), false);
+  assert.equal(isAllowedOrigin(req('https://6006-other.csb.app'), envOrigins), false);
+
+  // Vite allowedHosts derives safe suffixes for {port} patterns
+  const hosts = originPatternsToAllowedHosts(envOrigins);
+  assert.ok(hosts.includes('.onamp.dev'));
+  assert.ok(hosts.includes('.app.github.dev'));
+  assert.ok(hosts.includes('.ws-eu.gitpod.io'));
+  assert.ok(hosts.includes('my-repl.replit.dev'));
+  assert.ok(hosts.includes('.csb.app'));
 });

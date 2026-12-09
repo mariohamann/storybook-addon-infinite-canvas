@@ -1,5 +1,11 @@
 # storybook-addon-infinite-canvas
 
+## 0.3.3
+
+### Patch Changes
+
+- 35eaf4c: Automatically allow WebSocket sync origins from authenticated cloud dev environments (Vite `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` / `server.allowedHosts`, GitHub Codespaces, Gitpod/Ona, Replit, and CodeSandbox) and log an actionable hint in the Storybook terminal whenever an untrusted tunnel origin is blocked.
+
 ## 0.3.2
 
 ### Patch Changes

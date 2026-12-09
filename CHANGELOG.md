@@ -1,5 +1,12 @@
 # storybook-addon-infinite-canvas
 
+## 0.4.0
+
+### Minor Changes
+
+- 43f8dd1: Highlight unread comments and smooth collaborator cursors while reducing pointer updates.
+  Fix spotlight following between collaborators.
+
 ## 0.3.3
 
 ### Patch Changes

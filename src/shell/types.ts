@@ -37,6 +37,7 @@ export interface ShellCommentMessage {
 export interface ShellCommentThread {
   id: string;
   resolved: boolean;
+  unread?: boolean;
   anchorShapeId?: string;
   anchorLabel?: string;
   anchorStoryId?: string;

@@ -1,12 +1,14 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { BookmarkHollowIcon, ExpandIcon } from '@storybook/icons';
 import {
   CanvasComments,
+  Avatar,
   commentsHidden,
   CommentTool,
   commentToolOverrides,
   focusThread,
   getLiveCommentThreads,
+  getLiveComments,
   openThreadId,
   startCommentAt,
 } from '@tldraw/commenting';
@@ -20,6 +22,7 @@ import {
   defaultShapeUtils,
   EmbedShapeUtil,
   getUserPreferences,
+  getDefaultUserPresence,
   Group2d,
   HTMLContainer,
   loadSnapshot,
@@ -37,11 +40,15 @@ import {
   type TLEmbedShape,
   type TLEmbedDefinition,
   type TLPageId,
+  type TLComment,
+  type TLCommentThread,
   type TLShapeId,
 } from 'tldraw';
 import 'tldraw/tldraw.css';
 import '@tldraw/commenting/commenting.css';
 import './ui/canvas-shell.css';
+import { createCommentReadState } from './comment-read-state.ts';
+import { createCursorPresenceController } from './cursor-presence.ts';
 import { buildCanvasDeepLink, readCurrentDeepLink, resolveShareBaseUrl } from './deep-link.ts';
 import { EditorShellOverlay } from './editor/EditorShellOverlay.tsx';
 import { ExpandSpecContext, SpecShapeUtil } from './editor/SpecShapeUtil.tsx';
@@ -86,6 +93,7 @@ interface CanvasOverlayContextValue {
   onRequestPicker: (next: PickerRequest) => void;
   expandedShapeId: TLShapeId | null;
   onExpandShape: (shapeId: TLShapeId | null) => void;
+  boardId: string | null;
 }
 
 const CanvasOverlayContext = createContext<CanvasOverlayContextValue>({
@@ -97,7 +105,46 @@ const CanvasOverlayContext = createContext<CanvasOverlayContextValue>({
   onRequestPicker: () => {},
   expandedShapeId: null,
   onExpandShape: () => {},
+  boardId: null,
 });
+
+const CommentUnreadContext = createContext<(id: string) => boolean>(() => false);
+
+function CanvasPinContent({
+  thread,
+  comments,
+}: {
+  thread: TLCommentThread;
+  comments: TLComment[];
+}) {
+  const isUnread = useContext(CommentUnreadContext);
+  const user = getUserPreferences();
+  const name =
+    thread.createdBy === user.id
+      ? user.name || 'You'
+      : thread.createdBy === 'canvas-agent'
+        ? 'Agent'
+        : 'Someone';
+  return (
+    <span
+      className={
+        comments.some((comment) => isUnread(comment.id)) ? 'ic-comment-pin-unread' : undefined
+      }
+    >
+      <Avatar
+        author={{
+          name,
+          color:
+            thread.createdBy === user.id
+              ? (user.color ?? undefined)
+              : thread.createdBy === 'canvas-agent'
+                ? '#0B41CD'
+                : undefined,
+        }}
+      />
+    </span>
+  );
+}
 
 function storyManagerHref(storyId: string) {
   const url = new URL('/', storybookOrigin);
@@ -200,13 +247,53 @@ function CanvasInFront() {
     onRequestPicker,
     expandedShapeId,
     onExpandShape,
+    boardId,
   } = useContext(CanvasOverlayContext);
   const user = getUserPreferences();
+  const editor = useEditor();
+  const [readState, setReadState] = useState<ReturnType<typeof createCommentReadState> | null>(
+    null,
+  );
+  const [readRevision, setReadRevision] = useState(0);
+  useEffect(() => {
+    if (!boardId) return;
+    let storage: Storage | null = null;
+    try {
+      storage = window.localStorage;
+    } catch {
+      storage = null;
+    }
+    const state = createCommentReadState(storage, boardId, user.id);
+    state.initialize(getLiveComments(editor));
+    setReadState(state);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key.startsWith(state.storagePrefix))
+        setReadRevision((revision) => revision + 1);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [boardId, editor, user.id]);
+  const isCommentUnread = useCallback(
+    (commentId: string) => {
+      const comment = getLiveComments(editor).find((item) => item.id === commentId);
+      return Boolean(readState && comment && readState.isUnread(comment));
+    },
+    [editor, readState, readRevision],
+  );
+  const markCommentsRead = useCallback(
+    (commentIds: string[]) => {
+      readState?.markRead(commentIds);
+      setReadRevision((revision) => revision + 1);
+    },
+    [readState],
+  );
   return (
-    <>
+    <CommentUnreadContext.Provider value={isCommentUnread}>
       <IframePoolController />
       <CanvasComments
         currentUserId={user.id}
+        isCommentUnread={isCommentUnread}
+        onCommentsRead={markCommentsRead}
         resolveAuthor={(id) =>
           id === 'canvas-agent'
             ? { name: 'Agent', color: '#0B41CD' }
@@ -228,14 +315,16 @@ function CanvasInFront() {
         onRequestPicker={onRequestPicker}
         expandedShapeId={expandedShapeId}
         onExpandShape={onExpandShape}
+        isCommentUnread={isCommentUnread}
       />
-    </>
+    </CommentUnreadContext.Provider>
   );
 }
 
 const canvasCommentTools = [
   CommentTool.configure({
     canModifyComment: () => true,
+    components: { PinContent: CanvasPinContent },
   }),
 ];
 
@@ -809,6 +898,10 @@ function CanvasWorkspace({
   const [editorReady, setEditorReady] = useState(false);
   const [saveState, setSaveState] = useState<'connected' | 'saving' | 'error'>('saving');
   const [saveMessage, setSaveMessage] = useState('Connecting');
+  const [boardId, setBoardId] = useState<string | null>(null);
+  const [cursorPresence] = useState(() =>
+    createCursorPresenceController(getDefaultUserPresence, atom('cursor presence tick', 0)),
+  );
   const editorRef = useRef<Editor | null>(null);
   const deepLinkAppliedRef = useRef(false);
   const socketUrl = new URL('/__canvas/sync', storybookOrigin);
@@ -818,7 +911,10 @@ function CanvasWorkspace({
     records: commentSchemaRecords,
     shapeUtils: syncShapeUtils,
     assets: canvasAssetStore,
+    getUserPresence: cursorPresence.getUserPresence,
   });
+
+  useEffect(() => () => cursorPresence.dispose(), [cursorPresence]);
 
   const applyDeepLinkIfPresent = (editor: Editor) => {
     if (deepLinkAppliedRef.current) return false;
@@ -926,10 +1022,15 @@ function CanvasWorkspace({
     async function checkStatus() {
       try {
         const response = await fetch('/__canvas/status');
-        const status = (await response.json()) as { state?: string; error?: string };
+        const status = (await response.json()) as {
+          state?: string;
+          error?: string;
+          boardId?: string;
+        };
         if (!response.ok || status.state === 'error')
           throw new Error(status.error || 'Could not save the Canvas board.');
         if (active) {
+          if (status.boardId) setBoardId(status.boardId);
           setSaveState(status.state === 'saving' ? 'saving' : 'connected');
           setSaveMessage(status.state === 'saving' ? 'Saving' : 'Connected');
         }
@@ -975,6 +1076,7 @@ function CanvasWorkspace({
             onRequestPicker: setPickerRequest,
             expandedShapeId,
             onExpandShape: setExpandedShapeId,
+            boardId,
           }}
         >
           <Tldraw

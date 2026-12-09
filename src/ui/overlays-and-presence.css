@@ -302,6 +302,28 @@
   opacity: 0.64;
 }
 
+.ic-comment-unread-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ic-accent);
+}
+
+.tlui-cmt-pin:has(.ic-comment-pin-unread) {
+  background: #0b84f3;
+}
+
+.tl-collaborator__cursor {
+  transition: transform 90ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-collaborator__cursor {
+    transition: none;
+  }
+}
+
 .ic-comment-head {
   display: flex;
   align-items: center;

@@ -14,6 +14,7 @@ import {
   createComment,
   createCommentThread,
   createShapeId,
+  createUserId,
   getIndexBetween,
   getUserPreferences,
   PageRecordType,
@@ -71,6 +72,7 @@ export interface EditorShellOverlayProps {
   onRequestPicker: (next: { mode: 'insert' | 'change'; shapeId?: TLShapeId } | null) => void;
   expandedShapeId: TLShapeId | null;
   onExpandShape: (shapeId: TLShapeId | null) => void;
+  isCommentUnread?: (commentId: string) => boolean;
 }
 
 function getStoryIdFromUrl(url: string): string | null {
@@ -105,6 +107,7 @@ export function EditorShellOverlay({
   onRequestPicker,
   expandedShapeId,
   onExpandShape,
+  isCommentUnread,
 }: EditorShellOverlayProps) {
   const editor = useEditor();
   const actions = useActions();
@@ -205,6 +208,7 @@ export function EditorShellOverlay({
     [editor],
   );
   const currentUserPrefs = getUserPreferences();
+  const currentPresenceUserId = createUserId(currentUserPrefs.id);
   const spotlightMeta = useValue(
     'spotlight user',
     () => {
@@ -212,12 +216,15 @@ export function EditorShellOverlay({
         { spotlight?: { userId?: string; userName?: string } | null } | undefined;
       const spot = meta?.spotlight;
       return spot && typeof spot.userId === 'string'
-        ? { id: spot.userId, name: spot.userName || 'Collaborator' }
+        ? {
+            id: spot.userId.startsWith('user:') ? spot.userId : createUserId(spot.userId),
+            name: spot.userName || 'Collaborator',
+          }
         : null;
     },
     [editor],
   );
-  const isSpotlighting = Boolean(spotlightMeta && spotlightMeta.id === currentUserPrefs.id);
+  const isSpotlighting = Boolean(spotlightMeta && spotlightMeta.id === currentPresenceUserId);
 
   const collaborators = useValue(
     'collaborators',
@@ -238,7 +245,7 @@ export function EditorShellOverlay({
     const nextId = spotlightMeta?.id ?? null;
     const prevId = prevSpotlightIdRef.current;
     prevSpotlightIdRef.current = nextId;
-    if (nextId && nextId !== currentUserPrefs.id && nextId !== prevId) {
+    if (nextId && nextId !== currentPresenceUserId && nextId !== prevId) {
       const peerPresent = editor.getCollaborators().some((c) => c.userId === nextId);
       if (peerPresent) {
         editor.startFollowingUser(nextId as TLUserId);
@@ -246,7 +253,7 @@ export function EditorShellOverlay({
     } else if (!nextId && prevId && editor.getInstanceState().followingUserId === prevId) {
       editor.stopFollowingUser();
     }
-  }, [currentUserPrefs.id, editor, spotlightMeta?.id]);
+  }, [currentPresenceUserId, editor, spotlightMeta?.id]);
 
   // Clear own spotlight if leaving the canvas.
   useEffect(() => {
@@ -254,7 +261,10 @@ export function EditorShellOverlay({
       const doc = editor.getDocumentSettings();
       const meta = (doc.meta ?? {}) as Record<string, unknown>;
       const spot = meta.spotlight as { userId?: string } | null | undefined;
-      if (spot?.userId === getUserPreferences().id) {
+      if (
+        spot?.userId === getUserPreferences().id ||
+        spot?.userId === createUserId(getUserPreferences().id)
+      ) {
         editor.updateDocumentSettings({ meta: { ...meta, spotlight: null } });
       }
     };
@@ -272,7 +282,7 @@ export function EditorShellOverlay({
         meta: {
           ...meta,
           spotlight: {
-            userId: user.id,
+            userId: createUserId(user.id),
             userName: user.name || 'Reviewer',
             startedAt: Date.now(),
           },
@@ -349,6 +359,7 @@ export function EditorShellOverlay({
         return {
           id: thread.id,
           resolved: Boolean(thread.resolved),
+          unread: threadMessages.some((message) => isCommentUnread?.(message.id)),
           anchorShapeId,
           anchorLabel,
           anchorStoryId,
@@ -356,7 +367,7 @@ export function EditorShellOverlay({
         };
       });
     },
-    [editor, activePageId, isStoryEmbed, resolveStoryLabel],
+    [editor, activePageId, isStoryEmbed, resolveStoryLabel, isCommentUnread],
   );
 
   const outline: ShellOutlineItem[] = useValue(

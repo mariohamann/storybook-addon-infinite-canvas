@@ -61,7 +61,9 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     const owner = await start();
     const status = await fetch(`${owner}/__canvas/status`);
     assert.equal(status.status, 200);
-    assert.equal((await status.json()).state, 'saved');
+    const statusBody = await status.json();
+    assert.equal(statusBody.state, 'saved');
+    assert.match(statusBody.boardId, /^[a-f0-9]{64}$/);
 
     // Exercise /__canvas/specs/:file endpoints (400 invalid, 404 missing, PUT + GET, 405 method)
     assert.equal((await fetch(`${owner}/__canvas/specs/..%2Fescape.md`)).status, 400);

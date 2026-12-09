@@ -140,6 +140,24 @@ afterEach(() => {
 });
 
 describe('CanvasShell & LeftSidebar / RightDrawer', () => {
+  it('distinguishes unread comments in the drawer', () => {
+    const model = createMockModel({
+      comments: [
+        {
+          id: 'thread:unread',
+          resolved: false,
+          unread: true,
+          messages: [{ id: 'new', author: 'Alice', text: 'New feedback' }],
+        },
+      ],
+    });
+    render(<CanvasShell model={model} portalContainer={document.body} commentsOpen />);
+    expect(
+      screen.getByText('New feedback').closest('.ic-comment-card')?.getAttribute('data-unread'),
+    ).toBe('true');
+    expect(screen.getByLabelText('Unread')).toBeTruthy();
+  });
+
   it('starts collapsed and toggles left sidebar via button and Cmd+\\', () => {
     const onInsetsChange = vi.fn();
     const model = createMockModel();

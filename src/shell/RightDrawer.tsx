@@ -163,6 +163,7 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
                   tabIndex={0}
                   data-active={model.activeCommentId === thread.id ? 'true' : undefined}
                   data-resolved={thread.resolved ? 'true' : undefined}
+                  data-unread={thread.unread ? 'true' : undefined}
                   onClick={() => model.onSelectComment(thread.id)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -201,6 +202,9 @@ export function RightDrawer({ model, onClose }: { model: CanvasShellModel; onClo
                     </div>
                   )}
                   <div className="ic-comment-author-row">
+                    {thread.unread && (
+                      <span className="ic-comment-unread-dot" aria-label={t`Unread`} />
+                    )}
                     <span className="ic-comment-author">
                       <span>{first?.author ?? t`Reviewer`}</span>
                       {first?.isAgent && (

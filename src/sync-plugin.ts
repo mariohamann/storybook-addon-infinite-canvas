@@ -1,4 +1,5 @@
 import { once } from 'node:events';
+import { createHash } from 'node:crypto';
 import { Server as HttpServer } from 'node:http';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
@@ -51,6 +52,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
       ? options
       : (process.env.CANVAS_BOARD_PATH ?? options?.boardPath ?? 'boards/infinite-canvas');
   const boardPath = resolve(process.cwd(), configuredPath);
+  const boardId = createHash('sha256').update(boardPath).digest('hex');
   const configuredSpecsDir =
     typeof options === 'object'
       ? (process.env.CANVAS_SPECS_DIR ?? options?.specsDir)
@@ -342,7 +344,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
             return;
           }
           if (path === '/__canvas/status') {
-            response.end(JSON.stringify(active.getSaveState()));
+            response.end(JSON.stringify({ ...active.getSaveState(), boardId }));
           } else {
             response.end(
               JSON.stringify({

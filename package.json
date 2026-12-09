@@ -1,6 +1,6 @@
 {
   "name": "storybook-addon-infinite-canvas",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Arrange, annotate, and review live Storybook stories on a collaborative tldraw canvas with CLI, MCP, and agent skills.",
   "author": "mariohamann",
   "license": "MIT",

@@ -1,5 +1,11 @@
 # storybook-addon-infinite-canvas
 
+## 0.3.2
+
+### Patch Changes
+
+- 71e2a8b: Add a **Read-only** indicator and info popover to static Storybook builds explaining that full editing and live collaboration are available when running Storybook locally.
+
 ## 0.3.1
 
 ### Patch Changes

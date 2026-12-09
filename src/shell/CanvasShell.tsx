@@ -388,20 +388,20 @@ export function CanvasShell({
                 <IcPopover>
                   <IcPopoverTrigger asChild>
                     <IcButton
-                      aria-label={t`Read-only preview info`}
-                      tooltip={t`Read-only static build`}
+                      aria-label={t`Read-only mode info`}
+                      tooltip={t`View-only published board`}
                     >
                       <EyeIcon size={13} />
                       <span>{t`Read-only`}</span>
                     </IcButton>
                   </IcPopoverTrigger>
                   <IcPopoverContent side="top" align="center" className="ic-readonly-popover">
-                    <div className="ic-readonly-popover-title">{t`Read-only preview`}</div>
+                    <div className="ic-readonly-popover-title">{t`Read-only mode`}</div>
                     <p className="ic-readonly-popover-body">
-                      {t`This is a static Storybook build. You can pan, zoom, interact with live components, and read specs & comments.`}
+                      {t`This published board is view-only. You can pan, zoom, interact with live components, and read specs and comments.`}
                     </p>
                     <p className="ic-readonly-popover-body">
-                      {t`Run Storybook locally to unlock full editing — draw, arrange stories, edit Git-backed Markdown specs, and collaborate live with teammates and AI agents.`}
+                      {t`To edit the board, leave comments, or collaborate live, open this Storybook in a local or shared dev environment.`}
                     </p>
                   </IcPopoverContent>
                 </IcPopover>

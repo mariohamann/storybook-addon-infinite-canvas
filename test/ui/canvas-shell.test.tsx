@@ -432,9 +432,11 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
         portalContainer={document.body}
       />,
     );
-    fireEvent.click(screen.getByLabelText('Read-only preview info'));
-    expect(screen.getByText('Read-only preview')).toBeTruthy();
-    expect(screen.getByText(/Run Storybook locally to unlock full editing/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Read-only mode info'));
+    expect(screen.getByText('Read-only mode')).toBeTruthy();
+    expect(
+      screen.getByText(/open this Storybook in a local or shared dev environment/),
+    ).toBeTruthy();
 
     // Spotlighting banner Stop button
     rerender(

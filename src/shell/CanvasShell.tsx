@@ -4,6 +4,7 @@ import {
   CloseIcon,
   CommentIcon,
   ExpandIcon,
+  EyeIcon,
   PlusIcon,
   PopOutIcon,
   SidebarToggleIcon,
@@ -25,6 +26,9 @@ import {
   IcDropdownMenuItem,
   IcDropdownMenuSeparator,
   IcDropdownMenuTrigger,
+  IcPopover,
+  IcPopoverContent,
+  IcPopoverTrigger,
   IcPortalProvider,
   IcTooltipProvider,
   stopCanvasEvent,
@@ -333,6 +337,30 @@ export function CanvasShell({
             ) : showPresence ? (
               <>
                 <PresencePopover model={model} />
+                <div className="ic-sep-v" />
+              </>
+            ) : model.mode === 'readonly' ? (
+              <>
+                <IcPopover>
+                  <IcPopoverTrigger asChild>
+                    <IcButton
+                      aria-label={t`Read-only preview info`}
+                      tooltip={t`Read-only static build`}
+                    >
+                      <EyeIcon size={13} />
+                      <span>{t`Read-only`}</span>
+                    </IcButton>
+                  </IcPopoverTrigger>
+                  <IcPopoverContent align="end" className="ic-readonly-popover">
+                    <div className="ic-readonly-popover-title">{t`Read-only preview`}</div>
+                    <p className="ic-readonly-popover-body">
+                      {t`This is a static Storybook build. You can pan, zoom, interact with live components, and read specs & comments.`}
+                    </p>
+                    <p className="ic-readonly-popover-body">
+                      {t`Run Storybook locally to unlock full editing — draw, arrange stories, edit Git-backed Markdown specs, and collaborate live with teammates and AI agents.`}
+                    </p>
+                  </IcPopoverContent>
+                </IcPopover>
                 <div className="ic-sep-v" />
               </>
             ) : null}

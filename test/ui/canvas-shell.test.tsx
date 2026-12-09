@@ -420,6 +420,22 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     expect(screen.getByText('Offline')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain('Could not save: disk full');
 
+    // Read-only static build shows clickable Read-only info popover
+    rerender(
+      <CanvasShell
+        model={createMockModel({
+          mode: 'readonly',
+          status: { state: 'static', message: 'Read-only static snapshot' },
+          currentUser: undefined,
+          collaborators: undefined,
+        })}
+        portalContainer={document.body}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Read-only preview info'));
+    expect(screen.getByText('Read-only preview')).toBeTruthy();
+    expect(screen.getByText(/Run Storybook locally to unlock full editing/)).toBeTruthy();
+
     // Spotlighting banner Stop button
     rerender(
       <CanvasShell

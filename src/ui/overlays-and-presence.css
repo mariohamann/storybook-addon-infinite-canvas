@@ -75,6 +75,27 @@
   margin-top: 6px;
 }
 
+.ic-readonly-popover {
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ic-readonly-popover-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ic-text);
+}
+
+.ic-readonly-popover-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ic-text-muted);
+}
+
 /* Slider */
 .ic-slider-root {
   position: relative;

@@ -102,6 +102,7 @@
     "storybook": "pnpm run build && storybook dev --host 127.0.0.1 --port 6006 --ci",
     "build-storybook": "pnpm run build && storybook build --output-dir storybook-static",
     "preview-storybook": "pnpm run build-storybook && vite preview --outDir storybook-static --host 127.0.0.1 --port 6006",
+    "screenshots:demo": "node scripts/capture-demo-screenshots.mjs",
     "i18n:extract": "ttag extract --sortByMsgid -o i18n/messages.pot src",
     "changeset": "changeset",
     "version-packages": "changeset version",

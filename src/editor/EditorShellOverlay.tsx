@@ -210,7 +210,11 @@ export function EditorShellOverlay({
     () => editor.getInstanceState().followingUserId,
     [editor],
   );
-  const currentUserPrefs = getUserPreferences();
+  const currentUserPrefs = useValue(
+    'current user preferences',
+    () => editor.user.getUserPreferences(),
+    [editor],
+  );
   const currentPresenceUserId = createUserId(currentUserPrefs.id);
   const spotlightMeta = useValue(
     'spotlight user',
@@ -325,7 +329,7 @@ export function EditorShellOverlay({
   const pageThreads: ShellCommentThread[] = useValue(
     'page comments',
     () => {
-      const user = getUserPreferences();
+      const user = editor.user.getUserPreferences();
       const threads = getLiveCommentThreads(editor).filter(
         (thread) => thread.pageId === activePageId,
       );
@@ -883,6 +887,21 @@ export function EditorShellOverlay({
       name: currentUserPrefs.name || 'You',
       color: currentUserPrefs.color || '#006DEB',
     },
+    onChangeUserName: (nextName) => {
+      const trimmed = nextName.trim();
+      if (!trimmed) return;
+      editor.user.updateUserPreferences({ name: trimmed });
+      if (isSpotlighting) {
+        const doc = editor.getDocumentSettings();
+        const meta = (doc.meta ?? {}) as Record<string, unknown>;
+        const spot = meta.spotlight as Record<string, unknown> | null | undefined;
+        if (spot) {
+          editor.updateDocumentSettings({
+            meta: { ...meta, spotlight: { ...spot, userName: trimmed } },
+          });
+        }
+      }
+    },
     collaborators,
     onFollowCollaborator: (userId) => {
       if (followingUserId === userId) {
@@ -1007,8 +1026,6 @@ export function EditorShellOverlay({
     [editor, expandedShapeId, isStoryEmbed, resolveStoryHref, resolveStoryLabel],
   );
 
-  const currentUser = getUserPreferences();
-
   return (
     <>
       <CanvasShell
@@ -1040,8 +1057,8 @@ export function EditorShellOverlay({
               file={expandedTarget.file}
               initialMarkdown={expandedTarget.markdown}
               user={{
-                name: currentUser.name || 'Local reviewer',
-                color: currentUser.color || '#006DEB',
+                name: currentUserPrefs.name || 'Local reviewer',
+                color: currentUserPrefs.color || '#006DEB',
               }}
               onMarkdownChange={(nextMarkdown) => {
                 editor.updateShape({

@@ -394,8 +394,10 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
     const onToggleSpotlight = vi.fn();
     const onStopFollowing = vi.fn();
+    const onChangeUserName = vi.fn();
     const model = createMockModel({
       currentUser: { id: 'u1', name: 'Mario', color: '#7c3aed' },
+      onChangeUserName,
       onToggleSpotlight,
       onStopFollowing,
     });
@@ -406,9 +408,23 @@ describe('CanvasShell & LeftSidebar / RightDrawer', () => {
     fireEvent.click(screen.getByLabelText('Open canvas in isolation mode'));
     expect(openSpy).toHaveBeenCalledTimes(1);
 
-    // Open Presence popover, verify outside pointerdown closes it
+    // Open Presence popover, edit display name (Escape cancels, Enter commits), verify outside pointerdown closes it
     fireEvent.click(screen.getByLabelText('Presence and spotlight'));
     expect(screen.getByText('Mario (You)')).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Edit your name'));
+    const nameInput = screen.getByLabelText('Your name') as HTMLInputElement;
+    fireEvent.change(nameInput, { target: { value: 'Temp' } });
+    fireEvent.keyDown(nameInput, { key: 'Escape' });
+    expect(onChangeUserName).not.toHaveBeenCalled();
+    expect(screen.getByText('Mario (You)')).toBeTruthy();
+
+    fireEvent.doubleClick(screen.getByText('Mario (You)'));
+    const nameInput2 = screen.getByLabelText('Your name') as HTMLInputElement;
+    fireEvent.change(nameInput2, { target: { value: '  Ada Lovelace  ' } });
+    fireEvent.keyDown(nameInput2, { key: 'Enter' });
+    expect(onChangeUserName).toHaveBeenCalledWith('Ada Lovelace');
+
     fireEvent.pointerDown(document.body);
     expect(screen.queryByText('Mario (You)')).toBeNull();
 

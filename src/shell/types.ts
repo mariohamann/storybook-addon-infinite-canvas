@@ -141,6 +141,7 @@ export interface CanvasShellModel {
     name: string;
     color: string;
   };
+  onChangeUserName?: (name: string) => void;
   collaborators?: ShellCollaborator[];
   onFollowCollaborator?: (collaboratorId: string) => void;
   onStopFollowing?: () => void;

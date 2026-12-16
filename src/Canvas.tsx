@@ -21,7 +21,6 @@ import {
   DefaultContextMenu,
   defaultShapeUtils,
   EmbedShapeUtil,
-  getUserPreferences,
   getDefaultUserPresence,
   Group2d,
   HTMLContainer,
@@ -118,7 +117,8 @@ function CanvasPinContent({
   comments: TLComment[];
 }) {
   const isUnread = useContext(CommentUnreadContext);
-  const user = getUserPreferences();
+  const editor = useEditor();
+  const user = useValue('pin user preferences', () => editor.user.getUserPreferences(), [editor]);
   const name =
     thread.createdBy === user.id
       ? user.name || 'You'
@@ -249,8 +249,10 @@ function CanvasInFront() {
     onExpandShape,
     boardId,
   } = useContext(CanvasOverlayContext);
-  const user = getUserPreferences();
   const editor = useEditor();
+  const user = useValue('overlay user preferences', () => editor.user.getUserPreferences(), [
+    editor,
+  ]);
   const [readState, setReadState] = useState<ReturnType<typeof createCommentReadState> | null>(
     null,
   );

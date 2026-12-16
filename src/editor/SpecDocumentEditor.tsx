@@ -377,6 +377,13 @@ function SpecDocumentEditorInner({
   }, []);
 
   useEffect(() => {
+    provider.awareness.setLocalStateField('user', {
+      name: user.name || 'Reviewer',
+      color: user.color || '#006DEB',
+    });
+  }, [provider, user.color, user.name]);
+
+  useEffect(() => {
     if (!onCollaboratorsChange) return;
     const syncPeers = () => {
       const peers: ShellCollaborator[] = [];

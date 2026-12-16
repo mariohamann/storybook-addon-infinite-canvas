@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDownIcon, SearchIcon } from '@storybook/icons';
+import { CheckIcon, ChevronDownIcon, EditIcon, SearchIcon } from '@storybook/icons';
 import { t } from 'ttag';
 import {
   IcButton,
@@ -58,7 +58,22 @@ export function SpotlightStatusBanner({
 export function PresencePopover({ model }: { model: CanvasShellModel }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
   const collaborators = model.collaborators ?? [];
+
+  const startEditingName = () => {
+    setNameDraft(model.currentUser?.name ?? '');
+    setEditingName(true);
+  };
+
+  const commitName = () => {
+    const trimmed = nameDraft.trim();
+    if (trimmed && trimmed !== model.currentUser?.name) {
+      model.onChangeUserName?.(trimmed);
+    }
+    setEditingName(false);
+  };
 
   const filteredCollaborators = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -76,6 +91,7 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
       }
       setOpen(false);
       setQuery('');
+      setEditingName(false);
     };
     window.addEventListener('pointerdown', onPointerDownCapture, true);
     return () => window.removeEventListener('pointerdown', onPointerDownCapture, true);
@@ -86,7 +102,10 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setQuery('');
+        if (!next) {
+          setQuery('');
+          setEditingName(false);
+        }
       }}
     >
       <IcPopoverTrigger asChild>
@@ -122,18 +141,81 @@ export function PresencePopover({ model }: { model: CanvasShellModel }) {
           <ChevronDownIcon size={10} />
         </button>
       </IcPopoverTrigger>
-      <IcPopoverContent align="end" className="ic-presence-popover">
+      <IcPopoverContent
+        align="end"
+        className="ic-presence-popover"
+        onEscapeKeyDown={(event) => {
+          if (editingName) {
+            event.preventDefault();
+            setEditingName(false);
+          }
+        }}
+      >
         {model.currentUser && (
           <div className="ic-presence-me">
             <span className="ic-avatar" style={{ background: model.currentUser.color }}>
               {(model.currentUser.name || 'Y').slice(0, 1).toUpperCase()}
             </span>
-            <span className="ic-presence-me-name">
-              {(() => {
-                const me = model.currentUser.name || t`You`;
-                return t`${me} (You)`;
-              })()}
-            </span>
+            {editingName ? (
+              <>
+                <input
+                  type="text"
+                  className="ic-input ic-presence-me-input"
+                  value={nameDraft}
+                  autoFocus
+                  maxLength={64}
+                  placeholder={t`Your name`}
+                  aria-label={t`Your name`}
+                  onChange={(event) => setNameDraft(event.target.value)}
+                  onBlur={commitName}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      commitName();
+                    } else if (event.key === 'Escape') {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setEditingName(false);
+                    }
+                  }}
+                />
+                <IcButton
+                  iconOnly
+                  size="sm"
+                  aria-label={t`Save name`}
+                  tooltip={t`Save name`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={commitName}
+                >
+                  <CheckIcon size={12} />
+                </IcButton>
+              </>
+            ) : (
+              <>
+                <span
+                  className="ic-presence-me-name"
+                  onDoubleClick={
+                    model.mode === 'edit' && model.onChangeUserName ? startEditingName : undefined
+                  }
+                >
+                  {(() => {
+                    const me = model.currentUser.name || t`You`;
+                    return t`${me} (You)`;
+                  })()}
+                </span>
+                {model.mode === 'edit' && model.onChangeUserName && (
+                  <IcButton
+                    iconOnly
+                    size="sm"
+                    aria-label={t`Edit your name`}
+                    tooltip={t`Edit your name`}
+                    onClick={startEditingName}
+                  >
+                    <EditIcon size={12} />
+                  </IcButton>
+                )}
+              </>
+            )}
           </div>
         )}
 

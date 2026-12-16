@@ -487,12 +487,22 @@
 }
 
 .ic-presence-me-name {
+  flex: 1;
+  min-width: 0;
   font-size: 12px;
   font-weight: 600;
   color: var(--ic-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.ic-presence-me-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 7px;
+  font-size: 12px;
 }
 
 .ic-presence-spotlight-btn {

@@ -1,5 +1,11 @@
 # storybook-addon-infinite-canvas
 
+## 0.4.2
+
+### Patch Changes
+
+- c1aa525: Restore display-name editing from the Presence popover, updating your name live across presence, comments, spotlight, and collaborative specs.
+
 ## 0.4.1
 
 ### Patch Changes

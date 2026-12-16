@@ -1,7 +1,7 @@
 import { once } from 'node:events';
 import { createHash } from 'node:crypto';
 import { Server as HttpServer } from 'node:http';
-import { resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { startAgentServer } from './agent-server.ts';
 import {
@@ -16,6 +16,7 @@ import {
   DocSyncServer,
   readSpecMarkdownFile,
   sanitizeSpecFileName,
+  syncSpecShapesFromDisk,
   writeSpecMarkdownFile,
 } from './doc-sync.ts';
 import { isEmbeddableStory } from './story-catalog.ts';
@@ -114,6 +115,9 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
               active.seed(stories);
               await active.flush();
             }
+            if (syncSpecShapesFromDisk(active.storage, specsDir) > 0) {
+              await active.flush();
+            }
           } catch (error) {
             await active.close();
             throw error;
@@ -129,6 +133,7 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
               boardPath,
               `http://127.0.0.1:${address.port}/index.json`,
               excludeStoryIds,
+              specsDir,
             );
             const warnedOrigins = new Set<string>();
             detach = attachCanvasSocket(
@@ -149,8 +154,24 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
             await active.close();
             throw error;
           }
+          const resolvedSpecsDir = resolve(specsDir);
+          const onSpecFileChange = (changedPath: string) => {
+            if (resolve(dirname(changedPath)) !== resolvedSpecsDir) return;
+            const safeFile = sanitizeSpecFileName(basename(changedPath));
+            if (!safeFile) return;
+            try {
+              syncSpecShapesFromDisk(active.storage, specsDir, safeFile);
+            } catch {
+              // Ignore transient read errors while a file is being replaced.
+            }
+          };
+          server.watcher?.add(specsDir);
+          server.watcher?.on('add', onSpecFileChange);
+          server.watcher?.on('change', onSpecFileChange);
           const closeRoom = () => {
             try {
+              server.watcher?.off('add', onSpecFileChange);
+              server.watcher?.off('change', onSpecFileChange);
               detach?.();
               detach = undefined;
               docSync.close();
@@ -311,6 +332,9 @@ export function canvasCollaboration(options?: string | CanvasCollaborationOption
                   return;
                 }
                 writeSpecMarkdownFile(specsDir, safeFile, body.markdown);
+                void roomPromise.then((active) => {
+                  if (active) syncSpecShapesFromDisk(active.storage, specsDir, safeFile);
+                });
                 response.end(JSON.stringify({ ok: true, file: safeFile }));
               } catch (error) {
                 response.statusCode = 400;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createConnection } from 'node:net';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -19,6 +20,7 @@ test('only one Storybook server owns a board and snapshots are read-only', async
   const directory = await mkdtemp(join(tmpdir(), 'canvas-plugin-'));
   const boardPath = join(directory, 'board.json');
   const servers: ReturnType<typeof createServer>[] = [];
+  const watcher = Object.assign(new EventEmitter(), { add: () => {} });
 
   async function start() {
     let middleware: (
@@ -45,6 +47,7 @@ test('only one Storybook server owns a board and snapshots are read-only', async
     plugin.configureServer({
       httpServer: null,
       config: { server: { hmr: { server: http } }, logger: { error: () => {} } },
+      watcher,
       middlewares: {
         use: (handler: typeof middleware) => {
           middleware = handler;
@@ -140,7 +143,7 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       const sock = createConnection(agentSocketPath(boardPath, lockOwner));
       let data = '';
       sock.setEncoding('utf8');
-      sock.on('connect', () => sock.write(`${'x'.repeat(70 * 1024)}\n`));
+      sock.on('connect', () => sock.write(`${'x'.repeat(270 * 1024)}\n`));
       sock.on('data', (chunk) => {
         data += chunk;
       });
@@ -187,10 +190,12 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       assert.deepEqual(tools.map((tool) => tool.name).sort(), [
         'canvas_annotate',
         'canvas_comment',
+        'canvas_delete_shape',
         'canvas_frame',
         'canvas_link',
         'canvas_list',
         'canvas_page',
+        'canvas_update_shape',
         'canvas_validate',
       ]);
       const result = await client.callTool({
@@ -215,6 +220,66 @@ test('only one Storybook server owns a board and snapshots are read-only', async
         arguments: { kind: 'note', pageId: frame.parentId, x: 50, y: 50, text: 'MCP note' },
       });
       assert.notEqual(annotated.isError, true);
+      const annotatedNote = JSON.parse((annotated.content as Array<{ text: string }>)[0].text) as {
+        shapeId: string;
+      };
+      const specCreated = await client.callTool({
+        name: 'canvas_annotate',
+        arguments: {
+          kind: 'spec',
+          pageId: frame.parentId,
+          x: 200,
+          y: 50,
+          title: 'Concept Spec',
+          file: 'concept-spec.md',
+          markdown: '## V1\n\nInitial concept.',
+        },
+      });
+      assert.notEqual(specCreated.isError, true);
+      const createdSpec = JSON.parse((specCreated.content as Array<{ text: string }>)[0].text) as {
+        shapeId: string;
+        file: string;
+      };
+      const specDiskV1 = await (await fetch(`${owner}/__canvas/specs/concept-spec.md`)).json();
+      assert.equal(specDiskV1.markdown, '## V1\n\nInitial concept.');
+      const specUpdated = await client.callTool({
+        name: 'canvas_update_shape',
+        arguments: {
+          shapeId: createdSpec.shapeId,
+          title: 'Concept Spec v2',
+          markdown: '## V2\n\nUpdated in place.',
+        },
+      });
+      assert.notEqual(specUpdated.isError, true);
+      const specDiskV2 = await (await fetch(`${owner}/__canvas/specs/concept-spec.md`)).json();
+      assert.equal(specDiskV2.markdown, '## V2\n\nUpdated in place.');
+
+      // Updating the spec file via PUT immediately syncs the live spec card preview in the room
+      const putSpec = await fetch(`${owner}/__canvas/specs/concept-spec.md`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: '## V3\n\nSynced live to preview.' }),
+      });
+      assert.equal(putSpec.status, 200);
+      const liveBoardAfterPut = await fetch(`${owner}/__canvas/board`).then((r) => r.json());
+      const syncedSpec = liveBoardAfterPut.document.store[createdSpec.shapeId];
+      assert.equal(syncedSpec.props.markdown, '## V3\n\nSynced live to preview.');
+
+      // Direct disk edits to specs/<file>.md also sync live via the file watcher
+      const specFilePath = join(directory, 'specs', 'concept-spec.md');
+      await writeFile(specFilePath, '## V4\n\nEdited on disk.', 'utf8');
+      watcher.emit('change', specFilePath);
+      const liveBoardAfterWatch = await fetch(`${owner}/__canvas/board`).then((r) => r.json());
+      assert.equal(
+        liveBoardAfterWatch.document.store[createdSpec.shapeId].props.markdown,
+        '## V4\n\nEdited on disk.',
+      );
+
+      const deletedNote = await client.callTool({
+        name: 'canvas_delete_shape',
+        arguments: { shapeId: annotatedNote.shapeId },
+      });
+      assert.notEqual(deletedNote.isError, true);
       const linked = await client.callTool({
         name: 'canvas_link',
         arguments: { pageId: frame.parentId, shapeIds: [frame.id] },
@@ -253,7 +318,24 @@ test('only one Storybook server owns a board and snapshots are read-only', async
       (await run(process.execPath, [cli, 'page', 'get', createdPage.pageId], { env })).stdout,
     );
     assert.equal(inspectedPage.page.name, 'CLI Renamed');
-    await run(process.execPath, [cli, 'note', createdPage.pageId, '10', '20', 'CLI Note'], { env });
+    const cliNote = JSON.parse(
+      (
+        await run(process.execPath, [cli, 'note', createdPage.pageId, '10', '20', 'CLI Note'], {
+          env,
+        })
+      ).stdout,
+    ) as { shapeId: string };
+    await run(
+      process.execPath,
+      [
+        cli,
+        'update-shape',
+        cliNote.shapeId,
+        JSON.stringify({ text: 'CLI Note Updated', color: 'blue' }),
+      ],
+      { env },
+    );
+    await run(process.execPath, [cli, 'delete-shape', cliNote.shapeId], { env });
     const builtLink = JSON.parse(
       (await run(process.execPath, [cli, 'link', createdPage.pageId], { env })).stdout,
     );

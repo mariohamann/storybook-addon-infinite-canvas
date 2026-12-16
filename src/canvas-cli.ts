@@ -7,7 +7,7 @@ const [action, ...args] = process.argv.slice(2);
 async function main() {
   if (action === '--help' || action === 'help' || !action) {
     console.log(
-      'Usage: infinite-canvas validate [board-path] | pages | page <get|create|rename|delete> ... | frames | comments | comment <page-id> <shape-id> <x> <y> <text> | reply <thread-id> <text> | resolve <thread-id> | reopen <thread-id> | delete-thread <thread-id> | insert <page-id> <story-id> <x> <y> [width height] | resize <shape-id> <x> <y> <width> <height> | note <page-id> <x> <y> <text> | link <page-id> [shape-id]',
+      'Usage: infinite-canvas validate [board-path] | pages | page <get|create|rename|delete> ... | frames | comments | comment <page-id> <shape-id> <x> <y> <text> | reply <thread-id> <text> | resolve <thread-id> | reopen <thread-id> | delete-thread <thread-id> | insert <page-id> <story-id> <x> <y> [width height] | resize <shape-id> <x> <y> <width> <height> | note <page-id> <x> <y> <text> | update-shape <shape-id> <json> | delete-shape <shape-id> | link <page-id> [shape-id]',
     );
     return;
   }
@@ -75,6 +75,18 @@ async function main() {
       x: Number(args[1]),
       y: Number(args[2]),
       text: args[3],
+    };
+  } else if (action === 'update-shape' && args.length === 2) {
+    const patch = JSON.parse(args[1]) as Record<string, unknown>;
+    command = {
+      operation: 'shape.update',
+      shapeId: args[0],
+      ...patch,
+    };
+  } else if (action === 'delete-shape' && args.length === 1) {
+    command = {
+      operation: 'shape.delete',
+      shapeId: args[0],
     };
   } else if (action === 'link' && (args.length === 1 || args.length === 2)) {
     command = {

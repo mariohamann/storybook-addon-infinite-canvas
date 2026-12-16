@@ -6,10 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { executeCanvasCommand } from './agent-commands.ts';
+import { resolveBoardLayout } from './board-storage.ts';
 import type { openCanvasRoom } from './sync-room.ts';
 
 type CanvasRoom = Awaited<ReturnType<typeof openCanvasRoom>>;
-const maxRequestBytes = 64 * 1024;
+const maxRequestBytes = 256 * 1024;
 
 export function agentSocketPath(boardPath: string, owner: string) {
   const hash = createHash('sha256').update(boardPath).update(owner).digest('hex').slice(0, 20);
@@ -22,7 +23,9 @@ export async function startAgentServer(
   boardPath: string,
   catalogUrl: string,
   excludeStoryIds?: ReadonlySet<string>,
+  specsDir?: string,
 ) {
+  const effectiveSpecsDir = specsDir ?? resolveBoardLayout(boardPath).specsDir;
   const socketPath = agentSocketPath(boardPath, room.owner);
   const server = createServer((socket) => {
     let data = '';
@@ -51,7 +54,9 @@ export async function startAgentServer(
           const stories = Object.entries(index.entries)
             .filter((entry) => isEmbeddableStory(entry, excludeStoryIds))
             .map(([id, entry]) => ({ id, title: entry.title, name: entry.name }));
-          const result = await executeCanvasCommand(room, stories, input);
+          const result = await executeCanvasCommand(room, stories, input, {
+            specsDir: effectiveSpecsDir,
+          });
           socket.end(`${JSON.stringify({ ok: true, result })}\n`);
         } catch (error) {
           socket.end(

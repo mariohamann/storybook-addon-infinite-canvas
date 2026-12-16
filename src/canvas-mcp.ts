@@ -233,6 +233,58 @@ server.registerTool(
 );
 
 server.registerTool(
+  'canvas_update_shape',
+  {
+    description:
+      'Update an existing shape (spec card, sticky note, text block, geo shape, section, arrow, or embed) in place. For Markdown spec cards, updating `markdown` also writes `specs/<file>.md` on disk; passing `file` without `markdown` syncs the card preview from that existing spec file.',
+    inputSchema: {
+      shapeId: z.string(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      width: z.number().positive().optional(),
+      height: z.number().positive().optional(),
+      name: z.string().optional(),
+      title: z.string().optional(),
+      markdown: z.string().optional(),
+      file: z.string().optional(),
+      text: z
+        .string()
+        .describe(
+          'Updated text content for text/note/geo/arrow shapes. Supports Markdown rich text.',
+        )
+        .optional(),
+      color: tldrawColor.optional(),
+      size: tldrawSize.optional(),
+      font: tldrawFont.optional(),
+      fill: tldrawFill.optional(),
+      dash: tldrawDash.optional(),
+      geo: tldrawGeo.optional(),
+      arrowKind: z.enum(['arc', 'elbow']).optional(),
+      arrowheadStart: tldrawArrowhead.optional(),
+      arrowheadEnd: tldrawArrowhead.optional(),
+      dx: z.number().optional(),
+      dy: z.number().optional(),
+      bend: z.number().optional(),
+    },
+    annotations: { destructiveHint: false },
+  },
+  (args) => run({ operation: 'shape.update', ...args }),
+);
+
+server.registerTool(
+  'canvas_delete_shape',
+  {
+    description:
+      'Delete an existing shape (along with its descendants, arrow bindings, and shape-anchored comments) from the canvas.',
+    inputSchema: {
+      shapeId: z.string(),
+    },
+    annotations: { destructiveHint: true },
+  },
+  (args) => run({ operation: 'shape.delete', ...args }),
+);
+
+server.registerTool(
   'canvas_link',
   {
     description: 'Build a shareable deep link URL to a page, shape(s), or comment thread.',

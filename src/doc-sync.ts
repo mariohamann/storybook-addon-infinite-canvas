@@ -47,6 +47,44 @@ export function writeSpecMarkdownFile(specsDir: string, file: string, markdown: 
   return true;
 }
 
+export function syncSpecShapesFromDisk(
+  storage: {
+    getSnapshot: () => {
+      documents: Array<{
+        state: { id: string; typeName?: string; type?: string; props?: Record<string, unknown> };
+      }>;
+    };
+    transaction: (cb: (tx: { set: (id: string, record: never) => void }) => void) => void;
+  },
+  specsDir: string,
+  onlyFile?: string,
+): number {
+  const filterFile = onlyFile ? sanitizeSpecFileName(onlyFile) : null;
+  if (onlyFile && !filterFile) return 0;
+  const updates: Array<{ id: string; record: Record<string, unknown> }> = [];
+  for (const { state } of storage.getSnapshot().documents) {
+    if (state.typeName !== 'shape' || state.type !== 'spec') continue;
+    const props = state.props;
+    if (!props || typeof props.file !== 'string') continue;
+    const safeFile = sanitizeSpecFileName(props.file);
+    if (!safeFile) continue;
+    if (filterFile && safeFile !== filterFile) continue;
+    const fromDisk = readSpecMarkdownFile(specsDir, safeFile);
+    if (fromDisk === null || fromDisk === props.markdown) continue;
+    updates.push({
+      id: state.id,
+      record: { ...state, props: { ...props, markdown: fromDisk } },
+    });
+  }
+  if (updates.length === 0) return 0;
+  storage.transaction((tx) => {
+    for (const { id, record } of updates) {
+      tx.set(id, record as never);
+    }
+  });
+  return updates.length;
+}
+
 function sendBinary(socket: WebSocket, payload: Uint8Array) {
   if (socket.readyState === socket.OPEN) {
     socket.send(payload);

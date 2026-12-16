@@ -327,23 +327,181 @@ test('expanded agent commands support page CRUD, annotations, quote comments, du
       toShapeId: geo.shapeId,
     })) as { shapeId: string; bindingIds?: string[] };
     assert.equal(boundArrow.bindingIds?.length, 2);
-    await executeCanvasCommand(room, stories, {
+    const textShape = (await executeCanvasCommand(room, stories, {
       operation: 'shape.add',
       kind: 'text',
       pageId: created.pageId,
       x: 40,
       y: 300,
       text: 'Section heading',
-    });
-    const spec = (await executeCanvasCommand(room, stories, {
-      operation: 'shape.add',
-      kind: 'spec',
-      pageId: created.pageId,
-      x: 500,
-      y: 40,
-      title: 'Button Spec',
-      markdown: '# Button\nUse high contrast.',
     })) as { shapeId: string };
+    const specsDir = join(dir, 'specs');
+    const spec = (await executeCanvasCommand(
+      room,
+      stories,
+      {
+        operation: 'shape.add',
+        kind: 'spec',
+        pageId: created.pageId,
+        x: 500,
+        y: 40,
+        title: 'Button Spec',
+        file: 'button-spec.md',
+        markdown: '# Button\nUse high contrast.',
+      },
+      { specsDir },
+    )) as { shapeId: string; file: string };
+    assert.equal(spec.file, 'button-spec.md');
+
+    // Update each shape type in place + sync spec markdown with disk file
+    await executeCanvasCommand(
+      room,
+      stories,
+      {
+        operation: 'shape.update',
+        shapeId: spec.shapeId,
+        x: 520,
+        y: 60,
+        width: 600,
+        height: 620,
+        title: 'Button Spec v2',
+        markdown: '# Button v2\nUpdated spec.',
+      },
+      { specsDir },
+    );
+    assert.equal(
+      readFileSync(join(specsDir, 'button-spec.md'), 'utf8'),
+      '# Button v2\nUpdated spec.',
+    );
+
+    // Sync spec card from an edited disk file by passing `file` without `markdown`
+    writeFileSync(join(specsDir, 'button-spec.md'), '# Button v3\nFrom disk.', 'utf8');
+    await executeCanvasCommand(
+      room,
+      stories,
+      {
+        operation: 'shape.update',
+        shapeId: spec.shapeId,
+        file: 'button-spec.md',
+      },
+      { specsDir },
+    );
+    // Add a spec referencing an existing disk file without passing markdown
+    const specFromDisk = (await executeCanvasCommand(
+      room,
+      stories,
+      {
+        operation: 'shape.add',
+        kind: 'spec',
+        pageId: created.pageId,
+        x: 1160,
+        y: 40,
+        title: 'Button Mirror',
+        file: 'button-spec.md',
+      },
+      { specsDir },
+    )) as { shapeId: string };
+
+    await executeCanvasCommand(room, stories, {
+      operation: 'shape.update',
+      shapeId: section.shapeId,
+      width: 1300,
+      height: 900,
+      name: 'Buttons Updated',
+      color: 'blue',
+    });
+    await executeCanvasCommand(room, stories, {
+      operation: 'shape.update',
+      shapeId: note.shapeId,
+      text: 'Updated **focus ring** note',
+      color: 'green',
+      size: 'm',
+      font: 'sans',
+    });
+    await executeCanvasCommand(room, stories, {
+      operation: 'shape.update',
+      shapeId: textShape.shapeId,
+      text: 'Updated heading',
+      color: 'blue',
+      size: 'l',
+      font: 'serif',
+      width: 480,
+    });
+    await executeCanvasCommand(room, stories, {
+      operation: 'shape.update',
+      shapeId: geo.shapeId,
+      width: 260,
+      height: 140,
+      color: 'violet',
+      size: 'l',
+      font: 'mono',
+      fill: 'solid',
+      dash: 'dashed',
+      geo: 'ellipse',
+      text: 'Updated callout',
+    });
+    await executeCanvasCommand(room, stories, {
+      operation: 'shape.update',
+      shapeId: boundArrow.shapeId,
+      color: 'red',
+      size: 's',
+      font: 'sans',
+      fill: 'none',
+      dash: 'solid',
+      arrowKind: 'elbow',
+      arrowheadStart: 'dot',
+      arrowheadEnd: 'triangle',
+      dx: 220,
+      dy: 40,
+      bend: 12,
+      text: 'flows to',
+    });
+    await assert.rejects(
+      executeCanvasCommand(room, stories, { operation: 'shape.update', shapeId: 'shape:missing' }),
+      /does not exist/,
+    );
+    await assert.rejects(
+      executeCanvasCommand(room, stories, {
+        operation: 'shape.update',
+        shapeId: note.shapeId,
+        x: Number.NaN,
+      }),
+      /valid x/,
+    );
+    await assert.rejects(
+      executeCanvasCommand(room, stories, {
+        operation: 'shape.update',
+        shapeId: note.shapeId,
+        y: Number.POSITIVE_INFINITY,
+      }),
+      /valid y/,
+    );
+
+    // Add a comment anchored to specFromDisk, then delete specFromDisk & note (cleaning bindings + comments)
+    await executeCanvasCommand(room, stories, {
+      operation: 'comment.add',
+      pageId: created.pageId,
+      shapeId: specFromDisk.shapeId,
+      x: 0.5,
+      y: 0.5,
+      text: 'Will be deleted with shape',
+    });
+    const deletedSpec = (await executeCanvasCommand(room, stories, {
+      operation: 'shape.delete',
+      shapeId: specFromDisk.shapeId,
+    })) as { deletedShapeId: string; deletedRecords: number };
+    assert.equal(deletedSpec.deletedShapeId, specFromDisk.shapeId);
+    assert.ok(deletedSpec.deletedRecords >= 3); // shape + comment-thread + comment
+    const deletedNote = (await executeCanvasCommand(room, stories, {
+      operation: 'shape.delete',
+      shapeId: note.shapeId,
+    })) as { deletedShapeId: string; deletedRecords: number };
+    assert.equal(deletedNote.deletedShapeId, note.shapeId);
+    assert.ok(deletedNote.deletedRecords >= 2); // shape + arrow binding
+    await assert.rejects(
+      executeCanvasCommand(room, stories, { operation: 'shape.delete', shapeId: 'shape:missing' }),
+      /does not exist/,
+    );
 
     // Add story frame + verify duplicate guard + allowDuplicate override
     const frame = (await executeCanvasCommand(room, stories, {
@@ -399,7 +557,7 @@ test('expanded agent commands support page CRUD, annotations, quote comments, du
       comments: Array<{ threadId: string }>;
     };
     assert.equal(fullPage.page.name, 'Design Review');
-    assert.equal(fullPage.shapes.length, 8);
+    assert.equal(fullPage.shapes.length, 7);
     assert.ok(
       fullPage.shapes.some(
         (s) => s.id === frame.shapeId && s.storyId === 'example-button--primary',

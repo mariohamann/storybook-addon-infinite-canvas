@@ -14,6 +14,7 @@ import {
   DocSyncServer,
   readSpecMarkdownFile,
   sanitizeSpecFileName,
+  syncSpecShapesFromDisk,
   writeSpecMarkdownFile,
 } from '../src/doc-sync.ts';
 import { markdownToHtml, tiptapJsonToMarkdown } from '../src/markdown.ts';
@@ -29,6 +30,56 @@ test('spec file helpers sanitize paths and persist markdown to specsDir', () => 
     assert.equal(readSpecMarkdownFile(dir, 'checkout-prd-a1b2.md'), null);
     assert.equal(writeSpecMarkdownFile(dir, 'checkout-prd-a1b2.md', '# PRD\n\n- [x] Ready'), true);
     assert.equal(readSpecMarkdownFile(dir, 'checkout-prd-a1b2.md'), '# PRD\n\n- [x] Ready');
+
+    // syncSpecShapesFromDisk updates matching spec shapes and skips unchanged/non-spec records
+    const records = new Map<string, Record<string, unknown>>([
+      [
+        'shape:spec-1',
+        {
+          id: 'shape:spec-1',
+          typeName: 'shape',
+          type: 'spec',
+          props: { file: 'checkout-prd-a1b2.md', markdown: '# Old' },
+        },
+      ],
+      [
+        'shape:spec-2',
+        {
+          id: 'shape:spec-2',
+          typeName: 'shape',
+          type: 'spec',
+          props: { file: 'missing.md', markdown: '# Missing' },
+        },
+      ],
+      [
+        'shape:note-1',
+        { id: 'shape:note-1', typeName: 'shape', type: 'note', props: { text: 'hi' } },
+      ],
+    ]);
+    const storage = {
+      getSnapshot: () => ({
+        documents: [...records.values()].map((state) => ({
+          state: state as {
+            id: string;
+            typeName?: string;
+            type?: string;
+            props?: Record<string, unknown>;
+          },
+        })),
+      }),
+      transaction: (cb: (tx: { set: (id: string, record: never) => void }) => void) =>
+        cb({ set: (id, record) => records.set(id, record as unknown as Record<string, unknown>) }),
+    };
+
+    assert.equal(syncSpecShapesFromDisk(storage, dir, '../bad.md'), 0);
+    assert.equal(syncSpecShapesFromDisk(storage, dir, 'other.md'), 0);
+    assert.equal(syncSpecShapesFromDisk(storage, dir, 'checkout-prd-a1b2.md'), 1);
+    assert.equal(
+      (records.get('shape:spec-1')?.props as { markdown: string }).markdown,
+      '# PRD\n\n- [x] Ready',
+    );
+    // Second call is a no-op because markdown already matches disk
+    assert.equal(syncSpecShapesFromDisk(storage, dir), 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

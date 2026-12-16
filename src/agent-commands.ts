@@ -15,6 +15,7 @@ import { getIndexAbove, type IndexKey } from '@tldraw/utils';
 import { collectStoreValidationErrors } from './board-storage.ts';
 import { listCommentContexts } from './comment-context.ts';
 import { buildCanvasDeepLink } from './deep-link.ts';
+import { readSpecMarkdownFile, writeSpecMarkdownFile } from './doc-sync.ts';
 import {
   formatCommentWithQuote,
   markdownToRichText,
@@ -124,6 +125,7 @@ export async function executeCanvasCommand(
   room: CanvasRoom,
   stories: StoryEntry[],
   input: unknown,
+  options?: { specsDir?: string },
 ) {
   if (!isRecord(input) || typeof input.operation !== 'string') {
     throw new Error('A Canvas operation is required.');
@@ -506,6 +508,16 @@ export async function executeCanvasCommand(
           ? input.file.trim()
           : slugifySpecFile(title, shapeId);
       const docId = `spec-${shapeId.replace(/^shape:/, '')}`;
+      let markdown = '';
+      if (typeof input.markdown === 'string') {
+        markdown = input.markdown;
+        if (options?.specsDir) {
+          writeSpecMarkdownFile(options.specsDir, file, markdown);
+        }
+      } else if (options?.specsDir) {
+        const fromDisk = readSpecMarkdownFile(options.specsDir, file);
+        if (fromDisk !== null) markdown = fromDisk;
+      }
       created = schema.types.shape.create({
         id: shapeId,
         type: 'spec' as 'embed',
@@ -517,7 +529,7 @@ export async function executeCanvasCommand(
           w: typeof input.width === 'number' && input.width >= 240 ? input.width : 520,
           h: typeof input.height === 'number' && input.height >= 200 ? input.height : 560,
           title,
-          markdown: typeof input.markdown === 'string' ? input.markdown : '',
+          markdown,
           docId,
           file,
         } as never,
@@ -538,8 +550,202 @@ export async function executeCanvasCommand(
     return {
       shapeId: created.id,
       kind,
+      ...(kind === 'spec' ? { file: ((created as TLShape).props as { file?: string }).file } : {}),
       ...(extraRecords.length ? { bindingIds: extraRecords.map((r) => r.id) } : {}),
     };
+  }
+
+  if (input.operation === 'shape.update') {
+    const existing = shapeRecords.find((record) => record.id === input.shapeId);
+    if (!existing) throw new Error('The shape does not exist.');
+    if (input.x !== undefined && !isFiniteCoord(input.x)) {
+      throw new Error('Provide a valid x coordinate.');
+    }
+    if (input.y !== undefined && !isFiniteCoord(input.y)) {
+      throw new Error('Provide a valid y coordinate.');
+    }
+    const nextX = input.x !== undefined ? input.x : existing.x;
+    const nextY = input.y !== undefined ? input.y : existing.y;
+    const nextProps: Record<string, unknown> = { ...(existing.props as Record<string, unknown>) };
+    const shapeType = existing.type as string;
+
+    if (shapeType === 'spec') {
+      if (typeof input.width === 'number' && Number.isFinite(input.width) && input.width >= 240) {
+        nextProps.w = input.width;
+      }
+      if (
+        typeof input.height === 'number' &&
+        Number.isFinite(input.height) &&
+        input.height >= 200
+      ) {
+        nextProps.h = input.height;
+      }
+      if (typeof input.title === 'string' && input.title.trim()) {
+        nextProps.title = input.title.trim();
+      }
+      if (typeof input.file === 'string' && input.file.trim()) {
+        nextProps.file = input.file.trim();
+      }
+      const targetFile = typeof nextProps.file === 'string' ? nextProps.file : '';
+      if (typeof input.markdown === 'string') {
+        nextProps.markdown = input.markdown;
+        if (options?.specsDir && targetFile) {
+          writeSpecMarkdownFile(options.specsDir, targetFile, input.markdown);
+        }
+      } else if (typeof input.file === 'string' && options?.specsDir && targetFile) {
+        const fromDisk = readSpecMarkdownFile(options.specsDir, targetFile);
+        if (fromDisk !== null) nextProps.markdown = fromDisk;
+      }
+    } else if (shapeType === 'frame') {
+      if (typeof input.width === 'number' && Number.isFinite(input.width) && input.width >= 100) {
+        nextProps.w = input.width;
+      }
+      if (
+        typeof input.height === 'number' &&
+        Number.isFinite(input.height) &&
+        input.height >= 100
+      ) {
+        nextProps.h = input.height;
+      }
+      if (typeof input.name === 'string' && input.name.trim()) {
+        nextProps.name = input.name.trim();
+      }
+      if (typeof input.color === 'string') nextProps.color = input.color;
+    } else if (shapeType === 'note') {
+      if (typeof input.color === 'string') nextProps.color = input.color;
+      if (typeof input.size === 'string') nextProps.size = input.size;
+      if (typeof input.font === 'string') nextProps.font = input.font;
+      if (typeof input.text === 'string') {
+        const noteRichText = markdownToRichText(input.text.trim()) as unknown as TLRichText;
+        nextProps.richText = noteRichText;
+      }
+      if (typeof input.text === 'string' || typeof input.size === 'string') {
+        const noteSize = typeof nextProps.size === 'string' ? nextProps.size : 's';
+        const plain = extractPlainText(nextProps);
+        const { fontSizeAdjustment, growY } = estimateNoteSizeAdjustments(plain, noteSize);
+        nextProps.fontSizeAdjustment = fontSizeAdjustment;
+        nextProps.growY = growY;
+      }
+    } else if (shapeType === 'text') {
+      if (typeof input.color === 'string') nextProps.color = input.color;
+      if (typeof input.size === 'string') nextProps.size = input.size;
+      if (typeof input.font === 'string') nextProps.font = input.font;
+      if (typeof input.width === 'number' && Number.isFinite(input.width) && input.width >= 60) {
+        nextProps.w = input.width;
+        nextProps.autoSize = false;
+      }
+      if (typeof input.text === 'string') {
+        nextProps.richText = markdownToRichText(input.text.trim()) as unknown as TLRichText;
+      }
+    } else if (shapeType === 'geo') {
+      if (typeof input.width === 'number' && Number.isFinite(input.width) && input.width >= 40) {
+        nextProps.w = input.width;
+      }
+      if (typeof input.height === 'number' && Number.isFinite(input.height) && input.height >= 40) {
+        nextProps.h = input.height;
+      }
+      if (typeof input.color === 'string') {
+        nextProps.color = input.color;
+        nextProps.labelColor = input.color;
+      }
+      if (typeof input.size === 'string') nextProps.size = input.size;
+      if (typeof input.font === 'string') nextProps.font = input.font;
+      if (typeof input.fill === 'string') nextProps.fill = input.fill;
+      if (typeof input.dash === 'string') nextProps.dash = input.dash;
+      if (typeof input.geo === 'string') nextProps.geo = input.geo;
+      if (typeof input.text === 'string') {
+        nextProps.richText = markdownToRichText(input.text.trim()) as unknown as TLRichText;
+      }
+    } else if (shapeType === 'arrow') {
+      if (typeof input.color === 'string') {
+        nextProps.color = input.color;
+        nextProps.labelColor = input.color;
+      }
+      if (typeof input.size === 'string') nextProps.size = input.size;
+      if (typeof input.font === 'string') nextProps.font = input.font;
+      if (typeof input.fill === 'string') nextProps.fill = input.fill;
+      if (typeof input.dash === 'string') nextProps.dash = input.dash;
+      if (input.arrowKind === 'elbow' || input.arrowKind === 'arc') {
+        nextProps.kind = input.arrowKind;
+      }
+      if (typeof input.arrowheadStart === 'string') nextProps.arrowheadStart = input.arrowheadStart;
+      if (typeof input.arrowheadEnd === 'string') nextProps.arrowheadEnd = input.arrowheadEnd;
+      if (typeof input.bend === 'number' && Number.isFinite(input.bend)) {
+        nextProps.bend = input.bend;
+      }
+      if (isFiniteCoord(input.dx) || isFiniteCoord(input.dy)) {
+        const prevEnd = (nextProps.end as { x?: number; y?: number } | undefined) ?? { x: 0, y: 0 };
+        nextProps.end = {
+          x: isFiniteCoord(input.dx) ? input.dx : (prevEnd.x ?? 0),
+          y: isFiniteCoord(input.dy) ? input.dy : (prevEnd.y ?? 0),
+        };
+      }
+      if (typeof input.text === 'string') {
+        nextProps.richText = markdownToRichText(input.text.trim()) as unknown as TLRichText;
+      }
+    } else if (shapeType === 'embed') {
+      if (typeof input.width === 'number' && Number.isFinite(input.width) && input.width >= 320) {
+        nextProps.w = input.width;
+      }
+      if (
+        typeof input.height === 'number' &&
+        Number.isFinite(input.height) &&
+        input.height >= 320
+      ) {
+        nextProps.h = input.height;
+      }
+    }
+
+    const updated = { ...existing, x: nextX, y: nextY, props: nextProps } as TLRecord;
+    schema.validateRecord(null as never, updated, 'initialize', null);
+    room.storage.transaction((transaction) => transaction.set(existing.id, updated));
+    await room.flush();
+    return {
+      shapeId: existing.id,
+      type: existing.type,
+      ...(shapeType === 'spec' ? { file: nextProps.file } : {}),
+    };
+  }
+
+  if (input.operation === 'shape.delete') {
+    const existing = shapeRecords.find((record) => record.id === input.shapeId);
+    if (!existing) throw new Error('The shape does not exist.');
+    const toDelete = new Set<string>([existing.id]);
+    for (const candidate of shapeRecords) {
+      if (shapeBelongsToPage(candidate.id, existing.id, shapesById)) {
+        toDelete.add(candidate.id);
+      }
+    }
+    const deletedThreadIds = new Set<string>();
+    for (const record of records) {
+      if (record.typeName === 'binding') {
+        const b = record as { fromId?: string; toId?: string };
+        if ((b.fromId && toDelete.has(b.fromId)) || (b.toId && toDelete.has(b.toId))) {
+          toDelete.add(record.id);
+        }
+      } else if (record.typeName === 'comment-thread') {
+        const thread = record as unknown as TLCommentThread;
+        if (thread.anchor.type === 'shape' && toDelete.has(thread.anchor.shapeId)) {
+          toDelete.add(record.id);
+          deletedThreadIds.add(record.id);
+        }
+      }
+    }
+    if (deletedThreadIds.size > 0) {
+      for (const record of records) {
+        if (
+          record.typeName === 'comment' &&
+          deletedThreadIds.has((record as { threadId?: string }).threadId ?? '')
+        ) {
+          toDelete.add(record.id);
+        }
+      }
+    }
+    room.storage.transaction((transaction) => {
+      for (const id of toDelete) transaction.delete(id);
+    });
+    await room.flush();
+    return { deletedShapeId: existing.id, deletedRecords: toDelete.size };
   }
 
   if (input.operation === 'frame.add') {

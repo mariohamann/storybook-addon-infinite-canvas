@@ -122,7 +122,7 @@ Using `canvasCollaboration(...)` directly in `viteFinal`? You can pass `{ boardP
 With Storybook running, `infinite-canvas-mcp` lets AI agents inspect and edit your live board:
 
 - **Read:** `canvas_list` (`pages`, `frames`, `comments`, or full `page` view), `canvas_link`, `canvas_validate` (works offline too), plus the `canvas://reference` resource for tldraw shapes & styles.
-- **Write:** `canvas_page`, `canvas_frame`, `canvas_annotate` (`section`, `note`, `geo`, `arrow` with shape bindings, `text`, `spec`), and `canvas_comment` (with optional `quote` highlights).
+- **Write:** `canvas_page`, `canvas_frame`, `canvas_annotate` (`section`, `note`, `geo`, `arrow` with shape bindings, `text`, `spec`), `canvas_update_shape`, `canvas_delete_shape`, and `canvas_comment` (with optional `quote` highlights).
 
 Because the MCP server runs as its own process, point `CANVAS_BOARD_PATH` at the **absolute** path of your board whenever it differs from `boards/infinite-canvas`. Example `.vscode/mcp.json`:
 

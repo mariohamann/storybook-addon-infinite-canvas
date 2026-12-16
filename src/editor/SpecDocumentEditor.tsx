@@ -205,11 +205,7 @@ class LocalYjsProvider {
           if (encoding.length(encoder) > 1) {
             this.send(encoding.toUint8Array(encoder));
           }
-          if (
-            (syncType === syncProtocol.messageYjsSyncStep2 ||
-              syncType === syncProtocol.messageYjsSyncStep1) &&
-            !this.synced
-          ) {
+          if (syncType === syncProtocol.messageYjsSyncStep2 && !this.synced) {
             this.synced = true;
             for (const cb of this.syncListeners) cb();
             this.syncListeners.clear();
@@ -292,9 +288,28 @@ function SpecDocumentEditorInner({
   const [, setToolbarTick] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const saveTimerRef = useRef<number | undefined>(undefined);
+  const pendingMarkdownRef = useRef<string | null>(null);
+  const onMarkdownChangeRef = useRef(onMarkdownChange);
+  onMarkdownChangeRef.current = onMarkdownChange;
+  const initialMarkdownRef = useRef(initialMarkdown);
+  initialMarkdownRef.current = initialMarkdown;
+  const fileRef = useRef(file);
+  fileRef.current = file;
   const seededRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const editorWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const persistMarkdown = (md: string) => {
+    onMarkdownChangeRef.current(md);
+    const currentFile = fileRef.current;
+    if (currentFile) {
+      void fetch(`/__canvas/specs/${encodeURIComponent(currentFile)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: md }),
+      }).catch(() => undefined);
+    }
+  };
 
   const highlightItems = useMemo<QuoteHighlightItem[]>(() => {
     if (!commentCtx) return [];
@@ -349,7 +364,15 @@ function SpecDocumentEditorInner({
 
   useEffect(() => {
     return () => {
-      if (saveTimerRef.current !== undefined) window.clearTimeout(saveTimerRef.current);
+      if (saveTimerRef.current !== undefined) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = undefined;
+      }
+      const pending = pendingMarkdownRef.current;
+      pendingMarkdownRef.current = null;
+      if (pending !== null) {
+        persistMarkdown(pending);
+      }
     };
   }, []);
 
@@ -478,16 +501,13 @@ function SpecDocumentEditorInner({
       },
       onUpdate: ({ editor: instance }) => {
         const md = tiptapJsonToMarkdown(instance.getJSON());
+        pendingMarkdownRef.current = md;
         if (saveTimerRef.current !== undefined) window.clearTimeout(saveTimerRef.current);
         saveTimerRef.current = window.setTimeout(() => {
-          onMarkdownChange(md);
-          if (file) {
-            void fetch(`/__canvas/specs/${encodeURIComponent(file)}`, {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ markdown: md }),
-            }).catch(() => undefined);
-          }
+          saveTimerRef.current = undefined;
+          const next = pendingMarkdownRef.current;
+          pendingMarkdownRef.current = null;
+          if (next !== null) persistMarkdown(next);
         }, 350);
       },
     },
@@ -526,14 +546,19 @@ function SpecDocumentEditorInner({
   useEffect(() => {
     if (!editor || seededRef.current) return;
     let active = true;
+    let started = false;
     const seedOnce = () => {
-      if (!active || seededRef.current) return;
-      seededRef.current = true;
+      if (!active || started || seededRef.current) return;
+      started = true;
       const fragment = ydoc.getXmlFragment('default');
-      if (fragment.length > 0) return;
+      if (fragment.length > 0) {
+        seededRef.current = true;
+        return;
+      }
 
       const applySeed = (markdown: string) => {
-        if (!active || fragment.length > 0) return;
+        if (!active || editor.isDestroyed || fragment.length > 0) return;
+        seededRef.current = true;
         const html = markdownToHtml(markdown);
         if (html) {
           editor.commands.setContent(html, { emitUpdate: false });
@@ -546,18 +571,18 @@ function SpecDocumentEditorInner({
           .then((data) => {
             if (typeof data?.markdown === 'string') {
               applySeed(data.markdown);
-              if (data.markdown !== initialMarkdown) {
-                onMarkdownChange(data.markdown);
+              if (active && data.markdown !== initialMarkdownRef.current) {
+                onMarkdownChangeRef.current(data.markdown);
               }
-            } else if (initialMarkdown) {
-              applySeed(initialMarkdown);
+            } else if (initialMarkdownRef.current) {
+              applySeed(initialMarkdownRef.current);
             }
           })
           .catch(() => {
-            if (initialMarkdown) applySeed(initialMarkdown);
+            if (initialMarkdownRef.current) applySeed(initialMarkdownRef.current);
           });
-      } else if (initialMarkdown) {
-        applySeed(initialMarkdown);
+      } else if (initialMarkdownRef.current) {
+        applySeed(initialMarkdownRef.current);
       }
     };
     const unsubscribe = provider.onSynced(seedOnce);
@@ -567,7 +592,7 @@ function SpecDocumentEditorInner({
       window.clearTimeout(fallbackTimer);
       unsubscribe();
     };
-  }, [editor, file, initialMarkdown, onMarkdownChange, provider, ydoc]);
+  }, [editor, file, provider, ydoc]);
 
   if (!editor) return null;
 

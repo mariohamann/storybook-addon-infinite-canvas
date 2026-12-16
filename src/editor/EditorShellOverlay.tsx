@@ -122,9 +122,10 @@ export function EditorShellOverlay({
     insetsRef.current = next;
   }, []);
 
-  // Double-clicking a Story or Spec card's title bar (28px header above y=0) expands it
-  // full-screen, even when the card is selected (where tldraw's top resize handle overlaps
-  // the header) or already in inline edit mode. Double-clicking the card body stays inline.
+  // Double-clicking a Spec card anywhere (header or body) opens it immediately in fullscreen.
+  // Double-clicking a Story card's title bar (28px header above y=0) expands it fullscreen,
+  // even when selected (where tldraw's top resize handle overlaps the header) or already in
+  // inline edit mode, while double-clicking a Story card's body stays inline.
   useEffect(() => {
     if (expandedShapeId) return undefined;
     const container = editor.getContainer();
@@ -143,8 +144,10 @@ export function EditorShellOverlay({
           shape.type === 'embed' && isStoryEmbed((shape.props as { url: string }).url);
         if (!isSpec && !isStory) continue;
         const w = (shape.props as { w?: number }).w ?? 0;
+        const h = (shape.props as { h?: number }).h ?? 0;
         const local = editor.getPointInShapeSpace(shape, pagePoint);
-        if (local.x >= 0 && local.x <= w && local.y >= -headerH && local.y <= 0) {
+        const maxY = isSpec ? h : 0;
+        if (local.x >= 0 && local.x <= w && local.y >= -headerH && local.y <= maxY) {
           event.preventDefault();
           event.stopPropagation();
           editor.setEditingShape(null);

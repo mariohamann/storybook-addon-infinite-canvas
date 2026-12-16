@@ -154,7 +154,7 @@ export class SpecShapeUtil extends BaseBoxShapeUtil<TLSpecShape> {
   static override migrations = specShapeMigrations;
 
   override canEdit() {
-    return true;
+    return false;
   }
 
   override getGeometry(shape: TLSpecShape) {
